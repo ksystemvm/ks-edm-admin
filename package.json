@@ -1,0 +1,30 @@
+{
+  "name": "ks-edm-admin",
+  "version": "1.0.0",
+  "description": "KS EDM Admin",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "start:backend": "npm run start --workspace=apps/backend",
+    "start:frontend": "npm run dev --workspace=apps/frontend",
+    "start:all": "concurrently \"npm run start:backend\" \"npm run start:frontend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksystemvm/ks-edm-admin.git"
+  },
+  "keywords": [],
+  "author": "Christian Bottrus",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ksystemvm/ks-edm-admin/issues"
+  },
+  "homepage": "https://github.com/ksystemvm/ks-edm-admin#readme",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

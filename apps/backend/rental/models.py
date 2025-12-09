@@ -24,17 +24,25 @@ class CategoryOperations(models.Model):
 class RentalDetail(models.Model):
     rental = models.ForeignKey(Rental, on_delete=models.RESTRICT, related_name="rental_details")
     period = models.CharField(max_length=8)
-    prices = models.ForeignKey(r.Price, on_delete=models.RESTRICT, related_name="prices_detail")
-    pending = models.DecimalField
+    prices = models.DecimalField(max_digits=10, decimal_places=2)
+    pending = models.DecimalField(max_digits=10, decimal_places=2)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class Operations(models.Model):
     """ Modelo de datos para las Operaciones de Ingresos y Egresos """
     rental = models.ForeignKey(Rental, on_delete=models.RESTRICT, related_name="rental_operations")
     serie = models.CharField(max_length=8)
-    number = models.IntegerField(max_length=6)
+    number = models.IntegerField()
     category = models.ForeignKey(CategoryOperations, on_delete=models.RESTRICT, related_name="category_operations")
     operation_datetime = models.DateTimeField(blank=True, null=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.ForeignKey(r.Currency, on_delete=models.RESTRICT, related_name="currency_operations")
     paid = models.DecimalField(max_digits=20, decimal_places=2)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 

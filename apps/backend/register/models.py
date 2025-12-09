@@ -2,6 +2,10 @@ from django.db import models
 
 # Create your models here.
 
+class CustomerManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(type='CUSTOMER')
+
 class Country(models.Model):
     """ Modelo de datos de los países """
     name = models.CharField(max_length=40, unique=True)
@@ -10,7 +14,7 @@ class Country(models.Model):
 class State(models.Model):
     """ Modelo de datos de los Estados / Provincias """
     name = models.CharField(max_length=40)
-    country = models.ForeignKey(Country, on_delete=models.SET_NULL, related_name="country_state")
+    country = models.ForeignKey(Country, on_delete=models.SET_NULL, null=True, blank=True, related_name="country_state")
 
 class Person(models.Model):
     """ Modelo de datos de las Personas """
@@ -30,9 +34,14 @@ class Person(models.Model):
     state = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, related_name="state_building")
     phone = models.CharField(max_length=30, blank=True, null=True)
     birth_date = models.DateField(blank=True, null=True)
+    
+    customers = CustomerManager()
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.type})"
 
 class Tenant(models.Model):
     """ Modelo de datos de los Arrendatarios """
@@ -97,8 +106,6 @@ class Building(models.Model):
     name = models.CharField(max_length=100)
     owner = models.OneToOneField(Person, on_delete=models.RESTRICT, related_name="owner_building", limit_choices_to={'type': 'OWNER'})
     address = models.CharField(max_length=200)
-    city = models.CharField(max_length=60)
-    state = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, related_name="state_building")
     currency = models.ForeignKey(Currency, on_delete=models.RESTRICT, related_name="currency_building")
 
     created_at = models.DateTimeField(auto_now_add=True)

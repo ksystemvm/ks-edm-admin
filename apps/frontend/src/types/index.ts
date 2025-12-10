@@ -1,5 +1,12 @@
 // apps/frontend/src/types/index.ts
 
+import type { TFrontendLocations } from "@monorepo/core";
+
+// Tipos extendidos del Tipo Rutas frontend
+export interface TFrontendLocationsExtends extends TFrontendLocations {
+  customer?: string
+}
+
 // Tipos para la cita (alineados con el backend de Django)
 export interface AppointmentData {
     id: number;

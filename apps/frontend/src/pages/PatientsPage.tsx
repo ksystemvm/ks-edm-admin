@@ -1,7 +1,7 @@
 // apps/frontend/src/pages/PatientsPage.tsx
 import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
-import axiosInstance from '../api/axiosInstance';
+
 import { Button } from '@monorepo/ui';
 
 interface Patient {
@@ -16,6 +16,7 @@ interface Patient {
 }
 
 const PatientsPage: React.FC = () => {
+    
     const [patients, setPatients] = useState<Patient[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');

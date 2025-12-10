@@ -7,7 +7,7 @@ interface TDataStorage {
   refresh_token?: string,
 }
 
-const useDataStorage = (BASE_APP: string) => {
+export const useDataStorage = (BASE_APP: string) => {
 
   const [dataStorage, valueDataStorage] = useState<TDataStorage | undefined>(undefined)
 
@@ -47,4 +47,3 @@ const useDataStorage = (BASE_APP: string) => {
 
 }
 
-export default useDataStorage;

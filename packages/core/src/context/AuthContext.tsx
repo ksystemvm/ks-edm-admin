@@ -1,44 +1,42 @@
-// apps/frontend/src/context/AuthContext.tsx
+// packages/core/src/context/AuthContext.tsx
 
-import React, { createContext, useState, useContext, useEffect, type ReactNode } from 'react';
-import useAxiosInstance from '../hooks/useAxiosInstance';
-import useDataStorage from '../hooks/useDataStorage';
+import React, { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
+import { useAppContext } from './AppContext';
+import type { AuthContextType, AppConfig } from '../types';
 
-interface TUser {
-  user_id: number;
-  username: string;
-  first_name: string;
-  last_name: string;
-  email: string;
+// Inicialización del Contexto de Autenticación
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Hook para usar la autenticación
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+      throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+  }
+  return context;
+};
+
+interface AuthProviderProps {
+    children: ReactNode;
 }
-
-interface AuthContextType {
-  user: TUser | null;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
-  isAuthenticated: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Proveedor del Contexto
-export const AuthProvider: React.FC<{ 
-  children: ReactNode, 
-  BASE_URL: string, 
-  BASE_APP: string, 
-  LOGIN_LOCATION: string,
-  PROFILE_ENDPOINT: string,
-}> = ({ children, BASE_URL, BASE_APP, LOGIN_LOCATION, PROFILE_ENDPOINT = "profile/" }) => {
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const { } = useAppContext()
+
   const [user, setUser] = useState<TUser | null>(null);
   const isAuthenticated = !!user;
-  const axiosInstance = useAxiosInstance(BASE_URL, BASE_APP, LOGIN_LOCATION);
-  const { setDataStorage } = useDataStorage(BASE_APP)
+  const axiosInstance = useAxiosInstance(BASE_URL, BASE_APP, frontend_locations?.login ? frontend_locations.login : "");
+  const { setDataStorage, getDataStorage } = useDataStorage(BASE_APP)
 
   // Función de Login
   const login = async (username: any, password: any) => {
     try {
-      const response = await axiosInstance.post('token/', { username, password });
+      const response = await axiosInstance.post(
+        backend_endpoints?.token ? backend_endpoints.token : 'token/', 
+        { username, password }
+      );
             
       const { access, refresh } = response.data;
       setDataStorage({
@@ -62,62 +60,123 @@ export const AuthProvider: React.FC<{
         first_name: decoded.first_name,
         last_name: decoded.last_name,
         email: decoded.email,
+        is_staff: decoded.is_staff
       };
 
       setUser(userData);
             
-        } catch (error) {
-            console.error('Login fallido:', error);
-            throw new Error('Credenciales inválidas o error de conexión.');
-        }
-    };
+    } catch (error) {
+      console.error('Login fallido:', error);
+      throw new Error('Credenciales inválidas o error de conexión.');
+    }
+  };
 
-    // Función de Logout
-    const logout = () => {
-        localStorage.clear();
-        setUser(null);
-        window.location.href = '/login';
-    };
+  // Función de Logout
+  const logout = () => {
+    localStorage.clear();
+    setUser(null);
+    window.location.href = frontend_locations?.login ? frontend_locations.login : '/login';
+  };
 
-    // Cargar usuario al inicio (si hay token)
-    useEffect(() => {
-        const accessToken = localStorage.getItem('access_token');
-        if (accessToken) {
-            try {
-                const decoded: { user_id: number, username: string } = jwtDecode(accessToken);
+  // Cargar usuario al inicio (si hay token)
+  useEffect(() => {
+    const accessToken = getDataStorage()?.access_token;
+    if (accessToken) {
+      try {
+        const decoded: TUser = jwtDecode(accessToken);
                 
-                // Si el token es válido, busca el perfil
-                axiosInstance.get(`profiles/${decoded.user_id}/`).then(profileResponse => {
-                    const profileData = profileResponse.data;
-                    const userData: TUser = { 
-                        user_id: decoded.user_id, 
-                        username: decoded.username, 
-                        role: profileData.role
-                    };
-                    setUser(userData);
-                }).catch(() => {
-                    logout(); // Fallo al cargar perfil -> logout
-                });
-            } catch (e) {
-                logout(); // Token inválido -> logout
-            }
-        }
-    }, []);
+        // Si el token es válido, busca el perfil
+        axiosInstance.get(`${backend_endpoints.profile}${decoded.user_id}/`).then(() => {
+          const userData: TUser = { 
+            user_id: decoded.user_id, 
+            username: decoded.username, 
+            first_name: decoded.first_name,
+            last_name: decoded.last_name,
+            email: decoded.email,
+            is_staff: decoded.is_staff
+          };
+          setUser(userData);
+        }).catch(() => {
+          logout(); // Fallo al cargar perfil -> logout
+        });
+      } catch (e) {
+        logout(); // Token inválido -> logout
+      }
+    }
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, login, logout, isAuthenticated }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+
+
+
+/**
+ * 
+ * // AuthProvider.tsx
+import React, { useState, useContext, createContext, ReactNode } from 'react';
+import { useAppContext, AppConfig } from './AppContext'; // Importamos la configuración del AppContext
+import { AuthData, AuthContextType } from './types';
+import { getAuthData, setAuthData, clearAuthData } from './authUtils'; // Las funciones de utilidades
+
+// Inicialización del Contexto de Autenticación con un valor por defecto (fíjate en el as AuthContextType)
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Hook tipado para usar la autenticación
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+    if (!context) {
+        throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+    }
+    return context;
+};
+
+interface AuthProviderProps {
+    children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+    // Obtener la configuración de la AppContext (ya tipada)
+    const { BASE_URL, BASE_APP, LOGIN_ENDPOINT } = useAppContext();
+
+    // Estado inicial de autenticación
+    const [auth, setAuth] = useState<AuthData>(() => getAuthData(BASE_APP));
+
+    // Funciones
+    const login = (userData: AuthData) => {
+        setAuth(userData);
+        setAuthData(BASE_APP, userData);
+    };
+
+    const logout = () => {
+        setAuth({ token: '', refreshToken: '' }); // Limpia el estado
+        clearAuthData(BASE_APP); // Limpia localStorage
+    };
+
+    // Objeto de valor del contexto
+    const value: AuthContextType = {
+        user: auth.user,
+        token: auth.token,
+        refreshToken: auth.refreshToken,
+        isAuthenticated: !!auth.token,
+        login,
+        logout,
+        
+        // Propiedades de la configuración de la aplicación heredadas
+        BASE_URL,
+        BASE_APP,
+        LOGIN_ENDPOINT,
+    };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, isAuthenticated }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     );
 };
-
-// Hook personalizado
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    console.log(context);
-    
-    if (context === undefined) {
-        throw new Error('useAuth debe usarse dentro de un AuthProvider');
-    }
-    return context;
-};
+ * 
+ */

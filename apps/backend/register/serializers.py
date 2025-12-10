@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import (
+from register.models import (
     Country, State, Person, Tenant, Floor, Property, Price, Currency, Building
 )
 

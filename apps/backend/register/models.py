@@ -35,7 +35,7 @@ class Person(models.Model):
     phone = models.CharField(max_length=30, blank=True, null=True)
     birth_date = models.DateField(blank=True, null=True)
     
-    customers = CustomerManager()
+    # customers = CustomerManager()
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

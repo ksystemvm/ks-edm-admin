@@ -1,6 +1,46 @@
 // packages/core/src/hooks/useAxiosInstance.ts
 
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios from 'axios';
+import type { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { useAuth } from '../context/AuthContext';
+import { setAuthData } from '../utils/authUtils';
+
+interface RefreshResponse {
+    token: string;
+    refreshToken: string;
+}
+
+// Tipo extendido para el objeto del Request
+interface OriginalRequestConfig extends AxiosRequestConfig {
+  _retry?: boolean;
+}
+
+const useAxiosInstance = (): AxiosInstance => {
+  const { token, refreshToken, BASE_URL, BASE_APP, logout } = useAuth();
+
+  const axiosInstance: AxiosInstance = axios.create({
+    baseURL: BASE_URL,
+    headers: {
+      Authorization: token ? `Bearer ${token}` : undefined,
+      "Content-Type": 'application/json',
+      "Accept": 'application/json',
+    }
+  })
+
+  // Interceptor de respuesta para el manejo del Refresh Token
+  axiosInstance.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const originalRequest = error.config as OriginalRequestConfig;
+
+      // Lógica de
+    }
+  )
+
+}
+
+
+/*
 import { jwtDecode } from 'jwt-decode';
 import { useDataStorage } from './useDataStorage'
 import type { TAxiosInstance } from '../types';
@@ -63,7 +103,7 @@ export const useAxiosInstance = ({ BASE_URL, BASE_APP, LOGIN_LOCATION }: TAxiosI
   return axiosInstance;
 
 }
-
+*/
 
 /**
  * 

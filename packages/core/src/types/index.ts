@@ -3,10 +3,11 @@
 export interface UserType {
   user_id: number;
   username: string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  is_staff: boolean;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  is_staff?: boolean;
+  role?: string;
 }
 
 export interface TFrontendLocations {
@@ -40,14 +41,4 @@ export interface AuthData {
   refreshToken: string;
 }
 
-// Contexto de Autenticación
-export interface AuthContextType extends AppConfig {
-    user: AuthData['user'];
-    token: AuthData['token'];
-    refreshToken: AuthData['refreshToken'];
-    isAuthenticated: boolean;
-    
-    // Funciones
-    login: (data: AuthData) => void;
-    logout: () => void;
-}
+

@@ -1,5 +1,82 @@
 // packages/core/src/context/AuthContext.tsx
 
+import React, { useState, useContext, createContext, type ReactNode } from 'react'
+import { useAppContext } from './AppContext';
+import { getAuthData, setAuthData, clearAuthData } from '../utils/authUtils';
+import type { AuthData, AppConfig } from '../types'
+
+// Propiedades del Contexto de Autenticación
+export interface AuthContextType extends AppConfig {
+    user: AuthData['user'];
+    token: AuthData['token'];
+    refreshToken: AuthData['refreshToken'];
+    isAuthenticated: boolean;
+    
+    // Funciones
+    login: (data: AuthData) => void;
+    logout: () => void;
+}
+
+// Inicialización del Contexto de Autenticación
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Hook para usar la autenticación
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+      throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+  }
+  return context;
+};
+
+// Propiedad del proveedor de autenticación
+interface AuthProviderProps {
+    children: ReactNode;
+}
+
+// Proveedor de autenticación
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  // Obtener la configuración de la AppContext
+  const { BASE_URL, BASE_APP, LOGIN_LOCATION } = useAppContext();
+
+  // Estado inicial de autenticación
+  const [auth, setAuth] = useState<AuthData>(() => getAuthData(BASE_APP));
+
+  // Aplicando autenticación
+  const login = (userData: AuthData) => {
+    setAuth(userData);
+    setAuthData(BASE_APP, userData);
+  }
+
+  const logout = () => {
+    setAuth({ token: '', refreshToken: '' });
+    clearAuthData(BASE_APP);
+  }
+
+  // Contexto de Autenticación
+  const value: AuthContextType = {
+    user: auth.user,
+    token: auth.token,
+    refreshToken: auth.refreshToken,
+    isAuthenticated: !!auth.token,
+    login,
+    logout,
+
+    // Propiedades heredadas para la configuración de la aplicación
+    BASE_URL,
+    BASE_APP,
+    LOGIN_LOCATION
+  };
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
+
+}
+
+/*
 import React, { useState, useEffect, useContext, createContext, type ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { useAppContext } from './AppContext';
@@ -17,9 +94,6 @@ export const useAuth = () => {
   return context;
 };
 
-interface AuthProviderProps {
-    children: ReactNode;
-}
 
 // Proveedor del Contexto
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
@@ -112,7 +186,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   );
 };
 
-
+*/
 
 
 /**

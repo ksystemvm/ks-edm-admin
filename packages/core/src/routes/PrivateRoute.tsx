@@ -1,4 +1,35 @@
 // apps/frontend/src/routes/PrivateRoute.tsx
+
+import React from 'react';
+import { Navigate, Outlet } from 'react-router-dom'; 
+import { useAuth } from '../context/AuthContext'; 
+
+interface PrivateRouterProps {
+  // Limitar el acceso a ciertos usuarios
+  allowedRoles?: string[];
+}
+
+export const PrivateRouter: React.FC<PrivateRouterProps> = ({ allowedRoles }) => {
+  // Obtener el estado de autenticación y la ruta de login
+  const { isAuthenticated, user, LOGIN_LOCATION } = useAuth();
+    
+  const frontendLoginPath = LOGIN_LOCATION; // <--- Ajusta esta ruta si es diferente en tu frontend
+
+  if (!isAuthenticated) {
+    return <Navigate to={frontendLoginPath} replace state={{ from: location.pathname }} />;
+  }
+
+  if (allowedRoles && user && user?.role && !allowedRoles.includes(user?.role)) {
+    // Redirigir a una página de "Acceso Denegado" o a la página principal
+    return <Navigate to="/" replace />;
+  }
+    
+  // Si está autenticado y pasa la verificación de roles, renderizar el contenido
+  return <Outlet />;
+};
+
+
+/*
 import React, { type ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth'; 
@@ -24,3 +55,4 @@ export const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
     return <>{children}</>;
 };
 
+*/

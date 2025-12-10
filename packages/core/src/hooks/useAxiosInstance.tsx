@@ -3,7 +3,7 @@
 import axios from 'axios';
 import type { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { setAuthData } from '../utils/authUtils';
+import { getAuthData, setAuthData } from '../utils/authUtils';
 
 interface RefreshResponse {
     token: string;
@@ -15,7 +15,7 @@ interface OriginalRequestConfig extends AxiosRequestConfig {
   _retry?: boolean;
 }
 
-const useAxiosInstance = (): AxiosInstance => {
+export const useAxiosInstance = (): AxiosInstance => {
   const { token, refreshToken, BASE_URL, BASE_APP, logout } = useAuth();
 
   const axiosInstance: AxiosInstance = axios.create({
@@ -33,10 +33,53 @@ const useAxiosInstance = (): AxiosInstance => {
     async (error) => {
       const originalRequest = error.config as OriginalRequestConfig;
 
-      // Lógica de
-    }
-  )
+      // Lógica de respuesta 401 y reintento
+      if (error.response?.status === 401 && !originalRequest._retry) {
+        originalRequest._retry = true;
 
+        try {
+          // Endpoint para el Refresh Token
+          const refreshUrl = `${BASE_URL}token/refresh/`;
+
+          const response = await axios.post<RefreshResponse>(refreshUrl, {
+            refresh: refreshToken
+          })
+
+          // Datos del nuevo Token
+          const { token: newToken, refreshToken: newRefreshToken } = response.data;
+
+          // Obtener los datos actuales de localStorage
+          const currentAuthData = getAuthData(BASE_APP);
+
+          // Crear los datos con los nuevos Tokens
+          const newAuthData = {
+            ...currentAuthData,
+            token: newToken,
+            refreshToken: newRefreshToken
+          }
+
+          // Actualizar localStorage y el estado del AuthProvider
+          setAuthData(BASE_APP, newAuthData);
+
+          // Actualizar el header y reintentar la petición original
+          originalRequest.headers = originalRequest.headers ?? {}; // Asegurar que el objeto exista
+          originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+
+          // Reintentamos la petición original
+          return axiosInstance(originalRequest);
+
+        } catch (refreshError) {
+          // Si falla el refresh token, cerrar sesión
+          logout();
+          return Promise.reject(refreshError);
+        }
+      }
+
+      return Promise.reject(error);
+    }
+  );
+
+  return axiosInstance;
 }
 
 

@@ -37,7 +37,7 @@ interface AuthProviderProps {
 // Proveedor de autenticación
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Obtener la configuración de la AppContext
-  const { BASE_URL, BASE_APP, LOGIN_LOCATION } = useAppContext();
+  const { BASE_URL, BASE_APP, TOKEN_ENDPOINT, FRONTEND_LOGIN_PATH, FRONTEND_DASHBOARD_PATH } = useAppContext();
 
   // Estado inicial de autenticación
   const [auth, setAuth] = useState<AuthData>(() => getAuthData(BASE_APP));
@@ -65,7 +65,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // Propiedades heredadas para la configuración de la aplicación
     BASE_URL,
     BASE_APP,
-    LOGIN_LOCATION
+    TOKEN_ENDPOINT,
+    FRONTEND_LOGIN_PATH,
+    FRONTEND_DASHBOARD_PATH
   };
 
   return (

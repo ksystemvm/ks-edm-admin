@@ -1,17 +1,13 @@
 // apps/frontend/src/pages/DashboardPage.tsx
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
 import Layout from '../components/Layout'; // Usaremos un Layout compartido
 import CalendarComponent from '../components/CalendarComponent'; // Componente futuro
 
 const DashboardPage: React.FC = () => {
-    const { user } = useAuth();
-    const roleText = user?.role === 'ADMIN' ? 'Administrador' : 'Profesional';
-
     return (
         <Layout title="Dashboard Principal">
             <h1 className="text-3xl font-bold text-gray-800">
-                Bienvenido, {user?.username} ({roleText})
+                Bienvenido, 
             </h1>
             <p className="mt-2 text-gray-600">
                 Vista general de citas, pacientes y tareas administrativas.

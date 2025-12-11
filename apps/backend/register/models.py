@@ -30,7 +30,7 @@ class Person(models.Model):
     last_name = models.CharField(max_length=60, blank=True, null=True)
     personal_id = models.CharField(max_length=20, blank=True, null=True)
     address = models.CharField(max_length=200, blank=True, null=True)
-    city = models.CharField(max_length=60)
+    city = models.CharField(max_length=60, blank=True, null=True)
     state = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, related_name="state_building")
     phone = models.CharField(max_length=30, blank=True, null=True)
     birth_date = models.DateField(blank=True, null=True)

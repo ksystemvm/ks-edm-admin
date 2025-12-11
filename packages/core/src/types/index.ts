@@ -1,7 +1,7 @@
 // packages/core/src/types/index.ts
 
 export interface UserType {
-  user_id: number;
+  id: number;
   username: string;
   first_name?: string;
   last_name?: string;
@@ -31,7 +31,9 @@ export interface TAxiosInstance {
 export interface AppConfig {
   BASE_URL: string;
   BASE_APP: string; // Key para localStorage (ej: 'RENTAL_APP')
-  LOGIN_LOCATION: string;
+  TOKEN_ENDPOINT: string;
+  FRONTEND_LOGIN_PATH: string;
+  FRONTEND_DASHBOARD_PATH: string;
 }
 
 // Datos de Autenticación almacenados

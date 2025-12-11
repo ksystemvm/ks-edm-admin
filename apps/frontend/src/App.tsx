@@ -1,52 +1,28 @@
-// apps/frontend/src/App.tsx (Ejemplo de configuración)
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { AuthProvider, PrivateRoute } from '@monorepo/core';
+// apps/frontend/src/App.tsx
 
+import { BrowserRouter } from "react-router-dom";
+import AppRouter from "./AppRouter";
 
-import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import PatientsPage from './pages/PatientsPage';
+import { AppProvider } from '../../../packages/core/src/context/AppContext'
+import { AuthProvider } from '../../../packages/core/src/context/AuthContext'
+import type { AppConfig } from '../../../packages/core/src/types'
 
 function App() {
+  const appConfig: AppConfig = {
+    BASE_URL: "http://localhost:8000/api/",
+    BASE_APP: "KS_EDM_ADMIN",
+    TOKEN_ENDPOINT: "token/",
+    FRONTEND_LOGIN_PATH: '/login',
+    FRONTEND_DASHBOARD_PATH: '/dashboard',
+  }
 
-
-
-  return (
+  return (  
     <BrowserRouter>
-      <AuthProvider 
-        BASE_URL={BASE_URL}
-        BASE_APP={BASE_APP}
-        frontend_locations={{
-          login: Locations.login
-        }}
-        backend_endpoints={{
-          profile: "profile/"
-        }}
-      >
-        <Routes>
-          {/* Ruta de Login */}
-          <Route path={Locations.login} element={<LoginPage />} />
-
-          {/* Rutas Protegidas */}
-          <Route 
-            path="/" 
-            element={
-              <PrivateRoute >
-                <DashboardPage />
-              </PrivateRoute>
-            } 
-          />
-          <Route 
-            path="/patients" 
-            element={
-              <PrivateRoute >
-                <PatientsPage />
-              </PrivateRoute>
-            } 
-          />
-          {/* ... otras rutas administrativas ... */}
-        </Routes>
-      </AuthProvider>
+      <AppProvider config={appConfig}>
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
+      </AppProvider>
     </BrowserRouter>
   );
 }

@@ -3,8 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
-import axiosInstance from '../api/axiosInstance';
-import { useAuth } from '../context/AuthContext';
 import AppointmentModal from './AppointmentModal';
 import type { AppointmentData } from '../types';
 
@@ -26,23 +24,21 @@ const CalendarComponent: React.FC = () => {
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedAppointment, setSelectedAppointment] = useState<AppointmentData | null>(null);
-    const { user } = useAuth();
 
     // 🔄 Función para obtener las citas desde Django
     const fetchAppointments = async () => {
         try {
-            const response = await axiosInstance.get('appointments/');
             
             // Mapear datos de Django al formato de calendario
-            const mappedEvents: CalendarEvent[] = response.data.map((appt: AppointmentData) => ({
-                id: appt.id,
-                title: `${appt.patient_info.user.first_name} ${appt.patient_info.user.last_name} [${appt.status_display}]`,
-                start: moment(appt.date_time).toDate(),
-                // Asumimos 1 hora de duración para el final
-                end: moment(appt.date_time).add(1, 'hour').toDate(), 
-                resource: appt,
-            }));
-            setEvents(mappedEvents);
+            // // const mappedEvents: CalendarEvent[] = response.data.map((appt: AppointmentData) => ({
+            // //     id: appt.id,
+            // //     title: `${appt.patient_info.user.first_name} ${appt.patient_info.user.last_name} [${appt.status_display}]`,
+            // //     start: moment(appt.date_time).toDate(),
+            // //     // Asumimos 1 hora de duración para el final
+            // //     end: moment(appt.date_time).add(1, 'hour').toDate(), 
+            // //     resource: appt,
+            // // }));
+            // setEvents(mappedEvents);
         } catch (error) {
             console.error('Error al cargar citas:', error);
         }
@@ -59,20 +55,20 @@ const CalendarComponent: React.FC = () => {
     };
 
     // ➕ Manejar clic en un slot vacío (para crear nueva cita)
-    const handleSelectSlot = ({ start, end }: { start: Date, end: Date }) => {
+    // const handleSelectSlot = ({ start, end }: { start: Date, end: Date }) => {
         // Establecer una cita base para la creación, usando la fecha seleccionada
-        setSelectedAppointment({ 
-            id: 0, 
-            date_time: moment(start).toISOString(),
-            // Valores predeterminados o vacíos para la creación
-            status_display: 'PENDIENTE',
-            specialty: '', patient: 0, professional: user?.user_id || 0,
-            patient_info: { user: { first_name: '', last_name: '' } }, professional_info: { user: { first_name: '', last_name: '' } },
-            status: "PENDING",
-            notes: "",
-        });
-        setIsModalOpen(true);
-    };
+        // setSelectedAppointment({ 
+        //     id: 0, 
+        //     date_time: moment(start).toISOString(),
+        //     // Valores predeterminados o vacíos para la creación
+        //     status_display: 'PENDIENTE',
+        //     specialty: '', patient: 0, professional: user?.user_id || 0,
+        //     patient_info: { user: { first_name: '', last_name: '' } }, professional_info: { user: { first_name: '', last_name: '' } },
+        //     status: "PENDING",
+        //     notes: "",
+        // });
+        // setIsModalOpen(true);
+    // };
 
     // Estilos basados en el estado
     const eventStyleGetter = (event: CalendarEvent) => {
@@ -87,7 +83,7 @@ const CalendarComponent: React.FC = () => {
 
     return (
         <div style={{ height: 700 }}>
-            <Calendar
+            {/* <Calendar
                 localizer={localizer}
                 events={events}
                 startAccessor="start"
@@ -110,7 +106,7 @@ const CalendarComponent: React.FC = () => {
                     event: "Evento",
                     noEventsInRange: "No hay citas en este rango.",
                 }}
-            />
+            /> */}
 
             {/* Modal para Crear/Editar Cita */}
             {isModalOpen && (

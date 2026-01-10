@@ -1,0 +1,120 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+@import "tailwindcss";
+
+@tailwind utilities;
+
+@theme {
+    --font-roboto: "Roboto", "sans-serif";
+    --font-inter: "Inter", "sans-serif";
+    --shadow-logo: 0 0 0.2em #646cffb0;
+    --shadow-dropdown-menu: 0.1em 0.1em 0.5em 0 #222222da;
+    --color-main: #4d0085;
+    --text-color-title: #4d0085;
+    --text-shadow-brand: 0 0 0em #d1ec3380;
+    --shadow-box-center: 0em 0em 0.1em 0 #2222228a;
+    --border-color-input: #9810fa;
+}
+
+body {
+    font-family: var(--font-roboto);
+}
+
+.login-view {
+    @apply relative w-full bg-gray-200;
+}
+
+.login-view > .grid-content {
+    @apply flex flex-col-reverse;
+
+    @variant md {
+        @apply grid grid-cols-2;
+    }
+}
+
+.login-view > .grid-content > .splash-screen {
+    background-image: url("./assets/img/splash02.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center; 
+    @apply fixed h-screen w-full flex justify-center items-center;
+
+    @variant md {
+        @apply block relative;
+    }
+}
+
+.login-view > .grid-content > .login-screen {
+    @apply p-8 min-h-screen flex items-center justify-center z-10; 
+    @apply bg-linear-to-br from-purple-700/70 to-fuchsia-800/50;
+
+    @variant md {
+        @apply bg-linear-to-br from-purple-500 to-fuchsia-500;
+    }
+}
+
+.login-content {
+    @apply px-8 py-2 bg-white rounded-xl shadow-md;
+}
+
+.login-content.full-size {
+    @apply w-full min-h-[60vh] flex flex-col justify-between items-center;
+
+    @variant md {
+        @apply max-w-md;
+    }
+}
+
+.login-content > .app-info {
+    @apply opacity-60 p-4 font-light text-center;
+    letter-spacing: 2px
+}
+
+header.app-info {
+    @apply text-sm;
+
+    @variant sm {
+        @apply text-lg;
+    }
+
+    @variant md {
+        @apply text-sm;
+    }
+
+    @variant lg {
+        @apply text-lg;
+    }
+}
+
+footer.app-info {
+    @apply text-xs flex flex-col;
+}
+
+.login-content > form {
+    @apply space-y-6 w-full;
+}
+
+.login-content > form > h2 {
+    @apply text-2xl font-bold text-center text-title;
+}
+
+/* Dashboard */
+.dashboard {
+    @apply min-h-screen flex;
+}
+
+.dashboard .sidebar {
+    @apply w-64 p-4 space-y-4;
+}
+
+/* Ocultar el ojo en los navegadores */
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+input[type="password"]::-webkit-textfield-decoration-container {
+  display: none;
+}
+
+/* */

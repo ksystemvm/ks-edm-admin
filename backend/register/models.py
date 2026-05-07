@@ -40,10 +40,10 @@ class State(models.Model):
 
 class Person(models.Model):
     DOCUMENT_TYPES = (
-        ('V', 'Venezolano'),
-        ('E', 'Extranjero'),
+        ('V', 'Venezolano (V)'),
+        ('E', 'Extranjero (E)'),
         # ('J', 'Jurídico'),
-        ('P', 'Pasaporte'),
+        ('P', 'Pasaporte (P)'),
         # ('G', 'Gubernamental'),
     )
     PERSON_TYPE_CHOICE = (
@@ -80,14 +80,16 @@ class Person(models.Model):
     
     @property
     def person_label(self):
-        f"{self.full_name} | {self.doc_type}-{self.personal_id}"
+        return f"{self.full_name} | {self.doc_type}-{self.personal_id}"
 
     @property
     def person_doc_id(self):
         return f"{self.doc_type}-{self.personal_id}"
 
     def __str__(self):
+        # return f"{self.personal_id} - {self.first_name} {self.last_name}"
         return self.person_label
+
 
 class Tenant(models.Model):
     is_active = models.BooleanField(default=True)
@@ -137,7 +139,7 @@ class Building(models.Model):
     building_id = models.CharField(max_length=20, blank=True, null=True, unique=True, help_text="Nro de RIF del Edificio")
     building_address = models.CharField(max_length=200)
 
-    owner = models.OneToOneField(Person, on_delete=models.RESTRICT, related_name="buildings", limit_choices_to={'type': 'OWNER'})
+    owner = models.ForeignKey(Person, on_delete=models.RESTRICT, related_name="buildings", limit_choices_to={'type': 'OWNER'})
     currency = models.ForeignKey(Currency, on_delete=models.RESTRICT, related_name="buildings")
 
     is_active = models.BooleanField(default=True)

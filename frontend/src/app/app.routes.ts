@@ -14,12 +14,23 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
-      // {
-      //   path: 'dashboard',
-      //   loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
-      // },
-      // // Aquí agregaremos las rutas de Register y Rentals más adelante
-      // { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'buildings',
+        loadComponent: () => import('./features/register/buildings/buildings.component').then(m => m.BuildingsComponent),
+        // canActivate: [authGuard],
+        // data: { 
+        //   roles: ['ADMIN', 'MANAGER'] // ¡Aquí inyectamos los roles de tu backend!
+        // }
+      },      
+      {
+        path: 'buildings/create',
+        loadComponent: () => import('./features/register/building-form/building-form.component').then(m => m.BuildingFormComponent)
+      },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
   { 

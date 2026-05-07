@@ -1,0 +1,87 @@
+<div class="max-w-3xl mx-auto space-y-6">
+  
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800">Registrar Nuevo Edificio</h2>
+      <p class="text-sm text-gray-600 mt-1">Ingresa los datos del nuevo inmueble a administrar.</p>
+    </div>
+    <a routerLink="/configuracion-edificios" class="text-gray-500 hover:text-gray-700 font-medium text-sm flex items-center gap-2">
+      &larr; Volver a la lista
+    </a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-md">
+      <p class="text-sm text-red-700">{{ errorMessage() }}</p>
+    </div>
+  }
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8">
+    <form [formGroup]="buildingForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      
+      <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+        
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium text-gray-700">Nombre del Edificio / Condominio</label>
+          <div class="mt-1">
+            <input type="text" formControlName="building_name" class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Código o RIF</label>
+          <div class="mt-1">
+            <input type="text" formControlName="building_id" class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+          </div>
+        </div>
+
+        <div class="flex items-center mt-6">
+          <input id="is_active" type="checkbox" formControlName="is_active" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+          <label for="is_active" class="ml-2 block text-sm text-gray-900">Edificio Activo</label>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium text-gray-700">Dirección Completa</label>
+          <div class="mt-1">
+            <textarea formControlName="building_address" rows="3" class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Propietario / Responsable</label>
+          <div class="mt-1">
+            <select formControlName="owner" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              <option [value]="null" disabled>Seleccione un propietario</option>
+              @for (person of personService.personsList(); track person.id) {
+                <option [value]="person.id">{{ person.person_label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Moneda Base</label>
+          <div class="mt-1">
+            <select formControlName="currency" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              <option [value]="null" disabled>Seleccione moneda</option>
+              @for (curr of currencyService.currenciesList(); track curr.id) {
+                <option [value]="curr.id">{{ curr.currency_name }} ({{ curr.currency_code }})</option>
+              }
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pt-4 flex justify-end gap-3 border-t border-gray-200 mt-6">
+        <a routerLink="/buildings" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+          Cancelar
+        </a>
+        <button type="submit" [disabled]="isSubmitting()" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50">
+          @if(isSubmitting()) { Guardando... } @else { Guardar Edificio }
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

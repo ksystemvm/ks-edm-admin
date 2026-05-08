@@ -93,7 +93,7 @@ class PropertyViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter, DjangoFilterBackend]
     search_fields = ["number"]
-    filterset_fields = ['floor', 'type', 'is_occupied', 'floor__building']
+    filterset_fields = ['floor', 'property_type', 'property_state', 'floor__building']
 
 class PriceViewSet(viewsets.ModelViewSet):
     queryset = Price.objects.all()

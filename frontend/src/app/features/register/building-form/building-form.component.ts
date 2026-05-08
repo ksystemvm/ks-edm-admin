@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { BuildingService } from '../services/building.service';
 import { PersonService } from '../services/person.service';
 import { CurrencyService } from '../services/currency.service';
@@ -17,7 +17,8 @@ export class BuildingFormComponent implements OnInit{
   private buildingService = inject(BuildingService);
   public personService = inject(PersonService);    
   public currencyService = inject(CurrencyService); 
-  private router = inject(ActivatedRoute);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
   buildingId: number | null = null;
 
   isSubmitting = signal<boolean>(false);
@@ -25,12 +26,12 @@ export class BuildingFormComponent implements OnInit{
 
   // Definimos la estructura y validaciones del formulario
   buildingForm = this.fb.group({
-    building_name: ['', [Validators.required, Validators.maxLength(100)]],
-    building_id: ['', [Validators.required, Validators.maxLength(50)]], // RIF o Código
-    building_address: ['', [Validators.required]],
-    is_active: [true],
-    owner: [null, [Validators.required]], // ID del Propietario (Person)
-    currency: [null, [Validators.required]] // ID de la Moneda (Currency)
+    building_name: this.fb.control<string>('', [Validators.required, Validators.maxLength(100)]),
+    building_id: this.fb.control<string>('', [Validators.required, Validators.maxLength(50)]), // RIF o Código
+    building_address: this.fb.control<string>('', [Validators.required]),
+    is_active: this.fb.control<boolean>(true),
+    owner: this.fb.control<number | null>(null, [Validators.required]), // ID del Propietario (Person)
+    currency: this.fb.control<number | null>(null, [Validators.required])
   });
 
   loadBuildingData(id: number) {
@@ -39,15 +40,14 @@ export class BuildingFormComponent implements OnInit{
     });
   }
 
-
   ngOnInit(): void {
     this.personService.getPersons();
     this.currencyService.getCurrencies();
 
-    const id = this.router.snapshot.params['id'];
+    const id = this.route.snapshot.params['id'];
     if (id) {
       this.buildingId = +id;
-      this.loa
+      this.loadBuildingData(this.buildingId);
     }
 
   }
@@ -61,7 +61,11 @@ export class BuildingFormComponent implements OnInit{
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
 
-    this.buildingService.createBuilding(this.buildingForm.value).subscribe({
+    const request = this.buildingId
+      ? this.buildingService.updateBuilding(this.buildingId, this.buildingForm.value)
+      : this.buildingService.createBuilding(this.buildingForm.value);
+
+    request.subscribe({
       next: () => {
         this.isSubmitting.set(false);
         this.router.navigate(['/buildings']);

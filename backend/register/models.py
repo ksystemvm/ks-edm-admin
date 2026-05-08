@@ -166,7 +166,7 @@ class Floor(models.Model):
 
 class Property(models.Model):
     PROPERTY_TYPES = (
-        ('STORE', 'Local'),
+        ('LOCAL', 'Local'),
         ('OFFICE', 'Oficina'),
         ('STAND', 'Stand'),
     )
@@ -191,9 +191,13 @@ class Property(models.Model):
         if self.property_state == "OCCUPIED":
             return True
         return False
+    
+    @property
+    def property_label(self):
+        return f"{self.get_property_type_display()} {self.property_number} - {self.floor.floor_code}"
 
     def __str__(self):
-        return f"{self.get_type_display()} {self.property_number} {self.floor.floor_code}"
+        return f"{self.property_label}"
 
 class Price(models.Model):
     PRICES_TYPE_CHOICE = (

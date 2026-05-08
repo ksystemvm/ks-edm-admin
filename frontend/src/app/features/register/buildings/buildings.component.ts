@@ -23,4 +23,12 @@ export class BuildingsComponent implements OnInit {
     // Cargando el servicio para recibir los datos en el Signal 'buildingsList'
     this.buildingService.getBuildings().subscribe();
   }
+
+  deleteBuilding(id: number, name: string) {
+    if (confirm(`¿Estás seguro de eliminar el edificio "${name}"?`)) {
+      this.buildingService.deleteBuilding(id).subscribe({
+        error: () => alert('No se pudo eliminar el edificio porque tiene registros asociados (pisos o propiedades).')
+      });
+    }
+  }
 }

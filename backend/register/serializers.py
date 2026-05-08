@@ -116,6 +116,7 @@ class PriceSerializer(serializers.ModelSerializer):
 
 class PropertySerializer(serializers.ModelSerializer):
     is_occupied = serializers.ReadOnlyField()
+    property_label = serializers.ReadOnlyField()
     floor_details = FloorSerializer(source="floor", read_only=True)
     floor = serializers.PrimaryKeyRelatedField(queryset=Floor.objects.all())
     building_details = BuildingSerializer(source="building", read_only=True)
@@ -126,7 +127,8 @@ class PropertySerializer(serializers.ModelSerializer):
     class Meta:
         model = Property
         fields = [
-            'id', 'building', 'property_type', 'property_number', 'property_state', 
-            'floor', 'floor_details', 'prices', 'is_occupied'
+            'id', 'building', 'property_type', 'property_number', 
+            'property_state', 'floor', 'floor_details', 'prices', 
+            'is_occupied', 'property_label', 'building_details',
         ]
 

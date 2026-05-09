@@ -19,6 +19,10 @@ export class MainLayoutComponent {
   // Leemos el Signal del usuario logueado
   user = this.authService.currentUser;
 
+  consolePrint() {
+    console.log(this.user());
+  }
+
   logout() {
     this.authService.logout();
     this.router.navigate(['/login']);

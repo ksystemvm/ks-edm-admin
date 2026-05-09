@@ -6,16 +6,33 @@
     </div>
     
     <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+      <button (click)="consolePrint()" class="bg-blue-600 text-white py-2 px-4">
+        Console Log
+      </button>
+      
       <a routerLink="/dashboard" routerLinkActive="bg-blue-600 text-white" 
          class="block px-4 py-2.5 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
          Dashboard
       </a>
       
       <a *ngIf="user()?.role === 'ADMIN' || user()?.role === 'MANAGER'" 
-         routerLink="/configuracion-edificios" routerLinkActive="bg-blue-600 text-white" 
+         routerLink="/buildings" routerLinkActive="bg-blue-600 text-white" 
          class="block px-4 py-2.5 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
          Inmuebles
       </a>
+
+      <a routerLink="/tenants" routerLinkActive="bg-blue-600 text-white" 
+         class="block px-4 py-2.5 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+         Inquilinos
+      </a>
+
+      <a routerLink="/rentals" routerLinkActive="bg-blue-600 text-white" 
+         class="block px-4 py-2.5 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+         Contratos
+      </a>
+
+      
+
     </nav>
   </aside>
 

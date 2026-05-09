@@ -93,7 +93,7 @@ class BuildingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = [
-            'id', 'is_active', 'is_default', 'building_name', 'building_id', 'building_address',
+            'id', 'is_active', 'is_default', 'building_name', 'building_rif', 'building_address',
             'owner', 'owner_details', 'currency', 'currency_details', 
             'created_at', 'updated_at',
         ]

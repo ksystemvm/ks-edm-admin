@@ -40,6 +40,21 @@ export const routes: Routes = [
         path: 'buildings/manage/:id',
         loadComponent: () => import('./features/register/building-detail/building-detail.component').then(m => m.BuildingDetailComponent)
       },
+      {
+        path: 'tenants',
+        loadComponent: () => import('./features/register/tenants/tenants.component').then(m => m.TenantsComponent),
+        title: `${environment.appTitle} - Inquilinos`,
+      },
+      { path: 'inquilinos/nuevo', loadComponent: () => import('./features/register/tenant-form/tenant-form.component').then(m => m.TenantFormComponent) },
+      { path: 'inquilinos/editar/:id', loadComponent: () => import('./features/register/tenant-form/tenant-form.component').then(m => m.TenantFormComponent) },
+      {
+        path: 'rentals',
+        loadComponent: () => import('./features/rentals/rentals-list/rentals.component').then( (m => m.RentalsComponent))
+      },
+      {
+        path: 'rentals/create',
+        loadComponent: () => import('./features/rentals/rental-form/rental-form.component').then(m => m.RentalFormComponent)
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

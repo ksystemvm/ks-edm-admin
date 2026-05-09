@@ -3,8 +3,7 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 
 
@@ -24,6 +23,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
+      console.error("Interceptor", error);
       if (error.status === 401) {
         console.warn('Sesión expirada o token inválido. Redirigiendo al login...');
         authService.logout();

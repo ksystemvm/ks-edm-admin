@@ -5,6 +5,8 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { BuildingService } from '../services/building.service';
 import { FloorService } from '../services/floor.service';
 import { PropertyService } from '../services/property.service';
+import { PriceService } from '../services/price.service';
+import { Property } from '../models/property.model';
 import { Building } from '../models/building.model';
 
 @Component({
@@ -19,6 +21,7 @@ export class BuildingDetailComponent implements OnInit {
   private buildingService = inject(BuildingService);
   public floorService = inject(FloorService);
   public propertyService = inject(PropertyService);
+  public priceService = inject(PriceService);
 
   buildingId!: number;
   buildingData = signal<Building | null>(null);
@@ -28,6 +31,10 @@ export class BuildingDetailComponent implements OnInit {
 
   isPropertyModalOpen = signal<boolean>(false);
   isSubmittingProperty = signal<boolean>(false);
+
+  isPriceModalOpen = signal<boolean>(false);
+  isSubmittingPrice = signal<boolean>(false);
+  selectedProperty = signal<Property | null>(null);
 
   floorForm = this.fb.group({
     floor_name: ['', [Validators.required, Validators.maxLength(50)]],
@@ -42,6 +49,12 @@ export class BuildingDetailComponent implements OnInit {
     property_state: ['AVAILABLE', [Validators.required]], 
     floor: [this.fb.control<number | null>(null), [Validators.required]],
     building: [0] 
+  });
+
+  priceForm = this.fb.group({
+    type: ['RENT', [Validators.required]],
+    price: ['', [Validators.required, Validators.min(0)]],
+    property: [this.fb.control<number | null>(null), [Validators.required]] // ID de la propiedad
   });
 
   ngOnInit(): void {
@@ -125,6 +138,58 @@ export class BuildingDetailComponent implements OnInit {
         alert('Ocurrió un error al guardar. Verifica los datos.');
       }
     });
+  }
+
+
+  openPriceModal(property: Property) {
+    this.selectedProperty.set(property);
+    this.priceForm.reset({
+      type: 'RENT',
+      property: property.id // Pre-cargamos el ID de la propiedad seleccionada
+    });
+    this.isPriceModalOpen.set(true);
+  }
+
+  closePriceModal() {
+    this.isPriceModalOpen.set(false);
+    this.selectedProperty.set(null);
+  }
+
+  savePrice() {
+    if (this.priceForm.invalid) return;
+    this.isSubmittingPrice.set(true);
+
+    this.priceService.createPrice(this.priceForm.value).subscribe({
+      next: () => {
+        this.isSubmittingPrice.set(false);
+        // Volvemos a descargar las propiedades para que se actualice la lista de precios anidada
+        this.propertyService.getProperties({ floor__building: this.buildingId }).subscribe(() => {
+          // Actualizamos la propiedad seleccionada en el modal para que se vea el nuevo precio al instante
+          const updatedProps = this.propertyService.propertiesList();
+          const updatedCurrentProp = updatedProps.find(p => p.id === this.selectedProperty()?.id);
+          if (updatedCurrentProp) this.selectedProperty.set(updatedCurrentProp);
+          
+          this.priceForm.get('price')?.reset(); // Limpiamos solo el monto
+        });
+      },
+      error: (err) => {
+        this.isSubmittingPrice.set(false);
+        console.error('Error al guardar precio', err);
+      }
+    });
+  }
+
+  deletePrice(priceId: number) {
+    if(confirm('¿Eliminar este cargo de la propiedad?')) {
+      this.priceService.deletePrice(priceId).subscribe(() => {
+        // Refrescamos la lista de propiedades igual que al guardar
+        this.propertyService.getProperties({ floor__building: this.buildingId }).subscribe(() => {
+          const updatedProps = this.propertyService.propertiesList();
+          const updatedCurrentProp = updatedProps.find(p => p.id === this.selectedProperty()?.id);
+          if (updatedCurrentProp) this.selectedProperty.set(updatedCurrentProp);
+        });
+      });
+    }
   }
 
 }

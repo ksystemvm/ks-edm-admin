@@ -136,7 +136,7 @@ class Exchange(models.Model):
 
 class Building(models.Model):
     building_name = models.CharField(max_length=100)
-    building_id = models.CharField(max_length=20, blank=True, null=True, unique=True, help_text="Nro de RIF del Edificio")
+    building_rif = models.CharField(max_length=20, blank=True, null=True, unique=True, help_text="Nro de RIF del Edificio")
     building_address = models.CharField(max_length=200)
 
     owner = models.ForeignKey(Person, on_delete=models.RESTRICT, related_name="buildings", limit_choices_to={'type': 'OWNER'})
@@ -204,6 +204,8 @@ class Price(models.Model):
         ('RENT', "Arrendamiento"),
         ('MAINTENANCE', 'Servicios'),
         ('SECURITY', 'Vigilancia'),
+        ('LATE_PAYMENT', 'Mora'),
+        ('OTHER', 'Otros'),
     )
     property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name="prices")
     type = models.CharField(max_length=20, choices=PRICES_TYPE_CHOICE)

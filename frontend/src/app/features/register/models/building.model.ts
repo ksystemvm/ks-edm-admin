@@ -6,7 +6,7 @@ export interface Building {
   is_active: boolean;
   is_default: boolean;
   building_name: string;
-  building_id: string; // El RIF o identificador
+  building_rif: string; // El RIF o identificador
   building_address: string;
   owner: number;
   owner_details?: any; 

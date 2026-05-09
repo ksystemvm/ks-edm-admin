@@ -4,7 +4,7 @@ import { Floor } from './floor.model';
 // Extraemos la interfaz de Price ya que viene anidada en Property
 export interface Price {
   id: number;
-  type: 'RENT' | 'MAINTENANCE' | 'SECURITY';
+  type: 'RENT' | 'MAINTENANCE' | 'SECURITY' | 'LATE_PAYMENT' | 'OTHER';
   price: string; // Los DecimalField de Django llegan como string en JSON para evitar pérdida de precisión
   updated_at: string;
 }

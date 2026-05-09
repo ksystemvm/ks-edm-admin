@@ -78,7 +78,7 @@ class BuildingViewSet(viewsets.ModelViewSet):
     serializer_class = BuildingSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
-    search_fields = ['building_name', 'building_id', 'owner__first_name', 'owner__personal_id']
+    search_fields = ['building_name', 'building_rif', 'owner__first_name', 'owner__personal_id']
 
 class FloorViewSet(viewsets.ModelViewSet):
     queryset = Floor.objects.select_related('building').all()

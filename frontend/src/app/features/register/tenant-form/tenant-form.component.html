@@ -1,0 +1,38 @@
+<div class="max-w-2xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <h2 class="text-2xl font-bold text-gray-800">
+      {{ tenantId ? 'Editar Inquilino' : 'Registrar Inquilino' }}
+    </h2>
+    <a routerLink="/inquilinos" class="text-sm text-gray-500 hover:text-gray-700">&larr; Volver</a>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+    <form [formGroup]="tenantForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Seleccionar Persona</label>
+        <select formControlName="person" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+          <option [value]="null" disabled>Escoja una persona de la lista</option>
+          @for (p of personService.personsList(); track p.id) {
+            <option [value]="p.id">{{ p.full_name }} ({{ p.personal_doc_id }})</option>
+          }
+        </select>
+        <p class="mt-2 text-xs text-gray-500 italic">Si la persona no aparece, debes registrarla primero en el módulo de Personas.</p>
+      </div>
+
+      <div class="flex items-center">
+        <input id="is_active" type="checkbox" formControlName="is_active" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+        <label for="is_active" class="ml-2 block text-sm text-gray-900">Inquilino con cuenta activa</label>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+        <button type="button" routerLink="/tenants" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="isSubmitting()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50">
+          {{ isSubmitting() ? 'Guardando...' : 'Guardar Inquilino' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

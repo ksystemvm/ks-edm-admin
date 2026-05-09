@@ -4,7 +4,7 @@ from .views import RentalViewSet, OperationsViewSet, CategoryOperationsViewSet, 
 
 router = DefaultRouter()
 
-router.register(r'', RentalViewSet)
+router.register(r'contracts', RentalViewSet)
 router.register(r'operations', OperationsViewSet)
 router.register(r'categories', CategoryOperationsViewSet)
 router.register(r'details', RentalDetailViewSet) 

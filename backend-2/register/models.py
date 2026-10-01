@@ -165,17 +165,7 @@ class Floor(models.Model):
         return f"{self.building.building_name} - {self.floor_name}"
 
 class Property(models.Model):
-    PROPERTY_TYPES = (
-        ('LOCAL', 'Local'),
-        ('OFFICE', 'Oficina'),
-        ('STAND', 'Stand'),
-    )
-    PROPERTY_STATE = (
-        ('AVAILABLE', 'Disponible'),
-        ('OCCUPIED', 'Ocupado'),
-        ('UNAVAILABLE', 'No Operativo'),
-        ('MAINTENANCE', 'En Mantenimiento'),
-    )
+
     building = models.ForeignKey(Building, on_delete=models.CASCADE, related_name="properties")
     property_type = models.CharField(max_length=20, choices=PROPERTY_TYPES)
     property_number = models.CharField(max_length=20, null=True, blank=True, help_text="Ej: Ofic-01, Local-2")

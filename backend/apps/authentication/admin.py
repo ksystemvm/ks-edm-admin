@@ -12,15 +12,14 @@ class UserAdmin(BaseUserAdmin):
         "email",
         "first_name",
         "last_name",
+        "phone",
         "company",
         "role",
-        "is_email_verified",
         "is_staff",
     )
     list_filter = (
         "role",
         "company",
-        "is_email_verified",
         "is_staff",
         "is_superuser",
         "is_active",
@@ -33,7 +32,7 @@ class UserAdmin(BaseUserAdmin):
         (
             "Información Multi-Empresa y Roles",
             {
-                "fields": ("company", "role", "is_email_verified"),
+                "fields": ("company", "role"),
             },
         ),
     )
@@ -41,7 +40,7 @@ class UserAdmin(BaseUserAdmin):
         (
             "Información Multi-Empresa y Roles",
             {
-                "fields": ("company", "role", "is_email_verified"),
+                "fields": ("company", "role"),
             },
         ),
     )

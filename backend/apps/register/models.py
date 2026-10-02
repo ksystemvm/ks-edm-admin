@@ -1,4 +1,5 @@
 from django.db import models
+from apps.companies.models import Company
 
 class PersonDocTypes(models.TextChoices):
     V = 'V', 'Venezolano (V)'
@@ -18,6 +19,8 @@ class PersonTypes(models.TextChoices):
 
 
 class Person(models.Model):
+    company = models.ForeignKey(Company, on_delete=models.PROTECT, verbose_name="Empresa")
+
     type = models.CharField(max_length=20, choices=PersonTypes, default=PersonTypes.CUSTOMER, verbose_name="Tipo de Contacto")
     doc_type = models.CharField(max_length=2, choices=PersonDocTypes, default=PersonDocTypes.V, verbose_name="Tipo de Documento")
     personal_id = models.CharField(max_length=20, blank=True, null=True, unique=True, verbose_name="Documento", help_text="Cédula, RIF o Pasaporte")
@@ -68,6 +71,8 @@ class Tenant(models.Model):
 
 
 class Provider(models.Model):
+    company = models.ForeignKey(Company, on_delete=models.PROTECT, verbose_name="Empresa")
+
     name = models.CharField(max_length=200, verbose_name="Nombre del Proveedor")
     tax_id = models.CharField(max_length=20, blank=True, null=True, verbose_name="RIF")
     address = models.TextField(blank=True, null=True, verbose_name="Dirección")

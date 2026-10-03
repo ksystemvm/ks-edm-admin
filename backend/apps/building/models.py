@@ -69,7 +69,7 @@ class Property(models.Model):
     type = models.CharField(max_length=20, choices=PropertyTypes, verbose_name="Tipo de Propiedad", default=PropertyTypes.OFFICE)
     name = models.CharField(max_length=20, verbose_name="Nombre", help_text="Ej. Ofic-01, Local-2")
     number = models.IntegerField(verbose_name="Número")
-    state = models.CharField(max_length=30, choices=PropertyStates, default=PropertyStates.AVAILABLE)
+    status = models.CharField(max_length=30, choices=PropertyStates, default=PropertyStates.AVAILABLE)
 
     class Meta:
         verbose_name = "Propiedad"

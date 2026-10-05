@@ -8,6 +8,7 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 from decouple import config
+from celery.schedules import crontab
 
 
 # Directorio raíz del proyecto
@@ -32,12 +33,18 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
     'corsheaders',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
+    'django_filters',
+    'django_celery_beat',
 
     # Módulos del sistema
     'companies',
     'authentication',
     'register',
     'building',
+    'contracts',
+    'billing'
 ]
 
 MIDDLEWARE = [
@@ -74,7 +81,7 @@ WSGI_APPLICATION = 'core.wsgi.application'
 AUTH_USER_MODEL = 'authentication.User'
 
 AUTHENTICATION_BACKENDS = [
-    'apps.authentication.backends.EmailOrUsernameModelBackend', # Backend personalizado primero
+    # 'apps.authentication.backends.EmailOrUsernameModelBackend', # Backend personalizado primero
     'django.contrib.auth.backends.ModelBackend',                # Backend nativo por defecto
 ]
 
@@ -121,6 +128,7 @@ USE_TZ = True
 # Archivos estáticos y de medios
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = 'media/'
@@ -145,15 +153,107 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+
+    # Manejo de Excepciones
+    'EXCEPTION_HANDLER': 'core.exceptions.custom_exception_handler',
+    'DEFAULT_RENDERER_CLASSES': (
+        'core.renderers.CustomJSONRenderer',
+        'rest_framework.renderers.BrowsableAPIRenderer',
+    ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+
+    # Motores de filtrado predeterminados para todos los ViewSets
+    'DEFAULT_FILTER_BACKENDS': (
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+        'rest_framework.filters.OrderingFilter',
+    ),
+    
+    # Paginación global predeterminada
+    'DEFAULT_PAGINATION_CLASS': 'core.pagination.StandardResultsSetPagination',
+    'PAGE_SIZE': 10,
 }
 
 # Configuración de SimpleJWT para autenticación de API
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    'ROTATE_REFRESH_TOKENS': True,
-    'BLACKLIST_AFTER_ROTATING': True,
-    'AUTH_HEADER_TYPES': ('Bearer',),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),     # Duración del Token de Acceso
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),        # Duración del Token de Refresco
+    'ROTATE_REFRESH_TOKENS': True,                       # Genera un nuevo Refresh Token al refrescar
+    'BLACKLIST_AFTER_ROTATION': True,                   # Invalida el Refresh Token anterior
+    'UPDATE_LAST_LOGIN': True,                           # Actualiza la fecha de último ingreso del usuario
+
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+    'VERIFYING_KEY': None,
+    'AUDIENCE': None,
+    'ISSUER': None,
+
+    'AUTH_HEADER_TYPES': ('Bearer',),                    # Encabezado en HTTP: Authorization: Bearer <token>
+    'AUTH_HEADER_NAME': 'HTTP_AUTHORIZATION',
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',
+
+    'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
+    'TOKEN_TYPE_CLAIM': 'token_type',
 }
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'KS Rental Admin API',
+    'DESCRIPTION': 'Documentación interactiva de la API para la gestión de alquiler de locales, edificios y centros comerciales.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+
+    # Servir recursos de Swagger localmente sin peticiones externas
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'REDOC_DIST': 'SIDECAR',
+    
+    # Configuración del esquema de seguridad JWT para Swagger UI
+    'SECURITY_DEFINITIONS': {
+        'jwtAuth': {
+            'type': 'apiKey',
+            'in': 'header',
+            'name': 'Authorization',
+            'description': 'Ingrese el token con el formato: Bearer <su_token_jwt>',
+        }
+    },
+    'SECURITY': [{'jwtAuth': []}],
+    
+    # Personalización visual de la documentación
+    'SWAGGER_UI_SETTINGS': {
+        'deepLinking': True,
+        'persistAuthorization': True,  # Mantiene el token al recargar la página
+        'displayOperationId': True,
+    },
+}
+
+# Configuración de Celery & Redis
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://127.0.0.1:6379/0')
+CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://127.0.0.1:6379/0')
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+
+CELERY_BEAT_SCHEDULE = {
+    # Generar facturas el primer día de cada mes a las 00:05 AM
+    'generate-monthly-invoices-every-first-of-month': {
+        'task': 'billing.generate_monthly_invoices',
+        'schedule': crontab(day_of_month='1', hour='0', minute='5'),
+    },
+    # Revisar y marcar contratos vencidos todos los días a las 01:00 AM
+    'update-expired-contracts-daily': {
+        'task': 'contracts.update_expired_contracts',
+        'schedule': crontab(hour='1', minute='0'),
+    },
+    # Enviar recordatorios de cobro los días 3 de cada mes a las 08:00 AM
+    'send-payment-reminders-monthly': {
+        'task': 'billing.send_payment_reminders',
+        'schedule': crontab(day_of_month='3', hour='8', minute='0'),
+    },
+}
+
+

@@ -1,0 +1,12 @@
+Iniciar el servidor Redis:
+
+Bash
+redis-server
+Iniciar el Worker de Celery:
+
+Bash
+celery -A core worker --loglevel=info
+Iniciar el Programador Beat:
+
+Bash
+celery -A core beat --loglevel=info

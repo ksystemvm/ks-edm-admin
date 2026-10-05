@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
+        .card { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #2b6cb0; padding-bottom: 15px; margin-bottom: 20px; }
+        .title { color: #2b6cb0; font-size: 20px; margin: 0; }
+        .content { color: #4a5568; line-height: 1.6; }
+        .amount-box { background-color: #ebf8ff; border-left: 4px solid #3182ce; padding: 15px; margin: 20px 0; }
+        .footer { font-size: 12px; color: #a0aec0; margin-top: 30px; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h2 class="title">{{ invoice.company.name }}</h2>
+        </div>
+        <div class="content">
+            <p>Estimados <strong>{{ invoice.contract.tenant.business_name }}</strong>,</p>
+            <p>Le informamos que se ha generado su factura correspondiente al periodo actual para el inmueble <strong>{{ invoice.contract.properties.code }}</strong> ({{ invoice.contract.properties.floor.building.name }}).</p>
+            
+            <div class="amount-box">
+                <strong>Número de Factura:</strong> #{{ invoice.invoice_number }}<br>
+                <strong>Fecha de Vencimiento:</strong> {{ invoice.due_date|date:"d/m/Y" }}<br>
+                <strong>Monto Total a Cancelar:</strong> {{ invoice.balance_due|floatformat:2 }} {{ invoice.currency.code }}
+            </div>
+
+            <p>Adjunto a este correo electrónico encontrará el comprobante en formato PDF con el desglose detallado de los conceptos cobrados.</p>
+            <p>Por favor, recuerde reportar su pago a través del portal de atención o respondiendo a este mensaje con su comprobante bancario.</p>
+        </div>
+        <div class="footer">
+            <p>Este es un mensaje automático enviado por el sistema KS Rental Admin.<br>© {{ invoice.issue_date|date:"Y" }} {{ invoice.company.name }}. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

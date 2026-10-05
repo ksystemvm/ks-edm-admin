@@ -4,35 +4,41 @@ from datetime import datetime
 
 
 class Currency(models.Model):
+    """
+    Modelo para registrar las monedas aceptadas en el sistema (ej. USD, EUR, BS).
+    """
     POSITION = [
         ('left', 'Izquierda'),
         ('right', 'Derecha')
     ]
-    name = models.CharField(max_length=100, verbose_name="Moneda")
-    iso = models.CharField(max_length=6, verbose_name="Código ISO")
+    code = models.CharField(max_length=3, unique=True, verbose_name="Código", help_text="Ej: USD / EUR / VES")
+    name = models.CharField(max_length=100, verbose_name="Nombre de la Moneda")
     symbol = models.CharField(max_length=6, verbose_name="Símbolo")
     position = models.CharField(max_length=10, choices=POSITION, verbose_name="Posición", default='left')
+    is_base = models.BooleanField(default=False, verbose_name="Moneda Principal")
     is_active = models.BooleanField(default=True, verbose_name="Activa")
 
     class Meta:
         db_table = 'currencies'
         verbose_name = "Moneda"
         verbose_name_plural = "Monedas"
-        ordering = ('iso', 'name')
 
     def __str__(self):
-        return f"{self.iso}"
+        return f"{self.code}"
 
 
 class Company(models.Model):
-    """Modelo para representar cada empresa en el sistema multi-empresa."""
-    name = models.CharField(max_length=150, verbose_name="Nombre de la Empresa")
+    """
+    Modelo que representa a las empresas administradoras de los inmuebles.
+    """
+    name = models.CharField(max_length=150, verbose_name="Nombre o Razón Social")
     tax_id = models.CharField(max_length=20, unique=True, verbose_name="Identificación Fiscal / RIF")
-    email = models.EmailField(verbose_name="Correo Electrónico")
-    phone = models.CharField(max_length=30, verbose_name="Teléfono")
+    email = models.EmailField(blank=True, null=True, verbose_name="Correo Electrónico")
+    phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="Teléfono")
     address = models.TextField(verbose_name="Dirección Fiscal")
+    logo = models.ImageField(upload_to="companies/logos/", blank=True, null=True, verbose_name="Logo")
     is_active = models.BooleanField(default=True, verbose_name="Estado Activo")
-    currency = models.ForeignKey(Currency, null=True, on_delete=models.PROTECT, related_name="companies")
+    currency = models.ForeignKey(Currency, null=True, on_delete=models.PROTECT, related_name="companies", verbose_name="Moneda")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -45,12 +51,15 @@ class Company(models.Model):
 
 
 class ExchangeRate(models.Model):
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="exchange_rates")
-    currency_base = models.ForeignKey(Currency, null=True, on_delete=models.PROTECT, related_name="exchange_rates", verbose_name="Moneda Base")
-    currency_exchange = models.ForeignKey(Currency, null=True, on_delete=models.PROTECT, related_name="exchange_rates_currency", verbose_name="Moneda de Cambio")
+    """
+    Histórico de tasas de cambio entre monedas para una empresa específica o global.
+    """
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="exchange_rates", verbose_name="Empresa")
+    from_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name="rates_from", verbose_name="Moneda Origen")
+    to_currency = models.ForeignKey(Currency, on_delete=models.CASCADE, related_name="rates_to", verbose_name="Moneda Desino")
     date = models.DateTimeField(default=datetime.now(), verbose_name="Fecha")
     rate = models.DecimalField(
-        max_digits=10, decimal_places=4, default=1.0000, 
+        max_digits=12, decimal_places=4, default=1.0000, 
         verbose_name="Tasa de Cambio"
     )
 
@@ -58,11 +67,11 @@ class ExchangeRate(models.Model):
         db_table = 'exchange_rates'
         verbose_name = "Tasa de Cambio"
         verbose_name_plural = "Tasas de Cambio"
-        ordering = ('-date', 'currency_base', 'currency_exchange')
+        ordering = ('-date',)
 
     def __str__(self):
         fdate = self.date.strftime("%d/%m/%Y") if self.date else ""
-        base = self.currency_base.iso if self.currency_base else "N/A"
-        exchange = self.currency_exchange.iso if self.currency_exchange else "N/A"
+        base = self.from_currency.iso if self.from_currency else "N/A"
+        exchange = self.to_currency.iso if self.to_currency else "N/A"
         return f"{fdate} - {base}/{exchange} ({self.rate})"
 

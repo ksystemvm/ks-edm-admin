@@ -1,23 +1,27 @@
-# from rest_framework import viewsets
-# from rest_framework.permissions import IsAuthenticated
-# from apps.companies.models import Company
-# from apps.companies.serializers import CompanySerializer
-# from apps.authentication.permissions import IsAdminUserRole
+from rest_framework import viewsets, permissions
+from apps.companies.models import Company, Currency, ExchangeRate
+from apps.companies.serializers import (
+    CompanySerializer, CurrencySerializer, ExchangeRateSerializer
+)
 
 
-# class CompanyViewSet(viewsets.ModelViewSet):
-#     """
-#     ViewSet para la gestión multi-empresa.
-#     """
-#     serializer_class = CompanySerializer
-#     permission_classes = [IsAuthenticated, IsAdminUserRole]
+class CurrencyViewSet(viewsets.ModelViewSet):
+    """ViewSet para consultar y administrar las monedas soportadas."""
+    queryset = Currency.objects.all()
+    serializer_class = CurrencySerializer
+    permission_classes = [permissions.IsAuthenticated]
 
-#     def get_queryset(self):
-#         user = self.request.user
-#         if user.company_group:
-#             return Company.objects.filter(group=user.company_group)
-#         return Company.objects.none()
 
-#     def perform_create(self, serializer):
-#         company_group = self.request.user.company_group
-#         serializer.save(group=company_group)
+class CompanyViewSet(viewsets.ModelViewSet):
+    """ViewSet para consultar y administrar las empresas del sistema."""
+    queryset = Company.objects.all()
+    serializer_class = CompanySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+
+class ExchangeRateViewSet(viewsets.ModelViewSet):
+    """ViewSet para consultar el historial de tasas de cambio."""
+    queryset = ExchangeRate.objects.select_related('from_currency', 'to_currency', 'company').all()
+    serializer_class = ExchangeRateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    filterset_fields = ['company', 'from_currency', 'to_currency']

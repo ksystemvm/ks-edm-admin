@@ -1,9 +1,10 @@
-from rest_framework import viewsets, permissions, status
+from rest_framework import viewsets, permissions, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.authentication.models import User
-from apps.authentication.serializers import UserSerializer, UserRegisterSerializer, CustomTokenObtainPairSerializer
+from apps.authentication.permissions import IsAdminRole
+from apps.authentication.serializers import UserRegisterSerializer, CustomTokenObtainPairSerializer
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -15,13 +16,13 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 
 class UserViewSet(viewsets.ModelViewSet):
     """ViewSet para la administración general de usuarios de la plataforma."""
-    queryset = User.objects.select_related('company').all()
+    queryset = User.objects.all()
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_serializer_class(self):
-        if self.action == 'create':
-            return UserRegisterSerializer
-        return UserSerializer
+    # def get_serializer_class(self):
+    #     if self.action == 'create':
+    #         return UserRegisterSerializer
+    #     return UserSerializer
 
     @action(detail=False, methods=['get'], url_path='me')
     def me(self, request):
@@ -29,49 +30,29 @@ class UserViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(request.user)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-# from rest_framework import viewsets
-# from rest_framework.generics import CreateAPIView, RetrieveAPIView
-# from rest_framework.permissions import IsAuthenticated, IsAdminUser
-# from rest_framework.response import Response
-# from rest_framework.decorators import api_view, permission_classes
-# from rest_framework_simplejwt.views import TokenObtainPairView
 
-# from apps.authentication.models import User
+class UserRegisterView(generics.CreateAPIView):
+    serializer_class = UserRegisterSerializer
+    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
 
-# from apps.authentication.serializers import (
-#     CustomTokenObtainPairSerializer,
-#     CustomerRegistrationSerializer,
-#     UserSerializer,
-# )
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
+        # Guarda la instancia del usuario llamando al método create() del serializer
+        user = serializer.save()
 
-# class CustomTokenObtainPairView(TokenObtainPairView):
-#     """Punto de entrada para el inicio de sesión con JWT personalizado."""
+        # Genera los tokens de SimpleJWT
+        tokens = serializer.get_tokens(user)
 
-#     serializer_class = CustomTokenObtainPairSerializer
+        response_data = {
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+            },
+            "tokens": tokens,
+            "message": "Usuario registrado exitosamente.",
+        }
 
-
-# class UserRegisterView(CreateAPIView):
-#     """Resgitra nuevos usuarios."""
-
-#     queryset = User.objects.all()
-#     serializer_class = CustomerRegistrationSerializer
-#     permission_classes = [IsAuthenticated, IsAdminUser]
-
-
-# class UserProfileView(viewsets.ModelViewSet):
-#     """Devuelve el perfil de un usuario."""
-
-#     serializer_class = UserSerializer
-#     permission_classes = [IsAuthenticated, IsAdminUser]
-
-#     def get_object(self):
-#         return self.request.user
-
-# @api_view(["GET"])
-# @permission_classes([IsAuthenticated])
-# def me(request):
-#     """Devuelve la información del usuario autenticado."""
-
-#     serializer = UserSerializer(request.user)
-#     return Response(serializer.data)
+        return Response(response_data, status=status.HTTP_201_CREATED)

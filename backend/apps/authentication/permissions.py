@@ -1,7 +1,7 @@
 from rest_framework import permissions
 
 
-class IsAdminUser(permissions.BasePermission):
+class IsAdminRole(permissions.BasePermission):
     """Permite el acceso únicamente a usuarios con rol ADMINISTRADOR o Superusuarios."""
     def has_permission(self, request, view):
         return bool(
@@ -27,6 +27,21 @@ class IsSellerOrReadOnly(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:  # GET, HEAD, OPTIONS
             return True
         return request.user.role in ['ADMIN', 'SUPERVISOR', 'SELLER'] or request.user.is_superuser
+
+
+class IsSellerOrUpdateOnly(permissions.BasePermission):
+    """Permite lectura, actualización de registros y roles específicos pueden crear y/o eliminar registros"""
+    def has_permission(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        allowed_methods = list(permissions.SAFE_METHODS) + ['PUT', 'PATCH']
+        if request.method in allowed_methods:
+            return True
+        if request.method == 'POST' and request.user.role in ['ADMIN', 'SUPERVISOR', 'SELLER']:
+            return True
+        if request.method == 'DELETE' and request.user.role in ['ADMIN', 'SUPERVISOR']:
+            return True
+        return request.user.role in ['ADMIN', 'SUPERVISOR'] or request.user.is_superuser
 
 
 class IsSameCompanyObject(permissions.BasePermission):

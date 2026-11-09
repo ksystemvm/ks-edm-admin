@@ -2,51 +2,64 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from rest_framework.routers import DefaultRouter
-from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView, 
+    TokenRefreshView,
+    TokenVerifyView
+)
 
 # Importación de la vista personalizada de JWT
 from apps.authentication.views import CustomTokenObtainPairView
 
 # Importación de ViewSets
-from apps.companies.views import CompanyViewSet, CurrencyViewSet, ExchangeRateViewSet
-from apps.authentication.views import UserViewSet
-from apps.register.views import PersonViewSet, TenantViewSet, ProviderViewSet
-from apps.building.views import BuildingViewSet, FloorViewSet, PropertyViewSet, PriceViewSet
-from apps.contracts.views import ContractViewSet
-from apps.billing.views import InvoiceViewSet, InvoiceDetailViewSet, PaymentViewSet
+# from apps.companies.views import CompanyViewSet, CurrencyViewSet, ExchangeRateViewSet
+# from apps.authentication.views import UserViewSet
+# from apps.register.views import PersonViewSet, TenantViewSet, ProviderViewSet
+# from apps.building.views import BuildingViewSet, FloorViewSet, PropertyViewSet, PriceViewSet
+# from apps.contracts.views import ContractViewSet
+# from apps.billing.views import InvoiceViewSet, InvoiceDetailViewSet, PaymentViewSet
 
-router = DefaultRouter()
+# Importación de ViewSets
+from apps.authentication.views import (
+    UserViewSet,
+    UserRegisterView
+)
 
-# Enrutamiento: Módulo Companies
-router.register(r'companies', CompanyViewSet, basename='company')
-router.register(r'currencies', CurrencyViewSet, basename='currency')
-router.register(r'exchange-rates', ExchangeRateViewSet, basename='exchange-rate')
+auth_router = DefaultRouter()
 
 # Enrutamiento: Módulo Authentication
-router.register(r'users', UserViewSet, basename='user')
+auth_router.register(r'users', UserViewSet, basename='user')
 
-# Enrutamiento: Módulo Register
-router.register(r'people', PersonViewSet, basename='person')
-router.register(r'tenants', TenantViewSet, basename='tenant')
-router.register(r'providers', ProviderViewSet, basename='provider')
+# # Enrutamiento: Módulo Companies
+# router.register(r'companies', CompanyViewSet, basename='company')
+# router.register(r'currencies', CurrencyViewSet, basename='currency')
+# router.register(r'exchange-rates', ExchangeRateViewSet, basename='exchange-rate')
 
-# Enrutamiento: Módulo Building
-router.register(r'buildings', BuildingViewSet, basename='building')
-router.register(r'floors', FloorViewSet, basename='floor')
-router.register(r'properties', PropertyViewSet, basename='properties')
-router.register(r'prices', PriceViewSet, basename='price')
+# # Enrutamiento: Módulo Authentication
+# router.register(r'users', UserViewSet, basename='user')
 
-# Enrutamiento: Módulo Contracts
-router.register(r'contracts', ContractViewSet, basename='contract')
+# # Enrutamiento: Módulo Register
+# router.register(r'people', PersonViewSet, basename='person')
+# router.register(r'tenants', TenantViewSet, basename='tenant')
+# router.register(r'providers', ProviderViewSet, basename='provider')
 
-# Enrutamiento: Módulo Billing
-router.register(r'invoices', InvoiceViewSet, basename='invoice')
-router.register(r'invoice-details', InvoiceDetailViewSet, basename='invoice-detail')
-router.register(r'payments', PaymentViewSet, basename='payment')
+# # Enrutamiento: Módulo Building
+# router.register(r'buildings', BuildingViewSet, basename='building')
+# router.register(r'floors', FloorViewSet, basename='floor')
+# router.register(r'properties', PropertyViewSet, basename='properties')
+# router.register(r'prices', PriceViewSet, basename='price')
+
+# # Enrutamiento: Módulo Contracts
+# router.register(r'contracts', ContractViewSet, basename='contract')
+
+# # Enrutamiento: Módulo Billing
+# router.register(r'invoices', InvoiceViewSet, basename='invoice')
+# router.register(r'invoice-details', InvoiceDetailViewSet, basename='invoice-detail')
+# router.register(r'payments', PaymentViewSet, basename='payment')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/v1/', include(router.urls)),
+    path('api/v1/', include(auth_router.urls)),
 
     path('api/v1/auth/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/v1/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),

@@ -39,12 +39,12 @@ INSTALLED_APPS = [
     'django_celery_beat',
 
     # Módulos del sistema
-    'companies',
     'authentication',
-    'register',
-    'building',
-    'contracts',
-    'billing'
+    'companies',
+    # 'register',
+    # 'building',
+    # 'contracts',
+    # 'billing'
 ]
 
 MIDDLEWARE = [

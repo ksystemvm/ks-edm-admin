@@ -1,31 +1,86 @@
-from rest_framework import viewsets
-from apps.authentication.permissions import IsSameCompanyObject
+# core/mixins.py
+from rest_framework import exceptions
+from apps.companies.models import Company, CompanyMember
 
 
-class CompanyScopedViewSet(viewsets.ModelViewSet):
+class CompanyScopedViewSetMixin:
     """
-    ViewSet Base que filtra automáticamente las consultas (QuerySet) 
-    para retornar solo los datos pertenecientes a la empresa del usuario autenticado.
+    Mixin para ModelViewSet que filtra los registros por la empresa activa
+    en 'request.company' (vía cabecera 'x-company-id') directamente en el 
+    ciclo de vida de DRF.
     """
-    permission_classes = [IsSameCompanyObject]
+
+    def perform_authentication(self, request):
+        # 1. DRF valida el token JWT y puebla request.user
+        super().perform_authentication(request)
+        # 2. Resuelve la empresa antes de ejecutar check_permissions(request)
+        self.resolve_company_context(request)
+
+    def resolve_company_context(self, request):
+        if getattr(request, 'company', None):
+            return request.company
+
+        company_id = request.headers.get('x-company-id')
+        if not company_id:
+            raise exceptions.ValidationError(
+                {"detail": "Debes especificar la cabecera 'x-company-id'."}
+            )
+
+        user = request.user
+        if not user or not user.is_authenticated:
+            return None
+
+        # Superusuario: acceso directo a cualquier empresa activa
+        if user.is_superuser:
+            company = Company.objects.filter(id=company_id, is_active=True).first()
+            if not company:
+                raise exceptions.ValidationError(
+                    {"detail": f"No se encontró una empresa activa con el ID {company_id}."}
+                )
+            request.company = company
+            request.current_role = 'ADMIN'
+            return company
+
+        # Usuario estándar: requiere membresía activa
+        membership = (
+            CompanyMember.objects.select_related('company')
+            .filter(company_id=company_id, user=user, is_active=True, company__is_active=True)
+            .first()
+        )
+        if not membership:
+            raise exceptions.PermissionDenied(
+                "No tienes acceso a la empresa seleccionada o tu membresía está inactiva."
+            )
+
+        request.company = membership.company
+        request.company_member = membership
+        request.current_role = membership.role
+        return membership.company
+
+    def get_company(self):
+        company = getattr(self.request, 'company', None)
+        if not company:
+            company = self.resolve_company_context(self.request)
+        return company
 
     def get_queryset(self):
-        qs = super().get_queryset()
-        user = self.request.user
+        queryset = super().get_queryset()
+        return queryset.filter(company=self.get_company())
 
-        if user.is_superuser:
-            return qs
+    def perform_create(self, serializer):
+        serializer.save(company=self.get_company())
 
-        if not user.company:
-            return qs.none()
 
-        # Filtrado dinámico según la estructura del modelo
-        model = self.queryset.model
-        if hasattr(model, 'company'):
-            return qs.filter(company=user.company)
-        elif hasattr(model, 'floor'):
-            return qs.filter(floor__building__company=user.company)
-        elif hasattr(model, 'invoice'):
-            return qs.filter(invoice__company=user.company)
-            
-        return qs
+class CompanyScopedSerializerMixin:
+    """Filtra los campos relacionales hacia la empresa activa."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get('request')
+        company = getattr(request, 'company', None) if request else None
+
+        if company:
+            for field in self.fields.values():
+                if hasattr(field, 'queryset') and field.queryset is not None:
+                    model = field.queryset.model
+                    if hasattr(model, 'company'):
+                        field.queryset = field.queryset.filter(company=company)

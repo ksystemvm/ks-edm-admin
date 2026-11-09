@@ -1,29 +1,52 @@
+from decimal import Decimal
+from django.db import transaction
 from rest_framework import serializers
+
+from core.mixins import CompanyScopedSerializerMixin
 from apps.register.models import Person, Tenant, Provider
 
 
-class PersonSerializer(serializers.ModelSerializer):
+class PersonSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para el registro centralizado de Personas."""
     person_type_display = serializers.CharField(source='get_person_type_display', read_only=True)
 
     class Meta:
         model = Person
         fields = [
-            'id', 'company', 'first_name', 'last_name', 'personal_id',
-            'phone', 'email', 'person_type', 'person_type_display', 'address'
+            'id', 
+            'first_name', 
+            'last_name', 
+            'personal_id',
+            'phone', 
+            'email', 
+            'person_type', 
+            'person_type_display', 
+            'address',
+            'created_at', 
+            'updated_at',
         ]
+        read_only_fields = ['id', 'created_at', 'updated_at']
 
 
-class TenantSerializer(serializers.ModelSerializer):
+class TenantSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para Arrendatarios / Inquilinos."""
     legal_representative_detail = PersonSerializer(source='legal_representative', read_only=True)
 
     class Meta:
         model = Tenant
         fields = [
-            'id', 'company', 'legal_representative', 'legal_representative_detail',
-            'business_name', 'tax_id', 'fiscal_address', 'phone', 'email', 'is_corporate'
+            'id', 
+            'legal_representative', 
+            'legal_representative_detail',
+            'business_name', 
+            'tax_id', 
+            'phone', 
+            'email', 
+            'is_corporate',
+            'created_at',
+            'updated_at'
         ]
+        read_only_fields = ['id', 'legal_representative_detail', 'created_at', 'updated_at']
 
 
 class ProviderSerializer(serializers.ModelSerializer):
@@ -33,75 +56,15 @@ class ProviderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Provider
         fields = [
-            'id', 'company', 'contact_person', 'contact_person_detail',
-            'name', 'tax_id', 'service_type', 'phone'
+            'id', 
+            'contact_person', 
+            'contact_person_detail',
+            'name', 
+            'tax_id', 
+            'type', 
+            'phone',
+            'created_at',
+            'updated_at'
         ]
+        read_only_fields = ['id', 'contact_person_detail', 'created_at', 'updated_at']
 
-# from rest_framework import serializers
-# from .models import (
-#     Person,
-#     Provider,
-#     Tenant,
-# )
-
-# class PersonSerializer(serializers.ModelSerializer):
-#     full_name = serializers.ReadOnlyField()
-#     person_label = serializers.ReadOnlyField()
-#     person_doc_id = serializers.ReadOnlyField()
-
-#     class Meta:
-#         model = Person
-#         fields = [
-#             "id",
-#             "company",
-#             "type",
-#             "doc_type",
-#             "personal_id",
-#             "first_name",
-#             "last_name",
-#             "email",
-#             "phone",
-#             "is_active",
-#             "address",
-#             "created_at",
-#             "updated_at",
-#             "full_name",
-#             "person_label",
-#             "person_doc_id",
-#         ]
-#         read_only_fields = ["company", "created_at", "updated_at"]
-
-
-# class ProviderSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = Provider
-#         fields = [
-#             "id",
-#             "company",
-#             "name",
-#             "tax_id",
-#             "address",
-#             "email",
-#             "phone",
-#             "created_at",
-#             "updated_at",
-#         ]
-#         read_only_fields = ["company", "created_at", "updated_at"]
-
-
-# class TenantSerializer(serializers.ModelSerializer):
-
-
-#     class Meta:
-#         model = Tenant
-#         fields = [
-#             "id",
-#             "person",
-#             "name",
-#             "tax_id",
-#             "notes",
-#             "is_active",
-#             "created_at",
-#             "updated_at",
-#         ]
-#         read_only_fields = ["person", "created_at", "updated_at"]

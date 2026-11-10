@@ -4,7 +4,7 @@ from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
-from apps.companies.models import Company
+from apps.companies.models import Company, CompanyMember
 
 
 User = get_user_model()
@@ -83,14 +83,6 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         validated_data.pop('password_confirm')
         password = validated_data.pop('password')
         return User.objects.create_user(password=password, **validated_data)
-
-    def get_tokens(self, user):
-        """Genera tokens de SimpleJWT para el usuario creado."""
-        refresh = RefreshToken.for_user(user)
-        return {
-            "refresh": str(refresh),
-            "access": str(refresh.access_token),
-        }
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):

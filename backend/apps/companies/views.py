@@ -66,7 +66,10 @@ class CompanyViewSet(viewsets.ModelViewSet):
             return Response(serializer.data)
 
         # POST: Asignar miembro a la empresa
-        serializer = CompanyMemberSerializer(data=request.data, context={'request': request})
+        serializer = CompanyMemberSerializer(
+            data=request.data, 
+            context={'request': request, 'company': company}
+        )
         serializer.is_valid(raise_exception=True)
         serializer.save(company=company)
         return Response(serializer.data, status=status.HTTP_201_CREATED)

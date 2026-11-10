@@ -20,11 +20,9 @@ class CompanyAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         """Si el usuario no es superusuario/admin global, solo ve su empresa."""
         qs = super().get_queryset(request)
-        if request.user.is_superuser or request.user.role == 'ADMIN':
+        if request.user.is_superuser or getattr(request.user, 'role', None) == 'ADMIN':
             return qs
-        if request.user.company:
-            return qs.filter(id=request.user.company.id)
-        return qs.none()
+        return qs.filter(memberships__user=request.user, memberships__is_active=True).distinct()
 
 
 @admin.register(ExchangeRate)
@@ -38,9 +36,7 @@ class ExchangeRateAdmin(admin.ModelAdmin):
         qs = super().get_queryset(request)
         if request.user.is_superuser:
             return qs
-        if request.user.company:
-            return qs.filter(company=request.user.company)
-        return qs.none()
+        return qs.filter(company__memberships__user=request.user, company__memberships__is_active=True).distinct()
 
 
 

@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     # Módulos del sistema
     'authentication',
     'companies',
-    # 'register',
+    'register',
     # 'building',
     # 'contracts',
     # 'billing'

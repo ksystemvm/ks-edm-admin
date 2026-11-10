@@ -39,9 +39,9 @@ class TenantAdmin(admin.ModelAdmin):
 
 @admin.register(Provider)
 class ProviderAdmin(admin.ModelAdmin):
-    list_display = ('name', 'tax_id', 'service_type', 'company', 'contact_person', 'phone')
-    list_filter = ('service_type', 'company')
-    search_fields = ('name', 'tax_id', 'service_type')
+    list_display = ('name', 'tax_id', 'type', 'company', 'contact_person', 'phone')
+    list_filter = ('type', 'company')
+    search_fields = ('name', 'tax_id', 'type')
     raw_id_fields = ('contact_person',)
 
     def get_queryset(self, request):

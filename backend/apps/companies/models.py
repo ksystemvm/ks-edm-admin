@@ -77,7 +77,7 @@ class Currency(CompanyScopedModel):
     """
     Modelo para registrar las monedas aceptadas en el sistema (ej. USD, EUR, BS).
     """
-    code = models.CharField(max_length=3, unique=True, verbose_name="Código", help_text="Ej: USD / EUR / VES")
+    code = models.CharField(max_length=3, verbose_name="Código", help_text="Ej: USD / EUR / VES")
     name = models.CharField(max_length=100, verbose_name="Nombre de la Moneda")
     symbol = models.CharField(max_length=6, verbose_name="Símbolo")
     is_base = models.BooleanField(default=False, verbose_name="Moneda Principal")
@@ -120,7 +120,7 @@ class Currency(CompanyScopedModel):
             super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.code} {"(Base)" if self.is_base else ""}".strip()
+        return f"{self.code} {'(Base)' if self.is_base else ''}".strip()
 
 
 class ExchangeRateManager(models.Manager):

@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.authentication.models import User
 from apps.authentication.permissions import IsAdminRole
-from apps.authentication.serializers import UserRegisterSerializer, CustomTokenObtainPairSerializer
+from apps.authentication.serializers import  UserSerializer, UserRegisterSerializer, CustomTokenObtainPairSerializer
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -17,12 +17,8 @@ class CustomTokenObtainPairView(TokenObtainPairView):
 class UserViewSet(viewsets.ModelViewSet):
     """ViewSet para la administración general de usuarios de la plataforma."""
     queryset = User.objects.all()
+    serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
-
-    # def get_serializer_class(self):
-    #     if self.action == 'create':
-    #         return UserRegisterSerializer
-    #     return UserSerializer
 
     @action(detail=False, methods=['get'], url_path='me')
     def me(self, request):
@@ -42,16 +38,12 @@ class UserRegisterView(generics.CreateAPIView):
         # Guarda la instancia del usuario llamando al método create() del serializer
         user = serializer.save()
 
-        # Genera los tokens de SimpleJWT
-        tokens = serializer.get_tokens(user)
-
         response_data = {
             "user": {
                 "id": user.id,
                 "username": user.username,
                 "email": user.email,
             },
-            "tokens": tokens,
             "message": "Usuario registrado exitosamente.",
         }
 

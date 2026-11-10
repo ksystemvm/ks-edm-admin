@@ -99,9 +99,16 @@ class CompanyMemberSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at']
 
     def validate_user_id(self, user):
-        company = self.context['request'].company
-        # Evitar membresías duplicadas en la misma empresa
-        if CompanyMember.objects.filter(company=company, user=user).exists():
+        # Toma la empresa del contexto explícito o de la solicitud
+        company = self.context.get('company') or getattr(self.context.get('request'), 'company', None)
+        if not company:
+            return user
+
+        qs = CompanyMember.objects.filter(company=company, user=user)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+
+        if qs.exists():
             raise serializers.ValidationError("Este usuario ya es miembro de la empresa seleccionada.")
         return user
 
@@ -140,7 +147,9 @@ class ExchangeRateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         """Validación para evitar registrar tasa de cambio entre la misma moneda."""
-        if attrs.get('from_currency') == attrs.get('to_currency'):
+        from_curr = attrs.get('from_currency') or getattr(self.instance, 'from_currency', None)
+        to_curr = attrs.get('to_currency') or getattr(self.instance, 'to_currency', None)
+        if from_curr and to_curr and from_curr == to_curr:
             raise serializers.ValidationError(
                 {"currency_error": "La moneda de origen y la moneda de destino no pueden ser iguales."}
             )

@@ -17,7 +17,10 @@ class IsCompanyAdmin(permissions.BasePermission):
             return True
 
         # Valida que la petición tenga empresa activa y que su rol sea ADMIN
-        return bool(request.company and getattr(request, 'current_role', None) == 'ADMIN')
+        return bool(
+            getattr(request, 'company', None) and 
+            getattr(request, 'current_role', None) == UserRole.ADMIN
+        )
 
 
 class CanManageCompanies(permissions.BasePermission):

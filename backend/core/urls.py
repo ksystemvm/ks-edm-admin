@@ -66,6 +66,9 @@ urlpatterns = [
     path('api/v1/auth/verify/', TokenVerifyView.as_view(), name='token_verify'),
 
     path('api-auth/', include('rest_framework.urls')),  # Interfaz navegable DRF
+    path('api/companies/', include(('apps.companies.urls', 'companies'), namespace='companies')),  
+    path('api/register/', include(('apps.register.urls', 'register'), namespace='register')),  
+
 ]
 
 # Registrar la documentación Swagger solo para entorno de desarrollo

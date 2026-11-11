@@ -3,7 +3,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from core.mixins import CompanyScopedSerializerMixin
-from apps.register.models import Person, Tenant, Provider
+from apps.register.models import Person, Tenant, Provider, ProviderCategory
 
 
 class PersonSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
@@ -49,22 +49,33 @@ class TenantSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer
         read_only_fields = ['id', 'legal_representative_detail', 'created_at', 'updated_at']
 
 
-class ProviderSerializer(serializers.ModelSerializer):
-    """Serializer para empresas proveedoras de servicios."""
+class ProviderCategorySerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
+    class Meta:
+        model = ProviderCategory
+        fields = ['id', 'name', 'description', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+
+class ProviderSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     contact_person_detail = PersonSerializer(source='contact_person', read_only=True)
+    category_detail = ProviderCategorySerializer(source='category', read_only=True)
 
     class Meta:
         model = Provider
         fields = [
             'id', 
+            'category',
+            'category_detail',
             'contact_person', 
             'contact_person_detail',
             'name', 
             'tax_id', 
-            'type', 
             'phone',
+            'email',
+            'address',
+            'is_active',
             'created_at',
             'updated_at'
         ]
-        read_only_fields = ['id', 'contact_person_detail', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
 

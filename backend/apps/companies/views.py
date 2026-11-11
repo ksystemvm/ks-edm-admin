@@ -1,12 +1,16 @@
 from django.db.models import Count
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, exceptions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from core.mixins import CompanyScopedViewSetMixin
+from core.permissions import IsCompanyAdmin, IsCompanySupervisorOrAdmin
 
 from apps.authentication.models import UserRole
+from apps.authentication.permissions import IsPlatformSuperAdmin
 from apps.companies.models import Company, Currency, ExchangeRate, CompanyMember
-from apps.companies.permissions import IsCompanyAdmin, CanManageCompanies
+from apps.companies.permissions import CanManageCompanies
+from apps.companies.permissions import IsTargetCompanyAdmin
 from apps.companies.serializers import (
     CompanySerializer, 
     CurrencySerializer, 
@@ -23,56 +27,93 @@ class CompanyViewSet(viewsets.ModelViewSet):
     - Superusuarios y administradores globales: Ven empresas activas e inactivas y todos sus miembros.
     - Usuarios regulares: Ven solo las empresas activas donde mantienen membresía activa.
     """
-    serializer_class = CompanyDetailSerializer
-    permission_classes = [permissions.IsAuthenticated, CanManageCompanies]
-
+    serializer_class = CompanySerializer
     def get_queryset(self):
+        """
+        - Superusuarios ven todas las empresas del SaaS.
+        - Usuarios estándar solo ven empresas donde tienen membresía activa.
+        """
         user = self.request.user
-        base_qs = Company.objects.annotate(members_count=Count('memberships'))
+        if not user or not user.is_authenticated:
+            return Company.objects.none()
 
-        # Superusuario o Administrador global visualizan todo el directorio
         if user.is_superuser or getattr(user, 'role', None) == UserRole.ADMIN:
-            return base_qs.prefetch_related('memberships__user').order_by('-created_at')
+            return Company.objects.all().order_by('name')
 
-        # Usuarios regulares: solo empresas donde tienen membresía activa y la empresa está activa
-        return base_qs.filter(
+        return Company.objects.filter(
             memberships__user=user,
-            memberships__is_active=True,
-            is_active=True
-        ).prefetch_related('memberships__user').distinct().order_by('name')
+            memberships__is_active=True
+        ).distinct().order_by('name')
 
-    @action(detail=True, methods=['patch'], url_path='toggle-active')
-    def toggle_active(self, request, pk=None):
-        """Activa o desactiva una empresa."""
-        company = self.get_object()
-        company.is_active = not company.is_active
-        company.save(update_fields=['is_active'])
-        return Response(
-            {
-                'detail': f"Empresa '{company.name}' {'activada' if company.is_active else 'desactivada'} correctamente.",
-                'is_active': company.is_active
-            }, 
-            status=status.HTTP_200_OK
-        )
+    def get_permissions(self):
+        """Asigna permisos dinámicos según la acción ejecutada."""
+        # Creación y eliminación de empresas a nivel plataforma
+        if self.action in ['create', 'destroy']:
+            return [IsPlatformSuperAdmin()]
+
+        # Modificación de datos de la empresa o gestión de miembros
+        if self.action in ['update', 'partial_update', 'members', 'manage_member']:
+            return [permissions.IsAuthenticated(), IsTargetCompanyAdmin()]
+
+        # Listar y ver detalles (filtrado previamente por get_queryset)
+        return [permissions.IsAuthenticated()]
 
     @action(detail=True, methods=['get', 'post'], url_path='members')
     def members(self, request, pk=None):
-        """Lista miembros o vincula un nuevo miembro a la empresa seleccionada."""
+        """
+        GET  /api/companies/{id}/members/  -> Lista los miembros de la empresa.
+        POST /api/companies/{id}/members/  -> Agrega un nuevo miembro a la empresa.
+        """
         company = self.get_object()
 
         if request.method == 'GET':
-            members = company.memberships.select_related('user').order_by('role', 'user__first_name')
-            serializer = CompanyMemberSerializer(members, many=True)
-            return Response(serializer.data)
+            members = company.memberships.select_related('user').all().order_by('-is_active', 'user__first_name')
+            serializer = CompanyMemberSerializer(members, many=True, context={'request': request})
+            return Response(serializer.data, status=status.HTTP_200_OK)
 
-        # POST: Asignar miembro a la empresa
+        # POST: Asignación de nuevo colaborador
         serializer = CompanyMemberSerializer(
-            data=request.data, 
+            data=request.data,
             context={'request': request, 'company': company}
         )
         serializer.is_valid(raise_exception=True)
         serializer.save(company=company)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['patch', 'delete'], url_path=r'members/(?P<member_id>[^/.]+)')
+    def manage_member(self, request, pk=None, member_id=None):
+        """
+        PATCH  /api/companies/{id}/members/{member_id}/ -> Cambia el rol o activa/desactiva.
+        DELETE /api/companies/{id}/members/{member_id}/ -> Revoca el acceso (desactivación lógica).
+        """
+        company = self.get_object()
+        membership = get_object_or_404(CompanyMember, id=member_id, company=company)
+
+        # Evitar que el administrador se revoque o desactive a sí mismo por error
+        if membership.user == request.user and request.method == 'DELETE':
+            return Response(
+                {"detail": "No puedes revocar tu propia membresía de administrador."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if request.method == 'DELETE':
+            membership.is_active = False
+            membership.save(update_fields=['is_active', 'updated_at'])
+            return Response(
+                {"detail": f"Acceso revocado exitosamente para {membership.user.username}."},
+                status=status.HTTP_200_OK
+            )
+
+        # PATCH: Actualización de rol o estado
+        serializer = CompanyMemberSerializer(
+            instance=membership,
+            data=request.data,
+            partial=True,
+            context={'request': request, 'company': company}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class CompanyMemberViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
@@ -99,7 +140,7 @@ class CurrencyViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     """Gestiona las monedas de la empresa activa indicada en x-company-id."""
     queryset = Currency.objects.all()
     serializer_class = CurrencySerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, IsCompanyAdmin]
 
 
 class ExchangeRateViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):

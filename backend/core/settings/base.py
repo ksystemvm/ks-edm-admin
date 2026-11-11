@@ -9,13 +9,14 @@ from datetime import timedelta
 from pathlib import Path
 from decouple import config
 from celery.schedules import crontab
+from corsheaders.defaults import default_headers
 
 
 # Directorio raíz del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 # Agregar la carpeta 'apps' al path de Python para permitir importaciones directas
-sys.path.insert(0, str(BASE_DIR / 'apps'))
+# sys.path.insert(0, str(BASE_DIR / 'apps'))
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-key-default-dev')
@@ -39,9 +40,9 @@ INSTALLED_APPS = [
     'django_celery_beat',
 
     # Módulos del sistema
-    'authentication',
-    'companies',
-    'register',
+    'apps.authentication',
+    'apps.companies',
+    'apps.register',
     # 'building',
     # 'contracts',
     # 'billing'
@@ -55,6 +56,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'core.middleware.CompanyContextMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -124,7 +126,6 @@ TIME_ZONE = 'America/Caracas'
 USE_I18N = True
 USE_TZ = True
 
-
 # Archivos estáticos y de medios
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -135,6 +136,11 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    "x-company-id",
+]
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -184,10 +190,9 @@ SIMPLE_JWT = {
 
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,
-    'VERIFYING_KEY': None,
-    'AUDIENCE': None,
-    'ISSUER': None,
-
+    # 'VERIFYING_KEY': None,
+    # 'AUDIENCE': None,
+    # 'ISSUER': None,
     'AUTH_HEADER_TYPES': ('Bearer',),                    # Encabezado en HTTP: Authorization: Bearer <token>
     'AUTH_HEADER_NAME': 'HTTP_AUTHORIZATION',
     'USER_ID_FIELD': 'id',
@@ -200,7 +205,7 @@ SIMPLE_JWT = {
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'KS Rental Admin API',
-    'DESCRIPTION': 'Documentación interactiva de la API para la gestión de alquiler de locales, edificios y centros comerciales.',
+    'DESCRIPTION': 'API para la gestión de alquiler de locales, edificios y centros comerciales.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
@@ -209,17 +214,34 @@ SPECTACULAR_SETTINGS = {
     'SWAGGER_UI_DIST': 'SIDECAR',
     'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
     'REDOC_DIST': 'SIDECAR',
-    
-    # Configuración del esquema de seguridad JWT para Swagger UI
-    'SECURITY_DEFINITIONS': {
-        'jwtAuth': {
-            'type': 'apiKey',
-            'in': 'header',
-            'name': 'Authorization',
-            'description': 'Ingrese el token con el formato: Bearer <su_token_jwt>',
+
+    # Soporte en Swagger para Bearer Token y Cabecera de Empresa
+    'APPEND_COMPONENTS': {
+        'securitySchemes': {
+            'jwtAuth': {
+                'type': 'http',
+                'scheme': 'bearer',
+                'bearerFormat': 'JWT',
+            },
+            'CompanyHeader': {
+                'type': 'apiKey',
+                'in': 'header',
+                'name': 'x-company-id',
+                'description': 'ID de la empresa activa sobre la que se opera',
+            }
         }
     },
-    'SECURITY': [{'jwtAuth': []}],
+
+    # Configuración del esquema de seguridad JWT para Swagger UI
+    # 'SECURITY_DEFINITIONS': {
+    #     'jwtAuth': {
+    #         'type': 'apiKey',
+    #         'in': 'header',
+    #         'name': 'Authorization',
+    #         'description': 'Ingrese el token con el formato: Bearer <su_token_jwt>',
+    #     }
+    # },
+    'SECURITY': [{'jwtAuth': [], 'CompanyHeader': []}],
     
     # Personalización visual de la documentación
     'SWAGGER_UI_SETTINGS': {

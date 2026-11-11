@@ -2,6 +2,15 @@ from rest_framework import permissions
 from apps.authentication.models import UserRole
 
 
+class IsPlatformSuperAdmin(permissions.BasePermission):
+    """Permiso exclusivo para administradores globales del SaaS."""
+    def has_permission(self, request, view):
+        return bool(
+            request.user and request.user.is_authenticated and
+            (request.user.is_superuser or request.user.role == UserRole.ADMIN)
+        )
+    
+
 class IsAdminRole(permissions.BasePermission):
     """Permite el acceso únicamente a usuarios con rol ADMINISTRADOR o Superusuarios."""
     def has_permission(self, request, view):

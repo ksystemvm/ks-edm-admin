@@ -1,10 +1,13 @@
-# core/middleware.py
 from django.utils.deprecation import MiddlewareMixin
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from apps.companies.models import Company, CompanyMember
 
 
 class CompanyContextMiddleware(MiddlewareMixin):
+    """
+    Puebla el contexto de empresa en 'request.company' para solicitudes tradicionales de Django
+    (como el Admin) y como respaldo temprano para APIs.
+    """
     def process_request(self, request):
         request.company = None
         request.company_member = None
@@ -14,7 +17,7 @@ class CompanyContextMiddleware(MiddlewareMixin):
         if not company_id:
             return None
 
-        # Autenticación JWT forzada si Django no lo identificó por sesión
+        # Autenticación JWT para peticiones de API antes de llegar al ViewSet
         if not getattr(request, 'user', None) or not request.user.is_authenticated:
             try:
                 auth_result = JWTAuthentication().authenticate(request)

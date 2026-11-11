@@ -3,7 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from apps.authentication.models import User
-from apps.authentication.permissions import IsAdminRole
+from apps.authentication.permissions import IsAdminRole, IsPlatformSuperAdmin
 from apps.authentication.serializers import  UserSerializer, UserRegisterSerializer, CustomTokenObtainPairSerializer
 
 
@@ -29,7 +29,7 @@ class UserViewSet(viewsets.ModelViewSet):
 
 class UserRegisterView(generics.CreateAPIView):
     serializer_class = UserRegisterSerializer
-    permission_classes = [permissions.IsAuthenticated, IsAdminRole]
+    permission_classes = [IsPlatformSuperAdmin]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

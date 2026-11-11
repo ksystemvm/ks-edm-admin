@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from apps.authentication.models import User
+from apps.authentication.serializers import UserSerializer
 from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate
 
 User = get_user_model()
@@ -73,30 +75,28 @@ class CompanyDetailSerializer(serializers.ModelSerializer):
 
 class CompanyMemberSerializer(serializers.ModelSerializer):
     """Serializer para consultar, asignar y actualizar miembros en una empresa."""
+    user_detail = UserSerializer(source='user', read_only=True)
     user_id = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(is_active=True),
         source='user',
         write_only=True
     )
-    user_fullname = serializers.ReadOnlyField(source='user.fullname')
-    user_email = serializers.ReadOnlyField(source='user.email')
-    user_username = serializers.ReadOnlyField(source='user.username')
-    role_display = serializers.CharField(source='get_role_display', read_only=True)
-
+    is_active = serializers.BooleanField(default=True)
+    
     class Meta:
         model = CompanyMember
         fields = [
             'id',
+            'company',
+            'user',
             'user_id',
-            'user_username',
-            'user_fullname',
-            'user_email',
+            'user_detail',
             'role',
-            'role_display',
             'is_active',
             'created_at',
+            'updated_at',
         ]
-        read_only_fields = ['id', 'created_at']
+        read_only_fields = ['id', 'company', 'user', 'created_at', 'updated_at']
 
     def validate_user_id(self, user):
         # Toma la empresa del contexto explícito o de la solicitud

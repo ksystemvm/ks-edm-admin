@@ -1,20 +1,17 @@
-# core/mixins.py
 from rest_framework import exceptions
 from apps.companies.models import Company, CompanyMember
 
 
 class CompanyScopedViewSetMixin:
     """
-    Mixin para ModelViewSet que filtra los registros por la empresa activa
-    en 'request.company' (vía cabecera 'x-company-id') directamente en el 
-    ciclo de vida de DRF.
+    Mixin para ModelViewSet que aísla las operaciones por la empresa activa
+    obtenida vía cabecera 'x-company-id'.
     """
 
     def perform_authentication(self, request):
-        # 1. DRF valida el token JWT y puebla request.user
         super().perform_authentication(request)
-        # 2. Resuelve la empresa antes de ejecutar check_permissions(request)
-        self.resolve_company_context(request)
+        if not getattr(self, 'swagger_fake_view', False):
+            self.resolve_company_context(request)
 
     def resolve_company_context(self, request):
         if getattr(request, 'company', None):
@@ -30,7 +27,7 @@ class CompanyScopedViewSetMixin:
         if not user or not user.is_authenticated:
             return None
 
-        # Superusuario: acceso directo a cualquier empresa activa
+        # Superusuario: acceso a cualquier empresa activa
         if user.is_superuser:
             company = Company.objects.filter(id=company_id, is_active=True).first()
             if not company:
@@ -41,7 +38,7 @@ class CompanyScopedViewSetMixin:
             request.current_role = 'ADMIN'
             return company
 
-        # Usuario estándar: requiere membresía activa
+        # Usuario estándar: verificación de membresía activa
         membership = (
             CompanyMember.objects.select_related('company')
             .filter(company_id=company_id, user=user, is_active=True, company__is_active=True)
@@ -59,20 +56,27 @@ class CompanyScopedViewSetMixin:
 
     def get_company(self):
         company = getattr(self.request, 'company', None)
-        if not company:
+        if not company and not getattr(self, 'swagger_fake_view', False):
             company = self.resolve_company_context(self.request)
         return company
 
     def get_queryset(self):
+        # Compatibilidad con drf-spectacular / OpenAPI schema generation
+        if getattr(self, 'swagger_fake_view', False):
+            return super().get_queryset().none()
+
         queryset = super().get_queryset()
-        return queryset.filter(company=self.get_company())
+        company = self.get_company()
+        if not company:
+            return queryset.none()
+        return queryset.filter(company=company)
 
     def perform_create(self, serializer):
         serializer.save(company=self.get_company())
 
 
 class CompanyScopedSerializerMixin:
-    """Filtra los campos relacionales hacia la empresa activa."""
+    """Filtra automáticamente los QuerySets de claves foráneas hacia la empresa activa."""
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         request = self.context.get('request')
@@ -81,6 +85,6 @@ class CompanyScopedSerializerMixin:
         if company:
             for field in self.fields.values():
                 if hasattr(field, 'queryset') and field.queryset is not None:
-                    model = field.queryset.model
-                    if hasattr(model, 'company'):
+                    model = getattr(field.queryset, 'model', None)
+                    if model and hasattr(model, 'company'):
                         field.queryset = field.queryset.filter(company=company)

@@ -1,13 +1,30 @@
+from django.db import IntegrityError
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from rest_framework import status
 
 
 def custom_exception_handler(exc, context):
-    """
-    Manejador global de excepciones para estandarizar el formato de error enviado al frontend.
-    """
+    """Manejador global de excepciones con soporte para errores de validación e integridad."""
     response = exception_handler(exc, context)
+
+    # Captura de errores de base de datos no controlados por DRF (ej. restricciones de clave única)
+    if response is None and isinstance(exc, IntegrityError):
+        error_msg = str(exc).lower()
+        detail_msg = "Conflicto de integridad en la base de datos."
+        if "unique" in error_msg or "duplicate" in error_msg:
+            detail_msg = "Ya existe un registro con estos datos identificadores para la empresa actual."
+
+        return Response(
+            {
+                "success": False,
+                "status_code": status.HTTP_400_BAD_REQUEST,
+                "error_type": "IntegrityError",
+                "message": detail_msg,
+                "errors": {"detail": detail_msg}
+            },
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
     if response is not None:
         custom_response_data = {
@@ -18,7 +35,6 @@ def custom_exception_handler(exc, context):
             "errors": {}
         }
 
-        # Mensajes personalizados según código HTTP
         if response.status_code == status.HTTP_401_UNAUTHORIZED:
             custom_response_data["message"] = "No se han proporcionado credenciales de autenticación válidas."
         elif response.status_code == status.HTTP_403_FORBIDDEN:
@@ -28,7 +44,6 @@ def custom_exception_handler(exc, context):
         elif response.status_code == status.HTTP_400_BAD_REQUEST:
             custom_response_data["message"] = "Los datos enviados contienen errores de validación."
 
-        # Asignar los errores detallados
         if isinstance(response.data, dict):
             custom_response_data["errors"] = response.data
         elif isinstance(response.data, list):

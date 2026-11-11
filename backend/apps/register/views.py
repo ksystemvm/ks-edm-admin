@@ -7,8 +7,19 @@ from rest_framework.response import Response
 from core.mixins import CompanyScopedViewSetMixin
 from core.permissions import IsCompanyStaffOrReadOnly
 
-from apps.register.models import Person, Tenant, Provider
-from apps.register.serializers import PersonSerializer, TenantSerializer, ProviderSerializer
+from apps.register.models import (
+    Person, 
+    Tenant, 
+    Provider,
+    ProviderCategory
+)
+
+from apps.register.serializers import ( 
+    PersonSerializer, 
+    TenantSerializer, 
+    ProviderSerializer,
+    ProviderCategorySerializer,
+)
 
 
 class PersonViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
@@ -16,10 +27,10 @@ class PersonViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     queryset = Person.objects.all().order_by('first_name', 'last_name')
     serializer_class = PersonSerializer
     permission_classes = [IsCompanyStaffOrReadOnly]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['person_type', 'is_active']
     search_fields = ['first_name', 'last_name', 'personal_id', 'email', 'phone']
-    ordering_fields = ['first_name', 'last_name']
+    ordering_fields = ['first_name', 'last_name', 'personal_id']
     ordering = ['first_name', 'last_name']
 
 
@@ -28,18 +39,44 @@ class TenantViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     queryset = Tenant.objects.select_related('legal_representative', 'company').all()
     serializer_class = TenantSerializer
     permission_classes = [IsCompanyStaffOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['is_corporate', 'is_active']
+    search_fields = [
+        'business_name', 
+        'tax_id', 
+        'email', 
+        'phone', 
+        'legal_representative__first_name', 
+        'legal_representative__last_name', 
+        'legal_representative__personal_id'
+    ]
+    ordering_fields = ['business_name', 'tax_id']
+    ordering = ['business_name']
+
+
+class ProviderCategoryViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
+    queryset = ProviderCategory.objects.all()
+    serializer_class = ProviderCategorySerializer
+    permission_classes = [IsCompanyStaffOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['is_corporate']
-    search_fields = ['business_name', 'tax_id', 'email', 'phone', 'legal_representative_detail']
-    ordering_fields = ['business_name']
+    search_fields = ['name', 'description']
+    ordering = ['name']
 
 
 class ProviderViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     """ViewSet para Proveedores de Servicios."""
-    queryset = Provider.objects.select_related('contact_person', 'company').all()
+    queryset = Provider.objects.select_related('contact_person', 'category', 'company').all()
     serializer_class = ProviderSerializer
     permission_classes = [IsCompanyStaffOrReadOnly]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['type']
-    search_fields = ['name', 'tax_id', 'type', 'contact_person_detail']
-    ordering_fields = ['name']
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['category', 'is_active']
+    search_fields = [
+        'name', 
+        'tax_id', 
+        'category__name',
+        'contact_person__first_name', 
+        'contact_person__last_name', 
+        'contact_person__personal_id'
+    ]
+    ordering_fields = ['name', 'tax_id']
+    ordering = ['name']

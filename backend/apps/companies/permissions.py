@@ -1,6 +1,7 @@
 # apps/companies/permissions.py
 from rest_framework import permissions
 from apps.authentication.models import UserRole
+from apps.companies.models import CompanyMember
 
 
 class IsCompanyAdmin(permissions.BasePermission):
@@ -58,6 +59,26 @@ class CanManageCompanies(permissions.BasePermission):
 
         # Edición permitida si es administrador dentro de la empresa en cuestión
         return obj.memberships.filter(
+            user=request.user,
+            role=UserRole.ADMIN,
+            is_active=True
+        ).exists()
+
+
+class IsTargetCompanyAdmin(permissions.BasePermission):
+    """
+    Verifica que el usuario solicitante sea Administrador de la empresa
+    especificada en la URL (Company instance).
+    """
+    def has_object_permission(self, request, view, obj):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        if request.user.is_superuser:
+            return True
+
+        # Valida que el usuario tenga rol ADMIN en la empresa del objeto evaluado
+        return CompanyMember.objects.filter(
+            company=obj,
             user=request.user,
             role=UserRole.ADMIN,
             is_active=True

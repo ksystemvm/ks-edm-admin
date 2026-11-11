@@ -20,7 +20,7 @@ class Person(CompanyScopedModel):
     last_name = models.CharField(max_length=100, blank=True, null=True, verbose_name="Apellido(s)")
     personal_id = models.CharField(max_length=30, verbose_name="Documento de Identidad", help_text="Cédula, RIF o Pasaporte")
     phone = models.CharField(max_length=30, blank=True, null=True, verbose_name="Teléfono")
-    email = models.EmailField(unique=True, blank=True, null=True, verbose_name="Correo Electrónico")
+    email = models.EmailField(blank=True, null=True, verbose_name="Correo Electrónico")
     person_type = models.CharField(max_length=20, choices=PersonTypes.choices, default=PersonTypes.CLIENT, verbose_name="Tipo de Persona")
     address = models.TextField(blank=True, null=True, verbose_name="Dirección de Habitación")
     
@@ -88,8 +88,37 @@ class Tenant(CompanyScopedModel):
 # PROVEEDOR: Representa a empresas proveedoras de servicios y productos
 # =====================================================================
 
+class ProviderCategory(CompanyScopedModel):
+    """Categorías configurables de proveedores por empresa."""
+    name = models.CharField(max_length=100, verbose_name="Nombre de la Categoría")
+    description = models.CharField(max_length=255, blank=True, null=True, verbose_name="Descripción")
+
+    class Meta:
+        db_table = "provider_category"
+        verbose_name = "Categoría de Proveedor"
+        verbose_name_plural = "Categorías de Proveedores"
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['company', 'name'],
+                name='unique_provider_category_per_company'
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class Provider(CompanyScopedModel):
     """Representa a empresas proveedoras de servicios y productos."""
+    category = models.ForeignKey(
+        ProviderCategory,
+        on_delete=models.PROTECT,
+        related_name='providers',
+        verbose_name="Categoría / Tipo de Servicio",
+        null=True,
+        blank=True
+    )
     contact_person = models.ForeignKey(
         Person, 
         on_delete=models.SET_NULL, 
@@ -100,8 +129,9 @@ class Provider(CompanyScopedModel):
     )
     name = models.CharField(max_length=150, verbose_name="Razón Social")
     tax_id = models.CharField(max_length=30, verbose_name="Identificación Fiscal")
-    type = models.CharField(max_length=100, verbose_name="Tipo de Proveedor (ej. Metriales, Servicio de Agua, Servicio de Vigilancia)")
     phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="Teléfono")
+    email = models.EmailField(blank=True, null=True, verbose_name="Correo de Facturación / Contacto")
+    address = models.TextField(blank=True, null=True, verbose_name="Dirección Fiscal")
 
     class Meta:
         db_table = "provider"
@@ -116,7 +146,8 @@ class Provider(CompanyScopedModel):
         ]
 
     def __str__(self):
-        return f"{self.name} - {self.type}"
+        category_name = f" - {self.category.name}" if self.category else ""
+        return f"{self.name}{category_name}"
 
 
 

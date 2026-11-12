@@ -15,12 +15,11 @@ class BuildingAdmin(admin.ModelAdmin):
     inlines = [FloorInline]
 
     def get_queryset(self, request):
+        """Si el usuario no es superusuario/admin global, solo ve su empresa."""
         qs = super().get_queryset(request)
-        if request.user.is_superuser:
+        if request.user.is_superuser or getattr(request.user, 'role', None) == 'ADMIN':
             return qs
-        if request.user.company:
-            return qs.filter(company=request.user.company)
-        return qs.none()
+        return qs.filter(memberships__user=request.user, memberships__is_active=True).distinct()
 
 
 class PriceInline(admin.StackedInline):
@@ -30,8 +29,8 @@ class PriceInline(admin.StackedInline):
 
 @admin.register(Property)
 class PropertyAdmin(admin.ModelAdmin):
-    list_display = ('code', 'get_building', 'floor__name', 'status')
-    list_filter = ('status', 'property_type', 'floor__building')
+    list_display = ('code', 'get_building', 'floor__code', 'status')
+    list_filter = ('status', 'type', 'floor__building')
     search_fields = ('code', 'floor__building__name', 'description')
     inlines = [PriceInline]
 
@@ -40,20 +39,22 @@ class PropertyAdmin(admin.ModelAdmin):
     get_building.short_description = "Edificio / C.C."
 
     def get_queryset(self, request):
+        """Si el usuario no es superusuario/admin global, solo ve su empresa."""
         qs = super().get_queryset(request)
-        if request.user.is_superuser:
+        if request.user.is_superuser or getattr(request.user, 'role', None) == 'ADMIN':
             return qs
-        if request.user.company:
-            return qs.filter(floor__building__company=request.user.company)
-        return qs.none()
+        return qs.filter(memberships__user=request.user, memberships__is_active=True).distinct()
 
 
 @admin.register(Price)
 class PriceAdmin(admin.ModelAdmin):
-    list_display = ('properties', 'currency', 'rent_amount', 'maintenance_fee', 'surveillance_fee', 'total_monthly_fee')
-    list_filter = ('currency',)
-    search_fields = ('property__code', 'property__floor__building__name')
+    list_display = ('property', 'concept', 'currency', 'amount', 'is_percentage', 'description', 'updated_at')
+    list_filter = ('concept', 'currency', 'is_percentage')
+    search_fields = ('property__code', 'property__floor__building__name', 'concept')
 
-    def total_monthly_fee(self, obj):
-        return f"{obj.total_monthly_fee} {obj.currency.code}"
-    total_monthly_fee.short_description = "Monto Total Mensual"
+    def get_queryset(self, request):
+        """Si el usuario no es superusuario/admin global, solo ve su empresa."""
+        qs = super().get_queryset(request)
+        if request.user.is_superuser or getattr(request.user, 'role', None) == 'ADMIN':
+            return qs
+        return qs.filter(memberships__user=request.user, memberships__is_active=True).distinct()

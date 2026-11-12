@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     'apps.authentication',
     'apps.companies',
     'apps.register',
-    # 'building',
+    'apps.building',
     # 'contracts',
     # 'billing'
 ]

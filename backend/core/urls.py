@@ -68,6 +68,7 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls')),  # Interfaz navegable DRF
     path('api/companies/', include(('apps.companies.urls', 'companies'), namespace='companies')),  
     path('api/register/', include(('apps.register.urls', 'register'), namespace='register')),  
+    path('api/building/', include(('apps.building.urls', 'building'), namespace='building')),
 
 ]
 

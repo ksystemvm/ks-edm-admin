@@ -1,113 +1,144 @@
-from core.mixins import CompanyScopedViewSet
-from rest_framework import viewsets, permissions
-from apps.authentication.permissions import IsSameCompanyObject, IsSellerOrReadOnly, IsSupervisorOrAdmin
-from apps.building.models import Building, Floor, Property, Price
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, viewsets
+from core.mixins import CompanyScopedViewSetMixin
+from core.permissions import IsCompanyStaffOrReadOnly, IsCompanySupervisorOrAdmin
+from apps.building.models import Building, Floor, Property, Price, PriceHistory
 from apps.building.serializers import (
-    BuildingSerializer, FloorSerializer, PropertySerializer, PriceSerializer
+    BuildingSerializer,
+    FloorSerializer,
+    PropertySerializer,
+    PriceSerializer,
+    PriceHistorySerializer
 )
-from apps.building.filters import PropertyFilter
+from apps.building.services import PriceService
 
 
-class BuildingViewSet(CompanyScopedViewSet):
-    """ViewSet para Edificios y Centros Comerciales con aislamiento multiempresa y permisos por rol."""
-    queryset = Building.objects.prefetch_related('floors__properties').all()
+class BuildingViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
+    """
+    Gestión de Edificios y Complejos Inmobiliarios.
+    """
+    queryset = (
+        Building.objects
+        .select_related('owner', 'company')
+        .prefetch_related('floors', 'floors__properties')
+        .all()
+    )
     serializer_class = BuildingSerializer
-    filterset_fields = ['is_active', 'code']
-    search_fields = ['name', 'code', 'address']
-    ordering_fields = ['name', 'code', 'created_at']
-    ordering = ['-created_at']
-
-    def get_permissions(self):
-        # Solo Supervisores o Administradores pueden crear, modificar o eliminar edificios
-        if self.action in ['create', 'update', 'partial_update', 'destroy']:
-            return [permissions.IsAuthenticated(), IsSameCompanyObject(), IsSupervisorOrAdmin()]
-        return [permissions.IsAuthenticated(), IsSameCompanyObject()]
+    permission_classes = [IsCompanyStaffOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['owner']
+    search_fields = ['name', 'code', 'address', 'owner__first_name', 'owner__last_name']
+    ordering_fields = ['name', 'code', 'total_floors']
+    ordering = ['name']
 
 
-class FloorViewSet(CompanyScopedViewSet):
-    """ViewSet para Niveles / Pisos del edificio."""
-    queryset = Floor.objects.select_related('building').prefetch_related('properties').all()
+class FloorViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
+    """
+    Gestión de Niveles y Pisos por Edificio.
+    """
+    queryset = (
+        Floor.objects
+        .select_related('building', 'building__owner', 'company')
+        .prefetch_related('properties')
+        .all()
+    )
     serializer_class = FloorSerializer
-    filterset_fields = ['building', 'number']
-    search_fields = ['building', 'name', 'number']
-    ordering_fields = ['building', 'number', 'name']
-    ordering = ['building', 'number']
+    permission_classes = [IsCompanyStaffOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['building', 'type']
+    search_fields = ['code', 'building__name', 'building__code']
+    ordering_fields = ['order', 'number']
+    ordering = ['building', 'order']
 
 
-class PropertyViewSet(CompanyScopedViewSet):
-    """ViewSet para Locales, Oficinas y Depósitos."""
-    queryset = Property.objects.select_related('floor__building').select_related('price_structure').all()
+class PropertyViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
+    """
+    Gestión de Locales, Oficinas y Depósitos.
+    """
+    queryset = (
+        Property.objects
+        .select_related(
+            'floor', 
+            'floor__building', 
+            'price_structure', 
+            'price_structure__currency', 
+            'company'
+        )
+        .all()
+    )
     serializer_class = PropertySerializer
-    filterset_class = PropertyFilter
-    search_fields = ['code', 'description', 'floor__building__name']
-    ordering_fields = ['code', 'area_sqm', 'status']
-    ordering = ['code']
+    permission_classes = [IsCompanyStaffOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['floor__building', 'floor', 'type', 'status', 'bathroom']
+    search_fields = ['code', 'name', 'floor__building__name', 'floor__code']
+    ordering_fields = ['code', 'number', 'area_sqm', 'status']
+    ordering = ['floor', 'type', 'number']
 
 
-class PriceViewSet(CompanyScopedViewSet):
-    """ViewSet para estructurar o actualizar tarifas de locales."""
-    queryset = Price.objects.select_related('property', 'currency').all()
+class PriceViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
+    """
+    Gestión de Estructuras de Precios y Gastos Operativos por Inmueble.
+    """
+    queryset = (
+        Price.objects
+        .select_related(
+            'property', 
+            'property__floor', 
+            'property__floor__building', 
+            'currency', 
+            'company'
+        )
+        .all()
+    )
     serializer_class = PriceSerializer
-    permission_classes = [permissions.IsAuthenticated, IsSameCompanyObject, IsSupervisorOrAdmin]
-    filterset_fields = ['currency']
-    search_fields = ['properties__code']
-    ordering_fields = ['properties', 'currency', 'rent_amount', 'maintenance_fee', 'surveillance_fee', 'late_fee_percentage']
-    ordering = ['properties']
+    permission_classes = [IsCompanyStaffOrReadOnly]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['currency', 'property__floor__building']
+    search_fields = ['property__code', 'property__name', 'currency__code']
+    ordering_fields = ['rent_amount', 'maintenance_fee', 'surveillance_fee']
+    ordering = ['property']
 
-    
+    def update(self, request, *args, **kwargs):
+        """
+        Sobrescribe la actualización (PUT/PATCH) para delegar 
+        el registro del histórico al servicio.
+        """
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        
+        # 1. El serializador valida que los tipos de datos y restricciones sean correctos
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
 
-# from rest_framework import viewsets, filters
-# # from django_filters.rest_framework import DjangoFilterBackend
-# from django.http import JsonResponse
-# from django.db.models import Value, CharField
-# from django.db.models.functions import Concat
-# from rest_framework.permissions import IsAuthenticated, IsAdminUser
+        # 2. Se extraen los datos validados y los datos de contexto
+        new_amount = serializer.validated_data.get('amount', instance.amount)
+        new_currency = serializer.validated_data.get('currency', instance.currency)
+        reason = request.data.get('change_reason', 'Ajuste general vía API')
 
-# from apps.authentication.permissions import (
-#     IsAdministrator, IsSalesPersonOrAbove, IsStaffOrAbove, IsSupervisorOrAdmin
-# )
+        # 3. Se invoca explícitamente el servicio
+        updated_instance = PriceService.update_price_with_history(
+            price_instance=instance,
+            new_amount=new_amount,
+            new_currency=new_currency,
+            user=request.user,            # Permite saber quién hizo el cambio
+            reason=reason
+        )
 
-# from apps.building.models import (
-#     Building, Floor, Property, Price
-# )
-# from apps.building.serializers import (
-#     BuildingSerializer,
-#     FloorSerializer,
-#     PropertySerializer,
-#     PriceSerializer,
-# )
-
-# class BuildingViewSet(viewsets.ModelViewSet):
-#     queryset = Building.objects.all()
-#     serializer_class = BuildingSerializer
-#     permission_classes = [IsAuthenticated, IsAdministrator]
-
-#     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-#     search_fields = ['name', 'tax_id']
-#     ordering_fields = ['name', 'tax_id', 'currency_details__iso', 'id']
-#     ordering = ['name']
+        # 4. Se devuelve la respuesta serializada
+        output_serializer = self.get_serializer(updated_instance)
+        return Response(output_serializer.data, status=status.HTTP_200_OK)
 
 
-# class FloorViewSet(viewsets.ModelViewSet):
-#     queryset = Floor.objects.all()
-#     serializer_class = FloorSerializer
-#     permission_classes = [IsAuthenticated, IsAdministrator]
-
-#     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-#     search_fields = ['name', 'code', 'number']
-#     ordering_fields = ['name', 'code', 'number', 'id', 'building__name']
-#     ordering = ['code', 'building__name']
-
-
-# class PropertyViewSet(viewsets.ModelViewSet):
-#     queryset = Property.objects.all()
-#     serializer_class = PropertySerializer
-#     permission_classes = [IsAuthenticated, IsAdministrator]
-
-#     filter_backends = [filters.OrderingFilter, filters.SearchFilter]
-#     search_fields = ['building__name', 'floor__code', 'name', 'number']
-#     ordering_fields = ['type', 'name', 'status', 'number', 'id', 'building__name', 'floor__number']
-#     ordering = ['name', 'number', 'building__name']
-
-
-
+class PriceHistoryViewSet(CompanyScopedViewSetMixin, viewsets.ReadOnlyModelViewSet):
+    """
+    Consulta de auditoría histórica de precios por propiedad, concepto y fechas.
+    Restringido a Supervisores y Administradores de la empresa.
+    """
+    queryset = PriceHistory.objects.select_related('property', 'currency', 'changed_by', 'company').all()
+    serializer_class = PriceHistorySerializer
+    permission_classes = [IsCompanySupervisorOrAdmin]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['property', 'concept', 'currency', 'valid_from']
+    search_fields = ['property__code', 'property__name', 'change_reason', 'changed_by__username']
+    ordering_fields = ['valid_from', 'created_at', 'new_amount']
+    ordering = ['-valid_from', '-created_at']

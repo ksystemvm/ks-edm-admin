@@ -1,11 +1,12 @@
 from django.db import models
 from django.core.exceptions import ValidationError
+from core.models import CompanyScopedModel
 from apps.companies.models import Company, Currency
 from apps.register.models import Tenant
 from apps.building.models import Property
 
 
-class Contract(models.Model):
+class Contract(CompanyScopedModel):
     """
     Modelo que gestiona el contrato de arrendamiento entre la empresa y el inquilino.
     """
@@ -15,19 +16,13 @@ class Contract(models.Model):
         EXPIRED = 'EXPIRED', 'Vencido'
         TERMINATED = 'TERMINATED', 'Rescindido / Cancelado'
 
-    company = models.ForeignKey(
-        Company, 
-        on_delete=models.CASCADE, 
-        related_name='contracts', 
-        verbose_name="Empresa Administradora"
-    )
     tenant = models.ForeignKey(
         Tenant, 
         on_delete=models.PROTECT, 
         related_name='contracts', 
         verbose_name="Arrendatario / Inquilino"
     )
-    properties = models.ForeignKey(
+    _property = models.ForeignKey(
         Property, 
         on_delete=models.PROTECT, 
         related_name='contracts', 

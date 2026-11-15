@@ -1,0 +1,106 @@
+{% extends "reports/base_document.html" %}
+
+{% block document_header_right %}
+  <span class="doc-badge">Comprobante de Egreso</span>
+  <p class="doc-number">{{ payment.payment_number }}</p>
+  <p class="doc-meta"><strong>Fecha Desembolso:</strong> {{ payment.payment_date|date:"d/m/Y" }}</p>
+  <p class="doc-meta"><strong>Moneda Egreso:</strong> {{ payment.currency.code }}</p>
+{% endblock %}
+
+{% block content %}
+  <div class="info-card">
+    <table>
+      <tr>
+        <td class="label">Proveedor / Beneficiario:</td>
+        <td>{{ provider.name|default:"Gasto Operativo Directo" }}</td>
+        <td class="label">RIF / ID Fiscal:</td>
+        <td>{{ provider.tax_id|default:"-" }}</td>
+      </tr>
+      {% if provider and provider.category %}
+      <tr>
+        <td class="label">Categoría Proveedor:</td>
+        <td colspan="3">{{ provider.category.name }}</td>
+      </tr>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="section-title">1. Instrumentos de Pago Utilizados</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Forma de Pago</th>
+        <th>Referencia / Transacción</th>
+        <th class="text-center">Moneda</th>
+        <th class="text-right">Monto Pagado</th>
+        <th class="text-right">Tasa</th>
+        <th class="text-right">Equivalente ({{ payment.currency.code }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{{ line.payment_method.name }}</td>
+        <td>{{ line.reference_number|default:"-" }}</td>
+        <td class="text-center">{{ line.currency.code }}</td>
+        <td class="text-right">{{ line.amount_paid }}</td>
+        <td class="text-right">{{ line.exchange_rate }}</td>
+        <td class="text-right font-bold">{{ line.equivalent_amount }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="section-title">2. Gastos / Cuentas por Pagar Amortizadas</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Correlativo</th>
+        <th>N° Factura Prov.</th>
+        <th>Período</th>
+        <th>Categoría / Concepto</th>
+        <th class="text-right">Monto Aplicado ({{ payment.currency.code }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for alloc in allocations %}
+      <tr>
+        <td>{{ alloc.expense.expense_number }}</td>
+        <td>{{ alloc.expense.supplier_invoice_number|default:"S/N" }}</td>
+        <td>{{ alloc.expense.period }}</td>
+        <td>{{ alloc.expense.category.name }} - {{ alloc.expense.description }}</td>
+        <td class="text-right font-bold">{{ alloc.amount_applied }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totals-wrapper">
+    <table class="totals-table">
+      <tr class="grand-total">
+        <td>TOTAL DESEMBOLSADO:</td>
+        <td class="text-right">{{ payment.total_amount }} {{ payment.currency.code }}</td>
+      </tr>
+    </table>
+  </div>
+
+  {% if payment.notes %}
+  <div class="notes-box">
+    <strong>Concepto / Observaciones:</strong> {{ payment.notes }}
+  </div>
+  {% endif %}
+
+  {% if is_voided %}
+  <div class="notes-box" style="border-left-color: #dc2626;">
+    <strong>Motivo de Anulación:</strong> {{ payment.void_reason }} ({{ payment.voided_at|date:"d/m/Y H:i" }})
+  </div>
+  {% endif %}
+
+  <table class="signatures">
+    <tr>
+      <td><div class="sig-line">Elaborado por</div></td>
+      <td><div class="sig-line">Aprobado por (Gerencia)</div></td>
+      <td><div class="sig-line">Recibido Conforme (Beneficiario)</div></td>
+    </tr>
+  </table>
+{% endblock %}

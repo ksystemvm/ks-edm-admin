@@ -23,8 +23,8 @@ class PriceType(models.TextChoices):
     RENT = 'RENT', "Arrendamiento"
     MAINTENANCE = 'MAINTENANCE', 'Servicios'
     SECURITY = 'SECURITY', 'Vigilancia'
-    LATE_PAYMENT = 'LATE_PAYMENT', 'Mora'
-    DEPOSIT = 'DEPOSIT', 'Deposito'
+    LATE_FEE = 'LATE_PAYMENT', 'Mora'
+    SECURITY_DEPOSIT = 'DEPOSIT', 'Deposito'
     NEW_ENTRY = 'NEW_ENTRY', 'Nuevo Ingreso'
     OTHER = 'OTHER', 'Otros'
 

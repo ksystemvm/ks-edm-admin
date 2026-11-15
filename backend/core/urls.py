@@ -69,6 +69,10 @@ urlpatterns = [
     path('api/companies/', include(('apps.companies.urls', 'companies'), namespace='companies')),  
     path('api/register/', include(('apps.register.urls', 'register'), namespace='register')),  
     path('api/building/', include(('apps.building.urls', 'building'), namespace='building')),
+    path('api/contracts/', include(('apps.contracts.urls', 'contracts'), namespace='contracts')),
+    path('api/billing/', include(('apps.billing.urls', 'billing'), namespace='billing')),
+    path('api/expenses/', include(('apps.expenses.urls', 'expenses'), namespace='expenses')),
+    path('api/reports/', include(('apps.reports.urls', 'reports'), namespace='reports')),
 
 ]
 

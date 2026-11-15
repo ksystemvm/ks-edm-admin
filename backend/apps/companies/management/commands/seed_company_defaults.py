@@ -5,23 +5,18 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate
-from apps.register.models import Person, Tenant, Provider, PersonTypes
-
-# from apps.inventory.models import Warehouse
-# from apps.accounting.models import Tax, TaxScope, TaxType
-# from apps.products.models import (
-#     MeasurementUnit,
-#     MeasurementUnitDetail,
-#     Category,
-#     Brand,
-#     CostingMethod,
-# )
-
+from apps.register.models import Person, Tenant, Provider, PersonTypes, ProviderCategory
+from apps.billing.models import (
+    BillingConfiguration,
+    PaymentMethod,
+    PaymentMethodType,
+    Tax,
+)
 
 class Command(BaseCommand):
     help = (
-        "Inicializa y sincroniza las configuraciones operativas estándar de una empresa: "
-        "monedas, almacén principal, impuestos, unidades de medida, categorías y marcas."
+        "Inicializa los catálogos y configuraciones por defecto de una empresa "
+        "(monedas, categorías de proveedores, configuración de cobranza, impuestos y formas de pago)."
     )
 
     def add_arguments(self, parser):
@@ -82,10 +77,10 @@ class Command(BaseCommand):
             with transaction.atomic():
                 self._seed_currencies_and_rates(company)
                 self._seed_person(company)
-                # self._seed_warehouses(company)
-                # self._seed_taxes(company)
-                # self._seed_measurement_units(company)
-                # self._seed_categories_and_brands(company)
+                self._seed_provider_categories(company)
+                self._seed_billing_configuration(company)
+                self._seed_taxes(company)
+                self._seed_payment_methods(company)
 
         self.stdout.write(self.style.SUCCESS("\n[OK] Sembrado de configuraciones iniciales finalizado con éxito."))
 
@@ -231,227 +226,146 @@ class Command(BaseCommand):
         else:
             self.stdout.write(f"  * Persona ya estaba registrada: {person.full_name} ({person.get_person_type_display()})")
 
+    def _seed_provider_categories(self, company: Company):
+        # Categorías de Proveedores (apps.register)
+        default_provider_categories = [
+            ('Plomería y Sanitarios', 'Reparación de tuberías, grifería, bombas de agua y drenajes.'),
+            ('Electricidad e Iluminación', 'Instalaciones eléctricas, tableros, luminarias y cableado.'),
+            ('Aire Acondicionado y Climatización', 'Mantenimiento preventivo y correctivo de chillers y splits.'),
+            ('Seguridad y Vigilancia', 'Servicios de vigilancia física, CCTV y control de acceso.'),
+            ('Limpieza y Mantenimiento General', 'Aseo de áreas comunes, jardinería y conserjería.'),
+            ('Ferretería y Suministros', 'Compra de materiales de construcción, pintura e insumos.'),
+            ('Ascensores y Equipos', 'Mantenimiento técnico de elevadores y plantas eléctricas.'),
+        ]
+        for cat_name, cat_desc in default_provider_categories:
+            ProviderCategory.objects.get_or_create(
+                company=company,
+                name=cat_name,
+                defaults={'description': cat_desc},
+            )
 
-    # def _seed_warehouses(self, company: Company):
-    #     """Garantiza el Almacén Principal obligatorio para recepciones y salidas físicas."""
-    #     warehouse, created = Warehouse.objects.update_or_create(
-    #         company=company,
-    #         code='ALM-01',
-    #         defaults={
-    #             'name': 'Almacén Principal',
-    #             'address': company.address or 'Depósito Central de Mercancías',
-    #             'is_main': True,
-    #             'is_active': True,
-    #         }
-    #     )
-    #     status_txt = "creado" if created else "verificado"
-    #     self.stdout.write(f"  [+] Almacén Principal '{warehouse.name}' ({warehouse.code}) {status_txt}.")
+        self.stdout.write(self.style.SUCCESS(f"  * Categorías de Proveedores registradas con exito."))
 
-    # def _seed_taxes(self, company: Company):
-    #     """Configura el catálogo tributario (IVA general, reducido, exento e IGTF)."""
-    #     taxes_data = [
-    #         {
-    #             'code': 'IVA_16',
-    #             'name': 'IVA General (16%)',
-    #             'label': 'IVA (16%)',
-    #             'tax_type': TaxType.PERCENTAGE,
-    #             'rate': Decimal('16.0000'),
-    #             'scope': TaxScope.BOTH,
-    #             'is_tax_included': False,
-    #             'is_default': True,
-    #             'sales_account_code': '2.1.03.01.001',
-    #             'purchase_account_code': '1.1.04.01.001',
-    #         },
-    #         {
-    #             'code': 'IVA_8',
-    #             'name': 'IVA Reducido (8%)',
-    #             'label': 'IVA (8%)',
-    #             'tax_type': TaxType.PERCENTAGE,
-    #             'rate': Decimal('8.0000'),
-    #             'scope': TaxScope.BOTH,
-    #             'is_tax_included': False,
-    #             'is_default': False,
-    #             'sales_account_code': '2.1.03.01.002',
-    #             'purchase_account_code': '1.1.04.01.002',
-    #         },
-    #         {
-    #             'code': 'IVA_EXENTO',
-    #             'name': 'Exento de IVA (0%)',
-    #             'label': 'EXENTO',
-    #             'tax_type': TaxType.PERCENTAGE,
-    #             'rate': Decimal('0.0000'),
-    #             'scope': TaxScope.BOTH,
-    #             'is_tax_included': False,
-    #             'is_default': False,
-    #             'sales_account_code': None,
-    #             'purchase_account_code': None,
-    #         },
-    #         {
-    #             'code': 'IGTF_3',
-    #             'name': 'Impuesto a Grandes Transacciones Financieras (3%)',
-    #             'label': 'IGTF (3%)',
-    #             'tax_type': TaxType.PERCENTAGE,
-    #             'rate': Decimal('3.0000'),
-    #             'scope': TaxScope.SALES,
-    #             'is_tax_included': False,
-    #             'is_default': False,
-    #             'sales_account_code': '2.1.03.02.001',
-    #             'purchase_account_code': None,
-    #         },
-    #     ]
+    def _seed_billing_configuration(self, company: Company):
+        usd = Currency.objects.filter(company=company, code="USD").first()
+        BillingConfiguration.objects.get_or_create(
+            company=company,
+            defaults={
+                'grace_days': 6,
+                'default_late_fee_percentage': Decimal('5.00'),
+                'auto_apply_late_fees': True,
+                'default_invoice_currency': usd,
+            },
+        )
 
-    #     for item in taxes_data:
-    #         Tax.objects.update_or_create(
-    #             company=company,
-    #             code=item['code'],
-    #             defaults=item
-    #         )
-    #     self.stdout.write(f"  [+] {len(taxes_data)} Impuestos sincronizados (IVA 16% por defecto).")
-
-    # def _seed_measurement_units(self, company: Company):
-    #     """Siembra magnitudes base y sus presentaciones de conversión física."""
-    #     catalog = [
-    #         {
-    #             'magnitude': 'Cantidad / Unidades',
-    #             'base_name': 'Unidad',
-    #             'base_symbol': 'und',
-    #             'allow_decimals': False,
-    #             'details': [
-    #                 {'name': 'Unidad', 'symbol': 'und', 'factor': Decimal('1.000000')},
-    #                 {'name': 'Docena', 'symbol': 'doc', 'factor': Decimal('12.000000')},
-    #                 {'name': 'Media Docena', 'symbol': '6-pack', 'factor': Decimal('6.000000')},
-    #                 {'name': 'Caja x 24', 'symbol': 'cja24', 'factor': Decimal('24.000000')},
-    #                 {'name': 'Centena', 'symbol': 'cen', 'factor': Decimal('100.000000')},
-    #                 {'name': 'Millar', 'symbol': 'mil', 'factor': Decimal('1000.000000')},
-    #             ]
-    #         },
-    #         {
-    #             'magnitude': 'Peso / Masa',
-    #             'base_name': 'Kilogramo',
-    #             'base_symbol': 'kg',
-    #             'allow_decimals': True,
-    #             'details': [
-    #                 {'name': 'Kilogramo', 'symbol': 'kg', 'factor': Decimal('1.000000')},
-    #                 {'name': 'Gramo', 'symbol': 'g', 'factor': Decimal('0.001000')},
-    #                 {'name': 'Miligramo', 'symbol': 'mg', 'factor': Decimal('0.000001')},
-    #                 {'name': 'Tonelada Métrica', 'symbol': 't', 'factor': Decimal('1000.000000')},
-    #                 {'name': 'Libra', 'symbol': 'lb', 'factor': Decimal('0.453592')},
-    #             ]
-    #         },
-    #         {
-    #             'magnitude': 'Volumen / Líquidos',
-    #             'base_name': 'Litro',
-    #             'base_symbol': 'L',
-    #             'allow_decimals': True,
-    #             'details': [
-    #                 {'name': 'Litro', 'symbol': 'L', 'factor': Decimal('1.000000')},
-    #                 {'name': 'Mililitro', 'symbol': 'mL', 'factor': Decimal('0.001000')},
-    #                 {'name': 'Metro Cúbico', 'symbol': 'm³', 'factor': Decimal('1000.000000')},
-    #                 {'name': 'Galón (US)', 'symbol': 'gal', 'factor': Decimal('3.785412')},
-    #             ]
-    #         },
-    #         {
-    #             'magnitude': 'Longitud',
-    #             'base_name': 'Metro',
-    #             'base_symbol': 'm',
-    #             'allow_decimals': True,
-    #             'details': [
-    #                 {'name': 'Metro', 'symbol': 'm', 'factor': Decimal('1.000000')},
-    #                 {'name': 'Centímetro', 'symbol': 'cm', 'factor': Decimal('0.010000')},
-    #                 {'name': 'Milímetro', 'symbol': 'mm', 'factor': Decimal('0.001000')},
-    #                 {'name': 'Kilómetro', 'symbol': 'km', 'factor': Decimal('1000.000000')},
-    #                 {'name': 'Pulgada', 'symbol': 'in', 'factor': Decimal('0.025400')},
-    #             ]
-    #         },
-    #         {
-    #             'magnitude': 'Servicio / Tiempo',
-    #             'base_name': 'Hora',
-    #             'base_symbol': 'h',
-    #             'allow_decimals': True,
-    #             'details': [
-    #                 {'name': 'Hora', 'symbol': 'h', 'factor': Decimal('1.000000')},
-    #                 {'name': 'Jornada (8 Horas)', 'symbol': 'jornada', 'factor': Decimal('8.000000')},
-    #                 {'name': 'Día', 'symbol': 'día', 'factor': Decimal('24.000000')},
-    #                 {'name': 'Servicio Global', 'symbol': 'srv', 'factor': Decimal('1.000000')},
-    #             ]
-    #         },
-    #     ]
-
-    #     total_base = 0
-    #     total_details = 0
-
-    #     for row in catalog:
-    #         base_unit, _ = MeasurementUnit.objects.update_or_create(
-    #             company=company,
-    #             base_name=row['base_name'],
-    #             defaults={
-    #                 'magnitude_name': row['magnitude'],
-    #                 'base_symbol': row['base_symbol'],
-    #                 'allow_decimals': row['allow_decimals'],
-    #             }
-    #         )
-    #         total_base += 1
-
-    #         for detail in row['details']:
-    #             MeasurementUnitDetail.objects.update_or_create(
-    #                 company=company,
-    #                 base_unit=base_unit,
-    #                 name=detail['name'],
-    #                 defaults={
-    #                     'symbol': detail['symbol'],
-    #                     'conversion_factor': detail['factor'],
-    #                 }
-    #             )
-    #             total_details += 1
-
-    #     self.stdout.write(
-    #         f"  [+] Unidades de Medida: {total_base} magnitudes base y {total_details} presentaciones asociadas."
-    #     )
-
-    # def _seed_categories_and_brands(self, company: Company):
-    #     """Crea la clasificación estándar requerida para registrar productos."""
-    #     # Categorías operativas con su método de costeo contable
-    #     default_categories = [
-    #         {
-    #             'name': 'Mercancía General',
-    #             'description': 'Productos comerciales estándar para compra y venta.',
-    #             'costing_method': CostingMethod.AVERAGE,
-    #         },
-    #         {
-    #             'name': 'Materia Prima e Insumos',
-    #             'description': 'Materiales e insumos para producción interna.',
-    #             'costing_method': CostingMethod.AVERAGE,
-    #         },
-    #         {
-    #             'name': 'Servicios',
-    #             'description': 'Servicios profesionales, técnicos y mano de obra sin control físico de stock.',
-    #             'costing_method': CostingMethod.CURRENT,
-    #         },
-    #     ]
-
-    #     for cat_data in default_categories:
-    #         Category.objects.update_or_create(
-    #             company=company,
-    #             name=cat_data['name'],
-    #             defaults=cat_data
-    #         )
-
-    #     # Marca genérica estándar
-    #     Brand.objects.update_or_create(
-    #         company=company,
-    #         name='Genérica / Sin Marca',
-    #         defaults={'description': 'Marca por defecto para productos sin fabricante registrado.'}
-    #     )
-
-    #     self.stdout.write("  [+] Categorías maestras (Mercancía, Materia Prima, Servicios) y Marca base registradas.")
+        self.stdout.write(self.style.SUCCESS(f"  * Configuración global de cobranza registrada o actualizada con exito."))
 
 
+    def _seed_taxes(self, company: Company):
+        default_taxes = [
+            {
+                'code': 'IVA',
+                'name': 'Impuesto al Valor Agregado (IVA 16%)',
+                'rate': Decimal('16.00'),
+                'applies_to_foreign_currency': False,
+                'description': 'Alícuota general aplicable a cánones y servicios gravados.',
+            },
+            {
+                'code': 'IGTF',
+                'name': 'Impuesto a las Grandes Transacciones Financieras (IGTF 3%)',
+                'rate': Decimal('3.00'),
+                'applies_to_foreign_currency': True,
+                'description': 'Aplicable a pagos recibidos en divisas o moneda extranjera.',
+            },
+            {
+                'code': 'EXENTO',
+                'name': 'Exento de Impuesto (0%)',
+                'rate': Decimal('0.00'),
+                'applies_to_foreign_currency': False,
+                'description': 'Operaciones o conceptos exentos de carga tributaria.',
+            },
+        ]
+        for tax_data in default_taxes:
+            Tax.objects.get_or_create(
+                company=company,
+                code=tax_data['code'],
+                defaults={
+                    'name': tax_data['name'],
+                    'rate': tax_data['rate'],
+                    'applies_to_foreign_currency': tax_data['applies_to_foreign_currency'],
+                    'description': tax_data['description'],
+                },
+            )
 
-# 1. Crear una empresa inicial y sembrar todas sus configuraciones operativas
-# python manage.py seed_company_defaults --create-default
+        self.stdout.write(self.style.SUCCESS(f"  * Catálogo de Impuestos registrados con exito."))
 
-# 2. Poblar una empresa existente específica indicando su ID
-# python manage.py seed_company_defaults --company-id 1
 
-# 3. Sincronizar o actualizar de forma idempotente todas las empresas activas
-# python manage.py seed_company_defaults --all
+    def _seed_payment_methods(self, company: Company):
+        usd = Currency.objects.filter(company=company, code="USD").first()
+        ves = Currency.objects.filter(company=company, code="VES").first()
+        default_payment_methods = [
+            {
+                'name': 'Efectivo USD',
+                'method_type': PaymentMethodType.CASH,
+                'currency': usd,
+                'requires_reference': False,
+                'account_details': 'Caja Principal Divisas',
+            },
+            {
+                'name': 'Zelle',
+                'method_type': PaymentMethodType.ZELLE,
+                'currency': usd,
+                'requires_reference': True,
+                'account_details': 'Cuenta Zelle Corporativa',
+            },
+            {
+                'name': 'Transferencia Internacional USD',
+                'method_type': PaymentMethodType.TRANSFER,
+                'currency': usd,
+                'requires_reference': True,
+                'account_details': 'Cuenta Bancaria en Divisas',
+            },
+            {
+                'name': 'Efectivo VES',
+                'method_type': PaymentMethodType.CASH,
+                'currency': ves,
+                'requires_reference': False,
+                'account_details': 'Caja Principal Moneda Nacional',
+            },
+            {
+                'name': 'Transferencia Bancaria VES',
+                'method_type': PaymentMethodType.TRANSFER,
+                'currency': ves,
+                'requires_reference': True,
+                'account_details': 'Cuenta Corriente Nacional',
+            },
+            {
+                'name': 'Pago Móvil VES',
+                'method_type': PaymentMethodType.PAGO_MOVIL,
+                'currency': ves,
+                'requires_reference': True,
+                'account_details': 'Pago Móvil Interbancario',
+            },
+            {
+                'name': 'Tarjeta / Punto de Venta VES',
+                'method_type': PaymentMethodType.CARD,
+                'currency': ves,
+                'requires_reference': True,
+                'account_details': 'Terminal Punto de Venta',
+            },
+        ]
+        for pm_data in default_payment_methods:
+            PaymentMethod.objects.get_or_create(
+                company=company,
+                name=pm_data['name'],
+                defaults={
+                    'method_type': pm_data['method_type'],
+                    'currency': pm_data['currency'],
+                    'requires_reference': pm_data['requires_reference'],
+                    'account_details': pm_data['account_details'],
+                },
+            )
+
+        self.stdout.write(self.style.SUCCESS(f"  * Formas de Pago en Moneda Principal y Moneda Cambiaria registrados con exito."))
+
+

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ document_title }}</title>
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 1.4cm 1.5cm 1.8cm 1.5cm;
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+      @bottom-left {
+        content: "Generado el {{ generated_at|date:'d/m/Y H:i' }} por {{ generated_by }}";
+        font-family: 'Helvetica Neue', Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 9.5pt;
+      color: #1e293b;
+      line-height: 1.38;
+      margin: 0;
+      padding: 0;
+    }
+
+    .watermark {
+      position: fixed;
+      top: 38%;
+      left: 12%;
+      transform: rotate(-32deg);
+      font-size: 76pt;
+      font-weight: 800;
+      color: rgba(220, 38, 38, 0.16);
+      border: 6px solid rgba(220, 38, 38, 0.16);
+      padding: 10px 30px;
+      letter-spacing: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .header-table {
+      width: 100%;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .company-name {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 2px 0;
+    }
+
+    .company-meta {
+      font-size: 8.5pt;
+      color: #475569;
+      margin: 0;
+    }
+
+    .doc-box {
+      text-align: right;
+      vertical-align: top;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 8.5pt;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .doc-number {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 5px 0 2px 0;
+    }
+
+    .doc-meta {
+      font-size: 8.5pt;
+      color: #475569;
+      margin: 0;
+    }
+
+    .info-card {
+      width: 100%;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      box-sizing: border-box;
+    }
+
+    .info-card table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .info-card td {
+      padding: 2px 4px;
+      font-size: 9pt;
+      vertical-align: top;
+    }
+
+    .label {
+      font-weight: 700;
+      color: #334155;
+      width: 145px;
+    }
+
+    .section-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+      margin: 14px 0 6px 0;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 8.8pt;
+    }
+
+    table.data-table th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 7px;
+      border-top: 1px solid #94a3b8;
+      border-bottom: 1px solid #94a3b8;
+    }
+
+    table.data-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .font-bold { font-weight: 700; }
+
+    .totals-wrapper {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .totals-table {
+      width: 44%;
+      margin-left: auto;
+      border-collapse: collapse;
+      font-size: 9.2pt;
+    }
+
+    .totals-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .totals-table tr.grand-total td {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10pt;
+      border: none;
+    }
+
+    .notes-box {
+      margin-top: 12px;
+      padding: 7px 10px;
+      border-left: 3px solid #64748b;
+      background-color: #f8fafc;
+      font-size: 8.5pt;
+      color: #334155;
+    }
+
+    .signatures {
+      width: 100%;
+      margin-top: 42px;
+      border-collapse: collapse;
+    }
+
+    .signatures td {
+      width: 33.3%;
+      text-align: center;
+      padding: 0 14px;
+      vertical-align: bottom;
+    }
+
+    .sig-line {
+      border-top: 1px solid #334155;
+      padding-top: 4px;
+      font-size: 8.5pt;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  {% if is_voided %}
+    <div class="watermark">ANULADO</div>
+  {% endif %}
+
+  <table class="header-table">
+    <tr>
+      <td style="width: 60%; vertical-align: top;">
+        <p class="company-name">{{ company.name }}</p>
+        {% if company.tax_id %}<p class="company-meta"><strong>RIF / ID Fiscal:</strong> {{ company.tax_id }}</p>{% endif %}
+        {% if company.address %}<p class="company-meta">{{ company.address }}</p>{% endif %}
+        <p class="company-meta">
+          {% if company.phone %}Tel: {{ company.phone }}{% endif %}
+          {% if company.email %} | {{ company.email }}{% endif %}
+        </p>
+      </td>
+      <td class="doc-box" style="width: 40%;">
+        {% block document_header_right %}{% endblock %}
+      </td>
+    </tr>
+  </table>
+
+  {% block content %}{% endblock %}
+</body>
+</html>

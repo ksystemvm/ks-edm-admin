@@ -8,20 +8,19 @@ from core.permissions import IsCompanyAdmin, IsCompanySupervisorOrAdmin
 
 from apps.authentication.models import UserRole
 from apps.authentication.permissions import IsPlatformSuperAdmin
-from apps.companies.models import Company, Currency, ExchangeRate, CompanyMember
-from apps.companies.permissions import CanManageCompanies
+from apps.companies.models import Company, Currency, ExchangeRate, CompanyMember, CompanySettings
+from apps.companies.permissions import IsCompanyAdmin
 from apps.companies.permissions import IsTargetCompanyAdmin
 from apps.companies.serializers import (
     CompanySerializer, 
     CurrencySerializer, 
     ExchangeRateSerializer,
     CompanyMemberSerializer,
-    CompanyDetailSerializer,
-    CompanyMemberDetailSerializer,
+    CompanySettingsSerializer,
 )
 
 
-class CompanyViewSet(viewsets.ModelViewSet):
+class CompanyViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     """
     CRUD de empresas y gestión de miembros.
     - Superusuarios y administradores globales: Ven empresas activas e inactivas y todos sus miembros.
@@ -148,6 +147,35 @@ class ExchangeRateViewSet(CompanyScopedViewSetMixin, viewsets.ModelViewSet):
     queryset = ExchangeRate.objects.select_related('from_currency', 'to_currency')
     serializer_class = ExchangeRateSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+
+class CompanySettingsViewSet(CompanyScopedViewSetMixin, viewsets.GenericViewSet):
+    """
+    Consulta y edición del panel de parámetros generales de la empresa activa.
+    - GET   /api/companies/settings/current/
+    - PATCH /api/companies/settings/current/
+    """
+    queryset = CompanySettings.objects.select_related('company', 'default_currency').all()
+    serializer_class = CompanySettingsSerializer
+    permission_classes = [IsCompanyAdmin]
+
+    @action(detail=False, methods=['get', 'patch', 'put'], url_path='current')
+    def current(self, request):
+        company = self.get_company()
+        settings_obj, _ = CompanySettings.objects.get_or_create(company=company)
+
+        if request.method in ['PATCH', 'PUT']:
+            serializer = self.get_serializer(
+                settings_obj,
+                data=request.data,
+                partial=(request.method == 'PATCH'),
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+
+        serializer = self.get_serializer(settings_obj)
+        return Response(serializer.data)
 
 
 

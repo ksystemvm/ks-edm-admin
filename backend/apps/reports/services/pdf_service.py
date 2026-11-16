@@ -1,6 +1,20 @@
+from io import BytesIO
 from django.template.loader import render_to_string
 from django.utils import timezone
-from weasyprint import HTML
+
+try:
+    from weasyprint import HTML as WeasyHTML
+    WEASYPRINT_AVAILABLE = True
+except (ImportError, OSError):
+    WeasyHTML = None
+    WEASYPRINT_AVAILABLE = False
+
+try:
+    from xhtml2pdf import pisa
+    XHTML2PDF_AVAILABLE = True
+except ImportError:
+    pisa = None
+    XHTML2PDF_AVAILABLE = False
 
 from apps.companies.models import Company
 from apps.register.models import Tenant
@@ -24,7 +38,20 @@ class PDFReceiptService:
     @staticmethod
     def _compile_html_to_pdf(template_name: str, context: dict) -> bytes:
         html_string = render_to_string(template_name, context)
-        return HTML(string=html_string).write_pdf()
+
+        if WEASYPRINT_AVAILABLE and WeasyHTML is not None:
+            return WeasyHTML(string=html_string).write_pdf()
+
+        if XHTML2PDF_AVAILABLE and pisa is not None:
+            result = BytesIO()
+            pdf_status = pisa.CreatePDF(src=html_string, dest=result, encoding='utf-8')
+            if pdf_status.err:
+                raise RuntimeError(f"Error al compilar la plantilla '{template_name}' a PDF con xhtml2pdf.")
+            return result.getvalue()
+
+        raise RuntimeError(
+            "No hay ningún motor PDF disponible. Instala 'xhtml2pdf' o 'weasyprint' en el entorno virtual."
+        )
 
     @staticmethod
     def _build_base_context(company: Company, user=None, title: str = "", is_voided: bool = False) -> dict:

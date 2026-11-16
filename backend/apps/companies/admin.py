@@ -1,5 +1,5 @@
 from django.contrib import admin
-from apps.companies.models import Company, Currency, ExchangeRate
+from apps.companies.models import Company, Currency, ExchangeRate, CompanySettings
 
 
 @admin.register(Currency)
@@ -39,59 +39,26 @@ class ExchangeRateAdmin(admin.ModelAdmin):
         return qs.filter(company__memberships__user=request.user, company__memberships__is_active=True).distinct()
 
 
+@admin.register(CompanySettings)
+class CompanySettingsAdmin(admin.ModelAdmin):
+    list_display = (
+        'company',
+        'contract_expiration_policy',
+        'default_contract_duration_months',
+        'grace_days',
+        'default_late_fee_percentage',
+        'auto_apply_late_fees',
+        'default_currency',
+    )
+    list_filter = ('contract_expiration_policy', 'auto_apply_late_fees', 'auto_expire_contracts')
+    readonly_fields = ('created_at', 'updated_at')
 
-# from django.contrib import admin
-# from apps.companies.models import Company, Currency, ExchangeRate
+    def get_queryset(self, request):
+        qs = super().get_queryset(request).select_related('company', 'default_currency')
+        if request.user.is_superuser:
+            return qs
+        return qs.filter(
+            company__memberships__user=request.user,
+            company__memberships__is_active=True,
+        ).distinct()
 
-# class ExchangeRateBaseInline(admin.TabularInline):
-#     model = ExchangeRate
-#     fk_name = 'currency_base'
-#     extra = 1
-#     fields = ('company', 'currency_exchange', 'date', 'rate')
-#     verbose_name = "Tasa de cambio (Moneda Base)"
-#     verbose_name_plural = "Tasas de cambio (Moneda Base)"
-
-# class ExchangeRateExchangeInline(admin.TabularInline):
-#     model = ExchangeRate
-#     fk_name = 'currency_exchange'
-#     extra = 1
-#     fields = ('company', 'currency_base', 'date', 'rate')
-#     verbose_name = "Tasa de cambio (Moneda de Cambio)"
-#     verbose_name_plural = "Tasas de cambio (Moneda de Cambio)"
-
-# @admin.register(Currency)
-# class CurrencyAdmin(admin.ModelAdmin):
-#     list_display = (
-#         "iso",
-#         "name",
-#         "symbol"
-#     )
-#     search_fields = ('iso', 'name')
-#     ordering = ('iso',)
-#     inlines = [ExchangeRateBaseInline, ExchangeRateExchangeInline]
-
-# @admin.register(Company)
-# class CompanyAdmin(admin.ModelAdmin):
-#     """Configuración del panel administrativo para la gestión de Empresas[cite: 1]."""
-
-#     list_display = (
-#         "name",
-#         "tax_id",
-#         "currency",
-#         "is_active",
-#     )
-#     search_fields = ("name", "tax_id",)
-#     ordering = ("name",)
-
-# @admin.register(ExchangeRate)
-# class ExchangeRateAdmin(admin.ModelAdmin):
-#     list_display = (
-#         "date",
-#         "currency_base",
-#         "currency_exchange",
-#         "rate",
-#         "company",
-#     )
-#     list_filter = ("company", "date", "currency_base", "currency_exchange")
-#     search_fields = ('currency_base__iso', 'currency_exchange__iso', 'company__name',)
-#     ordering = ('-date', 'currency_base', 'currency_exchange')

@@ -1,3 +1,5 @@
+import calendar
+from datetime import date, timedelta
 from decimal import Decimal
 from django.conf import settings
 from django.db import models, transaction
@@ -7,6 +9,11 @@ from django.utils import timezone
 from datetime import datetime
 from core.models import CompanyScopedModel, TimeStampedModel
 from apps.authentication.models import UserRole
+
+
+class ContractExpirationPolicy(models.TextChoices):
+    FIXED_YEAR_END = 'FIXED_YEAR_END', 'Cierre Fijo al 31 de Diciembre'
+    CUSTOM_MONTHS = 'CUSTOM_MONTHS', 'Duración Personalizada (en Meses)'
 
 
 class Company(TimeStampedModel):
@@ -261,3 +268,110 @@ class ExchangeRate(CompanyScopedModel):
             f'{self.company}: 1 {self.from_currency.code} = {self.rate}'
             f' {self.to_currency.code} ({self.date})'
         )
+
+
+
+class CompanySettings(CompanyScopedModel):
+    """
+    Panel central de parámetros operativos, contractuales y financieros por empresa.
+    """
+    # 1. Políticas de Contratos
+    contract_expiration_policy = models.CharField(
+        max_length=20,
+        choices=ContractExpirationPolicy.choices,
+        default=ContractExpirationPolicy.FIXED_YEAR_END,
+        verbose_name="Política de Vencimiento de Contratos"
+    )
+    default_contract_duration_months = models.PositiveIntegerField(
+        default=12,
+        verbose_name="Duración por Defecto (Meses)",
+        help_text="Aplica cuando la política de vencimiento es por duración personalizada."
+    )
+    auto_expire_contracts = models.BooleanField(
+        default=True,
+        verbose_name="¿Marcar contratos vencidos automáticamente?"
+    )
+
+    # 2. Parámetros de Cobranza y Mora
+    grace_days = models.PositiveIntegerField(
+        default=6,
+        verbose_name="Días de Gracia antes de Mora"
+    )
+    default_late_fee_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name="Porcentaje de Mora por Defecto (%)"
+    )
+    auto_apply_late_fees = models.BooleanField(
+        default=True,
+        verbose_name="¿Aplicar mora automáticamente al vencer días de gracia?"
+    )
+    default_currency = models.ForeignKey(
+        'companies.Currency',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='company_default_settings',
+        verbose_name="Moneda Principal Operativa"
+    )
+
+    # 3. Prefijos de Correlativos Documentales
+    contract_prefix = models.CharField(max_length=10, default='CTR', verbose_name="Prefijo Contratos")
+    payment_order_prefix = models.CharField(max_length=10, default='OP', verbose_name="Prefijo Órdenes de Pago")
+    invoice_prefix = models.CharField(max_length=10, default='INV', verbose_name="Prefijo Facturas")
+    expense_prefix = models.CharField(max_length=10, default='EXP', verbose_name="Prefijo Gastos")
+    expense_payment_prefix = models.CharField(max_length=10, default='CE', verbose_name="Prefijo Comprobantes Egreso")
+    maintenance_order_prefix = models.CharField(max_length=10, default='OM', verbose_name="Prefijo Órdenes Mantenimiento")
+
+    class Meta:
+        db_table = "company_settings"
+        verbose_name = "Configuración General de Empresa"
+        verbose_name_plural = "Configuraciones Generales de Empresas"
+        constraints = [
+            models.UniqueConstraint(
+                fields=['company'],
+                name='unique_company_settings_per_company'
+            )
+        ]
+
+    def calculate_contract_end_date(self, start_date: date) -> date:
+        """
+        Calcula la fecha de vencimiento de un contrato según la política activa de la empresa.
+        """
+        if self.contract_expiration_policy == ContractExpirationPolicy.CUSTOM_MONTHS:
+            months = max(1, self.default_contract_duration_months)
+            total_months = (start_date.month - 1) + months
+            target_year = start_date.year + (total_months // 12)
+            target_month = (total_months % 12) + 1
+            last_day = calendar.monthrange(target_year, target_month)[1]
+            target_day = min(start_date.day, last_day)
+            return date(target_year, target_month, target_day) - timedelta(days=1)
+
+        return date(start_date.year, 12, 31)
+
+    def sync_billing_configuration(self):
+        """
+        Mantiene sincronizada la configuración espejo en apps.billing.
+        """
+        from apps.billing.models import BillingConfiguration
+
+        BillingConfiguration.objects.update_or_create(
+            company=self.company,
+            defaults={
+                'grace_days': self.grace_days,
+                'default_late_fee_percentage': self.default_late_fee_percentage,
+                'auto_apply_late_fees': self.auto_apply_late_fees,
+                'default_invoice_currency': self.default_currency,
+            }
+        )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.sync_billing_configuration()
+
+    def __str__(self):
+        return f"Parámetros Generales - {self.company.name}"
+
+
+

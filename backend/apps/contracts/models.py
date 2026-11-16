@@ -167,6 +167,16 @@ class Contract(CompanyScopedModel):
 
         return f"{prefix}{next_seq:04d}"
 
+
+    def calculate_year_end(self) -> date:
+        from apps.companies.models import CompanySettings
+
+        settings_obj = CompanySettings.objects.filter(company=self.company).first()
+        if settings_obj:
+            return settings_obj.calculate_contract_end_date(self.start_date)
+        return date(self.start_date.year, 12, 31)
+
+
     def clean(self):
         """Validaciones de dominio del contrato."""
         if self.start_date:

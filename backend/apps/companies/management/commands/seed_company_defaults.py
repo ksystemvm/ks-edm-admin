@@ -4,13 +4,28 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate
-from apps.register.models import Person, Tenant, Provider, PersonTypes, ProviderCategory
+from apps.companies.models import (
+    Company, 
+    CompanySettings, 
+    Currency, 
+    ExchangeRate,
+    ContractExpirationPolicy
+)
+from apps.register.models import (
+    Person, 
+    Tenant, 
+    Provider, 
+    PersonTypes, 
+    ProviderCategory
+)
 from apps.billing.models import (
     BillingConfiguration,
     PaymentMethod,
     PaymentMethodType,
     Tax,
+)
+from apps.expenses.models import (
+    ExpenseCategory
 )
 
 class Command(BaseCommand):
@@ -246,20 +261,6 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"  * Categorías de Proveedores registradas con exito."))
 
-    def _seed_billing_configuration(self, company: Company):
-        usd = Currency.objects.filter(company=company, code="USD").first()
-        BillingConfiguration.objects.get_or_create(
-            company=company,
-            defaults={
-                'grace_days': 6,
-                'default_late_fee_percentage': Decimal('5.00'),
-                'auto_apply_late_fees': True,
-                'default_invoice_currency': usd,
-            },
-        )
-
-        self.stdout.write(self.style.SUCCESS(f"  * Configuración global de cobranza registrada o actualizada con exito."))
-
 
     def _seed_taxes(self, company: Company):
         default_taxes = [
@@ -368,4 +369,59 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"  * Formas de Pago en Moneda Principal y Moneda Cambiaria registrados con exito."))
 
+
+    # Panel de Configuración General (sincroniza automáticamente BillingConfiguration)
+    # def _seed_billing_configuration(self, company: Company):
+    #     usd = Currency.objects.filter(company=company, code="USD").first()
+    #     BillingConfiguration.objects.get_or_create(
+    #         company=company,
+    #         defaults={
+    #             'grace_days': 6,
+    #             'default_late_fee_percentage': Decimal('5.00'),
+    #             'auto_apply_late_fees': True,
+    #             'default_invoice_currency': usd,
+    #         },
+    #     )
+
+    #     self.stdout.write(self.style.SUCCESS(f"  * Configuración global de cobranza registrada o actualizada con exito."))
+
+
+
+    def _seed_company_settings(self, company: Company):
+        usd = Currency.objects.filter(company=company, code="USD").first()
+        CompanySettings.objects.get_or_create(
+            company=company,
+            defaults={
+                'contract_expiration_policy': ContractExpirationPolicy.FIXED_YEAR_END,
+                'default_contract_duration_months': 12,
+                'auto_expire_contracts': True,
+                'grace_days': 6,
+                'default_late_fee_percentage': Decimal('0.00'),
+                'auto_apply_late_fees': True,
+                'default_currency': usd,
+            },
+        )
+
+        self.stdout.write(self.style.SUCCESS(f"  * Configuración global por empresa, registrada o actualizada con exito."))
+        
+    # Categorías de Gastos / Egresos
+    def _seed_expenses_categories(self, company: Company):
+        expense_categories = [
+            ('5101', 'Mantenimiento Preventivo', 'Revisiones periódicas de infraestructura, ascensores y equipos.'),
+            ('5102', 'Reparaciones Correctivas', 'Reparaciones imprevistas de plomería, electricidad o albañilería.'),
+            ('5103', 'Servicios Públicos', 'Facturas de electricidad, agua, aseo urbano y telecomunicaciones.'),
+            ('5104', 'Vigilancia y Seguridad', 'Contratos de seguridad física y monitoreo.'),
+            ('5105', 'Limpieza y Áreas Comunes', 'Insumos y servicios de limpieza de pasillos, fachadas y jardines.'),
+            ('5106', 'Suministros y Ferretería', 'Materiales menores, bombillos, cerraduras y pintura.'),
+            ('5107', 'Honorarios Profesionales', 'Servicios contables, legales, administrativos y auditoría.'),
+            ('5108', 'Impuestos y Tasas Municipales', 'Patentes, derecho de frente y tributos locales.'),
+        ]
+        for code, name, desc in expense_categories:
+            ExpenseCategory.objects.get_or_create(
+                company=company,
+                name=name,
+                defaults={'code': code, 'description': desc},
+            )
+
+        self.stdout.write(self.style.SUCCESS(f"  * Categorías de Gastos / Egresos, registrados o actualizados con exito."))
 

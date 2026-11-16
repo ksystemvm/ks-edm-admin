@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://cc.cencostore.com/edm/admin/api/v1',
-  appTitle: 'EDM Admin',
-  storageKey: "KS_RENTAL_ADMIN_EDM_V1",
+  apiUrl: 'http://127.0.0.1:8000/api',
+  storagePrefix: 'KS_EDM_ADMIN',
+  storageVersion: 'v1',
 };

@@ -1,51 +1,49 @@
-import logging
-from datetime import date
 from celery import shared_task
-from django.core.mail import send_mail
-from apps.contracts.models import Contract
-from apps.billing.models import Invoice
+from django.db import transaction
+from django.utils import timezone
 
-logger = logging.getLogger(__name__)
+from apps.companies.models import Company, CompanySettings
+from apps.building.models import PropertyStatus
+from apps.contracts.models import Contract, ContractStatus
 
 
-@shared_task(name="contracts.update_expired_contracts")
-def update_expired_contracts_task():
+@shared_task
+def expire_overdue_contracts_task():
     """
-    Cambia automáticamente el estado a EXPIRED para contratos cuya fecha de fin ha transcurrido.
+    Marca como EXPIRED los contratos cuya fecha de finalización ya pasó (end_date anterior a hoy)
+    en empresas con auto_expire_contracts=True, y libera la propiedad si no posee otro contrato activo.
     """
-    today = date.today()
-    expired_contracts = Contract.objects.filter(
-        status=Contract.ContractStatus.ACTIVE,
-        end_date__lt=today
-    )
+    today = timezone.now().date()
+    summary = []
 
-    updated_count = expired_contracts.update(status=Contract.ContractStatus.EXPIRED)
-    logger.info(f"Se actualizaron {updated_count} contratos a estado VENCIDO (EXPIRED).")
-    return f"{updated_count} contratos actualizados."
+    for company in Company.objects.filter(is_active=True):
+        settings_obj, _ = CompanySettings.objects.get_or_create(company=company)
+        if not settings_obj.auto_expire_contracts:
+            continue
 
+        expired_qs = Contract.objects.select_related('property_unit').filter(
+            company=company,
+            status=ContractStatus.ACTIVE,
+            end_date__lt=today,
+        )
 
-@shared_task(name="contracts.send_payment_reminders")
-def send_payment_reminders_task():
-    """
-    Envia correos de notificación a los arrendatarios con facturas pendientes por vencer o vencidas.
-    """
-    today = date.today()
-    pending_invoices = Invoice.objects.filter(
-        status__in=[Invoice.InvoiceStatus.PENDING, Invoice.InvoiceStatus.PARTIALLY_PAID],
-        balance_due__gt=0
-    ).select_related('contract__tenant')
+        count = 0
+        for contract in expired_qs:
+            with transaction.atomic():
+                contract.status = ContractStatus.EXPIRED
+                contract.save(update_fields=['status', 'updated_at'])
 
-    emails_sent = 0
-    for invoice in pending_invoices:
-        tenant = invoice.contract.tenant
-        if tenant.email:
-            send_mail(
-                subject=f"Recordatorio de Pago - Factura #{invoice.invoice_number}",
-                message=f"Estimado(a) {tenant.business_name},\n\nLe recordamos que tiene un saldo pendiente de {invoice.balance_due} {invoice.currency.code} correspondiente a la factura #{invoice.invoice_number} con fecha de vencimiento {invoice.due_date}.\n\nPor favor, realice su pago a la brevedad posible.",
-                from_email='no-reply@ksrental.com',
-                recipient_list=[tenant.email],
-                fail_silently=True
-            )
-            emails_sent += 1
+                has_other_active = Contract.objects.filter(
+                    company=company,
+                    property_unit=contract.property_unit,
+                    status=ContractStatus.ACTIVE,
+                ).exclude(pk=contract.pk).exists()
 
-    return f"{emails_sent} recordatorios enviados."
+                if not has_other_active and contract.property_unit.status == PropertyStatus.RENTED:
+                    contract.property_unit.status = PropertyStatus.AVAILABLE
+                    contract.property_unit.save(update_fields=['status', 'updated_at'])
+
+                count += 1
+
+        summary.append({'company': company.name, 'contracts_expired': count})
+    return summary

@@ -1,15 +1,37 @@
 """
 Configuración de producción para KS EDM Admin (cPanel / MySQL / SSL Email).
 """
-
+import os
 from .base import *
-from decouple import config
+from decouple import config, Csv
 
+# ==============================================================================
+# SEGURIDAD Y ENTORNO DE PRODUCCIÓN (cPanel / CloudLinux)
+# ==============================================================================
 DEBUG = False
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', cast=Csv())
 
-# Configuración de Base de Datos MySQL
+# Proxy inverso de Apache/Nginx en cPanel (HTTPS)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+
+# ==============================================================================
+# CORS Y CSRF (Frontend en producción)
+# ==============================================================================
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='', cast=Csv())
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+
+
+# ==============================================================================
+# BASE DE DATOS: MySQL 8.0.46 vía UNIX Socket (Localhost)
+# ==============================================================================
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -25,19 +47,65 @@ DATABASES = {
     }
 }
 
-# Configuración de Servidor SMTP de cPanel para envío de correos
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = config('EMAIL_HOST')
-# EMAIL_PORT = config('EMAIL_PORT', cast=int, default=465)
-# EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-# EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
-# EMAIL_USE_SSL = config('EMAIL_USE_SSL', cast=bool, default=True)
-# DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER')
 
-# Configuración de Seguridad para Producción
-# SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', cast=bool, default=True)
-# SESSION_COOKIE_SECURE = True
-# CSRF_COOKIE_SECURE = True
+# ==============================================================================
+# ARCHIVOS ESTÁTICOS Y MULTIMEDIA (WhiteNoise + cPanel)
+# ==============================================================================
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
-# Orígenes permitidos para el frontend en producción
-CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='').split(',')
+
+# ==============================================================================
+# DJANGO REST FRAMEWORK (Solo renderizado JSON en producción)
+# ==============================================================================
+REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = (  # noqa: F405
+    'core.renderers.CustomJSONRenderer',
+)
+
+
+# ==============================================================================
+# CELERY SIN REDIS / SIN TERMINAL (Ejecución inmediata + Cron Jobs de cPanel)
+# ==============================================================================
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+
+
+# ==============================================================================
+# LOGGING DE ERRORES EN ARCHIVO (Para auditar desde Administrador de Archivos)
+# ==============================================================================
+LOGS_DIR = BASE_DIR / 'logs'  # noqa: F405
+os.makedirs(LOGS_DIR, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'file': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': LOGS_DIR / 'django_errors.log',
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['file'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+    },
+}
+
+

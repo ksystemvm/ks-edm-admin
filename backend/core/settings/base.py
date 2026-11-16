@@ -263,21 +263,24 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
 
 CELERY_BEAT_SCHEDULE = {
-    # Generar facturas el primer día de cada mes a las 00:05 AM
-    'generate-monthly-invoices-every-first-of-month': {
-        'task': 'billing.generate_monthly_invoices',
-        'schedule': crontab(day_of_month='1', hour='0', minute='5'),
+    'generate-monthly-charges-day-1': {
+        'task': 'apps.billing.tasks.generate_all_companies_monthly_charges_task',
+        'schedule': crontab(day_of_month='1', hour=1, minute=0),
     },
-    # Revisar y marcar contratos vencidos todos los días a las 01:00 AM
-    'update-expired-contracts-daily': {
-        'task': 'contracts.update_expired_contracts',
-        'schedule': crontab(hour='1', minute='0'),
+    'apply-daily-overdue-late-fees': {
+        'task': 'apps.billing.tasks.apply_all_companies_late_fees_task',
+        'schedule': crontab(hour=2, minute=0),
     },
-    # Enviar recordatorios de cobro los días 3 de cada mes a las 08:00 AM
-    'send-payment-reminders-monthly': {
-        'task': 'billing.send_payment_reminders',
-        'schedule': crontab(day_of_month='3', hour='8', minute='0'),
+    'expire-overdue-contracts-daily': {
+        'task': 'apps.contracts.tasks.expire_overdue_contracts_task',
+        'schedule': crontab(hour=0, minute=30),
+    },
+    'mark-overdue-expenses-daily': {
+        'task': 'apps.expenses.tasks.mark_overdue_expenses_task',
+        'schedule': crontab(hour=2, minute=30),
     },
 }
+
+
 
 

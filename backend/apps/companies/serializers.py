@@ -1,12 +1,13 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from core.mixins import CompanyScopedSerializerMixin
 from apps.authentication.models import User
 from apps.authentication.serializers import UserSerializer
-from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate
+from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate, CompanySettings
 
 User = get_user_model()
 
-class CompanySerializer(serializers.ModelSerializer):
+class CompanySerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para el modelo Company (Empresas)."""
     class Meta:
         model = Company
@@ -25,7 +26,7 @@ class CompanySerializer(serializers.ModelSerializer):
         read_only_fields = ['created_at']
         
 
-class CompanyMemberDetailSerializer(serializers.ModelSerializer):
+class CompanyMemberDetailSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Información de los usuarios miembros de una empresa."""
     user_id = serializers.ReadOnlyField(source='user.id')
     username = serializers.ReadOnlyField(source='user.username')
@@ -48,7 +49,7 @@ class CompanyMemberDetailSerializer(serializers.ModelSerializer):
         ]
 
 
-class CompanyDetailSerializer(serializers.ModelSerializer):
+class CompanyDetailSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializador completo para listado, creación y edición de empresas."""
     members_count = serializers.IntegerField(read_only=True)
     memberships = CompanyMemberDetailSerializer(many=True, read_only=True)
@@ -73,7 +74,7 @@ class CompanyDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at', 'updated_at', 'members_count']        
 
 
-class CompanyMemberSerializer(serializers.ModelSerializer):
+class CompanyMemberSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para consultar, asignar y actualizar miembros en una empresa."""
     user_detail = UserSerializer(source='user', read_only=True)
     user_id = serializers.PrimaryKeyRelatedField(
@@ -113,7 +114,7 @@ class CompanyMemberSerializer(serializers.ModelSerializer):
         return user
 
 
-class CurrencySerializer(serializers.ModelSerializer):
+class CurrencySerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para el modelo Currency (Monedas)."""
     class Meta:
         model = Currency
@@ -127,7 +128,7 @@ class CurrencySerializer(serializers.ModelSerializer):
         ]
 
 
-class ExchangeRateSerializer(serializers.ModelSerializer):
+class ExchangeRateSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
     """Serializer para el modelo ExchangeRate (Tasas de Cambio)."""
     from_currency_code = serializers.ReadOnlyField(source='from_currency.code')
     to_currency_code = serializers.ReadOnlyField(source='to_currency.code')
@@ -154,6 +155,38 @@ class ExchangeRateSerializer(serializers.ModelSerializer):
                 {"currency_error": "La moneda de origen y la moneda de destino no pueden ser iguales."}
             )
         return attrs
+
+
+class CompanySettingsSerializer(CompanyScopedSerializerMixin, serializers.ModelSerializer):
+    policy_display = serializers.CharField(
+        source='get_contract_expiration_policy_display', read_only=True
+    )
+    default_currency_code = serializers.CharField(
+        source='default_currency.code', read_only=True
+    )
+
+    class Meta:
+        model = CompanySettings
+        fields = [
+            'id',
+            'contract_expiration_policy',
+            'policy_display',
+            'default_contract_duration_months',
+            'auto_expire_contracts',
+            'grace_days',
+            'default_late_fee_percentage',
+            'auto_apply_late_fees',
+            'default_currency',
+            'default_currency_code',
+            'contract_prefix',
+            'payment_order_prefix',
+            'invoice_prefix',
+            'expense_prefix',
+            'expense_payment_prefix',
+            'maintenance_order_prefix',
+            'updated_at',
+        ]
+        read_only_fields = ['id', 'updated_at']
 
 
 

@@ -25,6 +25,8 @@ from apps.authentication.views import (
     UserRegisterView
 )
 
+app_version: str = settings.APP_VERSION if settings.APP_VERSION else "v1"
+
 auth_router = DefaultRouter()
 
 # Enrutamiento: Módulo Authentication
@@ -59,20 +61,20 @@ auth_router.register(r'users', UserViewSet, basename='user')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/v1/', include(auth_router.urls)),
-
-    path('api/v1/auth/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/v1/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/v1/auth/verify/', TokenVerifyView.as_view(), name='token_verify'),
-
     path('api-auth/', include('rest_framework.urls')),  # Interfaz navegable DRF
-    path('api/companies/', include(('apps.companies.urls', 'companies'), namespace='companies')),  
-    path('api/register/', include(('apps.register.urls', 'register'), namespace='register')),  
-    path('api/building/', include(('apps.building.urls', 'building'), namespace='building')),
-    path('api/contracts/', include(('apps.contracts.urls', 'contracts'), namespace='contracts')),
-    path('api/billing/', include(('apps.billing.urls', 'billing'), namespace='billing')),
-    path('api/expenses/', include(('apps.expenses.urls', 'expenses'), namespace='expenses')),
-    path('api/reports/', include(('apps.reports.urls', 'reports'), namespace='reports')),
+
+    path(f"api/{app_version}/auth/login/", CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path(f"api/{app_version}/auth/token/refresh/", TokenRefreshView.as_view(), name='token_refresh'),
+    path(f"api/{app_version}/auth/verify/", TokenVerifyView.as_view(), name='token_verify'),
+
+    path(f"api/{app_version}/auth/", include((auth_router.urls, 'auth'), namespace='auth')),
+    path(f"api/{app_version}/companies/", include(('apps.companies.urls', 'companies'), namespace='companies')),  
+    path(f"api/{app_version}/register/", include(('apps.register.urls', 'register'), namespace='register')),  
+    path(f"api/{app_version}/building/", include(('apps.building.urls', 'building'), namespace='building')),
+    path(f"api/{app_version}/contracts/", include(('apps.contracts.urls', 'contracts'), namespace='contracts')),
+    path(f"api/{app_version}/billing/", include(('apps.billing.urls', 'billing'), namespace='billing')),
+    path(f"api/{app_version}/expenses/", include(('apps.expenses.urls', 'expenses'), namespace='expenses')),
+    path(f"api/{app_version}/reports/", include(('apps.reports.urls', 'reports'), namespace='reports')),
 
 ]
 

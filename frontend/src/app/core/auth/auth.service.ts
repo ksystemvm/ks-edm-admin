@@ -27,6 +27,8 @@ export class AuthService {
   private readonly USER_KEY = 'current_user';
   private readonly COMPANIES_KEY = 'user_companies';
 
+  private readonly appVersion = signal<string>(environment.storageVersion ?? 'v1');
+
   /** Estado reactivo sincronizado con StorageService */
   readonly currentUser = this.storage.globalSignal<AuthUser | null>(this.USER_KEY, null);
   readonly companies = this.storage.globalSignal<UserCompanyMembership[]>(
@@ -65,7 +67,7 @@ export class AuthService {
 
     return this.http
       .post<TokenPair | ApiResponse<TokenPair>>(
-        `${environment.apiUrl}/auth/login/`,
+        `${environment.apiUrl}/${this.appVersion}/auth/login/`,
         credentials,
         { context }
       )
@@ -82,7 +84,7 @@ export class AuthService {
    */
   loadUserContext(): Observable<AuthUser> {
     return this.http
-      .get<AuthUser | ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/users/me/`)
+      .get<AuthUser | ApiResponse<AuthUser>>(`${environment.apiUrl}/${this.appVersion}/auth/users/me/`)
       .pipe(
         map((res) => this.unwrap<AuthUser>(res)),
         tap((user) => this.storage.setGlobal(this.USER_KEY, user)),
@@ -98,7 +100,7 @@ export class AuthService {
   fetchUserCompanies(): Observable<UserCompanyMembership[]> {
     return this.http
       .get<UserCompanyMembership[] | ApiResponse<UserCompanyMembership[]>>(
-        `${environment.apiUrl}/companies/`
+        `${environment.apiUrl}/${this.appVersion}/companies/`
       )
       .pipe(
         map((res) => {
@@ -139,7 +141,7 @@ export class AuthService {
 
     return this.http
       .post<TokenPair | ApiResponse<TokenPair>>(
-        `${environment.apiUrl}/auth/token/refresh/`,
+        `${environment.apiUrl}/${this.appVersion}/auth/token/refresh/`,
         { refresh },
         { context }
       )

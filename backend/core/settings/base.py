@@ -80,6 +80,8 @@ TEMPLATES = [
     },
 ]
 
+APP_VERSION = 'v1'
+
 WSGI_APPLICATION = 'core.wsgi.application'
 
 AUTH_USER_MODEL = 'authentication.User'

@@ -1,65 +1,98 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './core/auth/login/login.component';
-import { authGuard } from './core/guards/auth-guard';
-import { MainLayoutComponent } from './shared/layouts/main-layout/main-layout.component';
-import { environment } from '../environments/environment';
+import {
+  authGuard,
+  companyGuard,
+  guestGuard,
+  roleGuard,
+} from './core/auth/auth.guards';
 
 export const routes: Routes = [
-  { 
-    path: 'login', 
-    component: LoginComponent, 
-    title: 'Login' 
+  {
+    path: 'auth',
+    children: [
+      {
+        path: 'login',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+      },
+      {
+        path: 'select-company',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/auth/select-company/select-company.component').then(
+            (m) => m.SelectCompanyComponent
+          ),
+      },
+      { path: '', redirectTo: 'login', pathMatch: 'full' },
+    ],
   },
   {
     path: '',
-    component: MainLayoutComponent,
-    canActivate: [authGuard],
+    canActivate: [companyGuard],
+    loadComponent: () =>
+      import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
-        path: 'dashboard',
-        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+        // path: 'dashboard',
+        // loadComponent: () =>
+        //   import('./features/dashboard/dashboard.component').then(
+        //     (m) => m.DashboardComponent
+        //   ),
       },
       {
-        path: 'buildings',
-        loadComponent: () => import('./features/register/buildings/buildings.component').then(m => m.BuildingsComponent),
-        title: `${environment.appTitle} - Edificios`,
-        // canActivate: [authGuard],
-        // data: { 
-        //   roles: ['ADMIN', 'MANAGER'] // ¡Aquí inyectamos los roles de tu backend!
-        // }
-      },      
-      {
-        path: 'buildings/create',
-        loadComponent: () => import('./features/register/building-form/building-form.component').then(m => m.BuildingFormComponent)
+        // path: 'building',
+        // loadChildren: () =>
+        //   import('./features/building/building.routes').then(
+        //     (m) => m.BUILDING_ROUTES
+        //   ),
       },
       {
-        path: 'buildings/edit/:id',
-        loadComponent: () => import('./features/register/building-form/building-form.component').then(m => m.BuildingFormComponent)
+        // path: 'register',
+        // loadChildren: () =>
+        //   import('./features/register/register.routes').then(
+        //     (m) => m.REGISTER_ROUTES
+        //   ),
       },
       {
-        path: 'buildings/manage/:id',
-        loadComponent: () => import('./features/register/building-detail/building-detail.component').then(m => m.BuildingDetailComponent)
+        // path: 'contracts',
+        // loadChildren: () =>
+        //   import('./features/contracts/contracts.routes').then(
+        //     (m) => m.CONTRACTS_ROUTES
+        //   ),
       },
       {
-        path: 'tenants',
-        loadComponent: () => import('./features/register/tenants/tenants.component').then(m => m.TenantsComponent),
-        title: `${environment.appTitle} - Inquilinos`,
-      },
-      { path: 'inquilinos/nuevo', loadComponent: () => import('./features/register/tenant-form/tenant-form.component').then(m => m.TenantFormComponent) },
-      { path: 'inquilinos/editar/:id', loadComponent: () => import('./features/register/tenant-form/tenant-form.component').then(m => m.TenantFormComponent) },
-      {
-        path: 'rentals',
-        loadComponent: () => import('./features/rentals/rentals-list/rentals.component').then( (m => m.RentalsComponent))
+        // path: 'billing',
+        // loadChildren: () =>
+        //   import('./features/billing/billing.routes').then(
+        //     (m) => m.BILLING_ROUTES
+        //   ),
       },
       {
-        path: 'rentals/create',
-        loadComponent: () => import('./features/rentals/rental-form/rental-form.component').then(m => m.RentalFormComponent)
+        // path: 'expenses',
+        // canActivate: [roleGuard(['ADMIN', 'SUPERVISOR'])],
+        // loadChildren: () =>
+        //   import('./features/expenses/expenses.routes').then(
+        //     (m) => m.EXPENSES_ROUTES
+        //   ),
       },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
-    ]
+      {
+        // path: 'reports',
+        // loadChildren: () =>
+        //   import('./features/reports/reports.routes').then(
+        //     (m) => m.REPORTS_ROUTES
+        //   ),
+      },
+      {
+        // path: 'settings',
+        // canActivate: [roleGuard(['ADMIN'])],
+        // loadChildren: () =>
+        //   import('./features/settings/settings.routes').then(
+        //     (m) => m.SETTINGS_ROUTES
+        //   ),
+      },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
   },
-  { 
-    path: '**', 
-    redirectTo: '/dashboard' 
-  }
+  { path: '**', redirectTo: 'dashboard' },
 ];

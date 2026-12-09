@@ -219,7 +219,7 @@ export class StorageService {
   // ===========================================================================
 
   private get basePrefix(): string {
-    return `${this.config.appPrefix}:${this.config.version}`;
+    return `${this.config.appPrefix}:${this.config.appVersion}`;
   }
 
   private buildGlobalKey(key: string): string {

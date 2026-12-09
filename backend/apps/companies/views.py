@@ -3,8 +3,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, exceptions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from core.mixins import CompanyScopedViewSetMixin
-from core.permissions import IsCompanyAdmin, IsCompanySupervisorOrAdmin
+from config.mixins import CompanyScopedViewSetMixin
+from config.permissions import IsCompanyAdmin, IsCompanySupervisorOrAdmin
 
 from apps.authentication.models import UserRole
 from apps.authentication.permissions import IsPlatformSuperAdmin

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from apps.companies.models import Company, Currency, ExchangeRate, CompanySettings
+from apps.companies.models import Company, Currency, ExchangeRate, CompanyMember, CompanySettings
 
 
 @admin.register(Currency)
@@ -23,6 +23,13 @@ class CompanyAdmin(admin.ModelAdmin):
         if request.user.is_superuser or getattr(request.user, 'role', None) == 'ADMIN':
             return qs
         return qs.filter(memberships__user=request.user, memberships__is_active=True).distinct()
+
+@admin.register(CompanyMember)
+class CompanyMemberAdmin(admin.ModelAdmin):
+    list_display = ('company', 'user', 'role', 'is_active')
+    list_filter = ('user', 'is_active')
+    search_fields = ('company', 'user') 
+    ordering = ('company', 'user', 'role', 'is_active') 
 
 
 @admin.register(ExchangeRate)

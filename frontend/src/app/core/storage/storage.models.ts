@@ -1,10 +1,8 @@
 import { InjectionToken } from '@angular/core';
 
 export interface StorageConfig {
-  /** Identificador único de la app en cPanel (ej. 'ks_edm_rental') */
   appPrefix: string;
-  /** Versión del esquema para invalidar datos obsoletos en nuevos despliegues */
-  version: string;
+  appVersion: string;
 }
 
 export interface StorageEnvelope<T> {
@@ -15,7 +13,7 @@ export interface StorageEnvelope<T> {
 
 export const DEFAULT_STORAGE_CONFIG: StorageConfig = {
   appPrefix: 'KS_EDM_ADMIN',
-  version: 'v1',
+  appVersion: 'v1.0.0',
 };
 
 export const STORAGE_CONFIG = new InjectionToken<StorageConfig>('STORAGE_CONFIG', {

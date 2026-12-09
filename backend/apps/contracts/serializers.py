@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.companies.serializers import CurrencySerializer
 from apps.register.serializers import TenantSerializer
 from apps.building.serializers import PropertySummarySerializer

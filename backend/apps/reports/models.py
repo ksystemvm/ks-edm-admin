@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from core.models import CompanyScopedModel
+from config.models import CompanyScopedModel
 
 
 class PrintedDocumentType(models.TextChoices):

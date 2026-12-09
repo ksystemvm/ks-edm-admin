@@ -68,7 +68,7 @@ urlpatterns = [
     path(f"api/{app_version}/auth/verify/", TokenVerifyView.as_view(), name='token_verify'),
 
     path(f"api/{app_version}/auth/", include((auth_router.urls, 'auth'), namespace='auth')),
-    path(f"api/{app_version}/companies/", include(('apps.companies.urls', 'companies'), namespace='companies')),  
+    path(f"api/{app_version}/companies/", include(('apps.companies.urls', 'companies_urls'), namespace='companies')),  
     path(f"api/{app_version}/register/", include(('apps.register.urls', 'register'), namespace='register')),  
     path(f"api/{app_version}/building/", include(('apps.building.urls', 'building'), namespace='building')),
     path(f"api/{app_version}/contracts/", include(('apps.contracts.urls', 'contracts'), namespace='contracts')),

@@ -1,7 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
-from core.mixins import CompanyScopedViewSetMixin
-from core.permissions import IsCompanyStaffOrReadOnly, IsCompanySupervisorOrAdmin
+from config.mixins import CompanyScopedViewSetMixin
+from config.permissions import IsCompanyStaffOrReadOnly, IsCompanySupervisorOrAdmin
 from apps.building.models import Building, Floor, Property, Price, PriceHistory
 from apps.building.serializers import (
     BuildingSerializer,

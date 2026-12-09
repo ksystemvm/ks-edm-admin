@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.reports.models import DocumentPrintLog
 
 

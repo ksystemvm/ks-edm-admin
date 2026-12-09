@@ -6,8 +6,8 @@ from rest_framework.exceptions import NotFound, ValidationError as DRFValidation
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
-from core.mixins import CompanyScopedViewSetMixin
-from core.permissions import IsCompanyStaffOrReadOnly, IsCompanySupervisorOrAdmin
+from config.mixins import CompanyScopedViewSetMixin
+from config.permissions import IsCompanyStaffOrReadOnly, IsCompanySupervisorOrAdmin
 from apps.register.models import Tenant
 from apps.billing.models import Invoice, PaymentOrder
 from apps.expenses.models import ExpensePayment

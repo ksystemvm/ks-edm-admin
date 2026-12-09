@@ -4,7 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 
-from core.models import CompanyScopedModel
+from config.models import CompanyScopedModel
 from apps.companies.models import Company, Currency
 from apps.register.models import Tenant
 from apps.building.models import Property, PriceType

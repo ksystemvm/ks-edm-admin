@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from datetime import datetime
-from core.models import CompanyScopedModel, TimeStampedModel
+from config.models import CompanyScopedModel, TimeStampedModel
 from apps.authentication.models import UserRole
 
 

@@ -30,7 +30,7 @@ from apps.expenses.models import (
 
 class Command(BaseCommand):
     help = (
-        "Inicializa los catálogos y configuraciones por defecto de una empresa "
+        "Inicializa los registros y configuraciones por defecto de una empresa "
         "(monedas, categorías de proveedores, configuración de cobranza, impuestos y formas de pago)."
     )
 
@@ -371,19 +371,19 @@ class Command(BaseCommand):
 
 
     # Panel de Configuración General (sincroniza automáticamente BillingConfiguration)
-    # def _seed_billing_configuration(self, company: Company):
-    #     usd = Currency.objects.filter(company=company, code="USD").first()
-    #     BillingConfiguration.objects.get_or_create(
-    #         company=company,
-    #         defaults={
-    #             'grace_days': 6,
-    #             'default_late_fee_percentage': Decimal('5.00'),
-    #             'auto_apply_late_fees': True,
-    #             'default_invoice_currency': usd,
-    #         },
-    #     )
+    def _seed_billing_configuration(self, company: Company):
+        usd = Currency.objects.filter(company=company, code="USD").first()
+        BillingConfiguration.objects.get_or_create(
+            company=company,
+            defaults={
+                'grace_days': 6,
+                'default_late_fee_percentage': Decimal('5.00'),
+                'auto_apply_late_fees': True,
+                'default_invoice_currency': usd,
+            },
+        )
 
-    #     self.stdout.write(self.style.SUCCESS(f"  * Configuración global de cobranza registrada o actualizada con exito."))
+        self.stdout.write(self.style.SUCCESS(f"  * Configuración global de cobranza registrada o actualizada con exito."))
 
 
 

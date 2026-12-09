@@ -4,8 +4,8 @@ from rest_framework import exceptions, filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core.mixins import CompanyScopedViewSetMixin
-from core.permissions import IsCompanyStaffOrReadOnly
+from config.mixins import CompanyScopedViewSetMixin
+from config.permissions import IsCompanyStaffOrReadOnly
 
 from apps.register.models import (
     Person, 

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.register.serializers import PersonSerializer
 from apps.companies.serializers import CurrencySerializer
 from apps.building.models import (

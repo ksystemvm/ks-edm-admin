@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.expenses.models import (
     Expense,
     ExpenseCategory,

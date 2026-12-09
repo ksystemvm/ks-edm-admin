@@ -5,8 +5,8 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 
-from core.mixins import CompanyScopedViewSetMixin
-from core.permissions import IsCompanyAdmin, IsCompanyStaffOrReadOnly
+from config.mixins import CompanyScopedViewSetMixin
+from config.permissions import IsCompanyAdmin, IsCompanyStaffOrReadOnly
 
 from apps.contracts.models import Contract, ContractStatus
 from apps.contracts.serializers import (

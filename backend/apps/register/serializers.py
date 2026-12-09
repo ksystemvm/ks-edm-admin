@@ -2,7 +2,7 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.register.models import Person, Tenant, Provider, ProviderCategory
 
 

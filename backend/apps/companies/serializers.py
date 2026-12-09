@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from core.mixins import CompanyScopedSerializerMixin
+from config.mixins import CompanyScopedSerializerMixin
 from apps.authentication.models import User
 from apps.authentication.serializers import UserSerializer
 from apps.companies.models import Company, CompanyMember, Currency, ExchangeRate, CompanySettings

@@ -1,5 +1,5 @@
 from django.db import models
-from core.models import CompanyScopedModel
+from config.models import CompanyScopedModel
 from apps.companies.models import Company
 
 class PersonTypes(models.TextChoices):

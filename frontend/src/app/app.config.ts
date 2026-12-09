@@ -18,8 +18,8 @@ export const appConfig: ApplicationConfig = {
     {
       provide: STORAGE_CONFIG,
       useValue: {
-        appPrefix: environment.storagePrefix, 
-        version: environment.storageVersion,
+        appPrefix: environment.appPrefix, 
+        appVersion: environment.appVersion,
       },
     },
   ],

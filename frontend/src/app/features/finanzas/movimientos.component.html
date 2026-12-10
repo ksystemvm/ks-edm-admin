@@ -1,0 +1,408 @@
+<div class="space-y-6">
+  <!-- Cabecera -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Caja y Movimientos Multimoneda</h1>
+      <p class="text-sm text-slate-500">
+        Registro de pagos de inquilinos con conciliación a períodos, gastos operativos y cargos adicionales
+      </p>
+    </div>
+
+    @if (auth.puedeEditar()) {
+      <button
+        (click)="abrirModalNuevo()"
+        class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+      >
+        + Registrar Movimiento
+      </button>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="flex flex-wrap gap-3 bg-white p-4 rounded-xl border border-slate-200">
+    <input
+      type="text"
+      [(ngModel)]="filtroBusqueda"
+      (keyup.enter)="cargarMovimientos()"
+      placeholder="Buscar por referencia, cliente o beneficiario..."
+      class="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+    />
+    <select
+      [(ngModel)]="filtroTipo"
+      (change)="cargarMovimientos()"
+      class="rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+    >
+      <option value="">Todos los tipos</option>
+      <option value="ENTRADA_PAGO">Entradas (Pagos)</option>
+      @if (auth.isAdmin()) {
+        <option value="SALIDA_GASTO">Salidas (Gastos)</option>
+      }
+      <option value="CARGO">Cargos Adicionales</option>
+    </select>
+    <button
+      (click)="cargarMovimientos()"
+      class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+    >
+      Filtrar
+    </button>
+  </div>
+
+  <!-- Tabla de Movimientos -->
+  <div class="rounded-xl bg-white shadow-xs border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Fecha</th>
+            <th class="px-4 py-3">Tipo</th>
+            <th class="px-4 py-3">Tercero (Cliente / Beneficiario)</th>
+            <th class="px-4 py-3">Método / Ref.</th>
+            <th class="px-4 py-3 text-right">Monto Operación</th>
+            <th class="px-4 py-3 text-right">Equiv. Base (USD)</th>
+            <th class="px-4 py-3">Conciliación</th>
+            @if (auth.isAdmin()) {
+              <th class="px-4 py-3 text-center">Acción</th>
+            }
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @for (m of movimientos(); track m.id) {
+            <tr class="hover:bg-slate-50" [class.opacity-50]="m.anulado">
+              <td class="px-4 py-3 whitespace-nowrap font-medium">{{ m.fecha_operacion }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  [ngClass]="{
+                    'bg-emerald-100 text-emerald-800': m.tipo_movimiento === 'ENTRADA_PAGO',
+                    'bg-rose-100 text-rose-800': m.tipo_movimiento === 'SALIDA_GASTO',
+                    'bg-amber-100 text-amber-800': m.tipo_movimiento === 'CARGO'
+                  }"
+                >
+                  {{ etiquetaTipo(m.tipo_movimiento) }}
+                </span>
+                @if (m.anulado) {
+                  <span class="ml-1.5 rounded bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                    ANULADO
+                  </span>
+                }
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-medium text-slate-900">
+                  {{ m.cliente_nombre || m.beneficiario_nombre || '—' }}
+                </div>
+                @if (m.observaciones) {
+                  <div class="text-xs text-slate-400 truncate max-w-xs">{{ m.observaciones }}</div>
+                }
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <div class="font-medium text-slate-700">{{ m.metodo_pago }}</div>
+                <div class="text-slate-400">Ref: {{ m.referencia || 'N/A' }}</div>
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <div class="font-semibold text-slate-900">
+                  {{ m.moneda_simbolo }} {{ m.monto | number:'1.2-2' }}
+                </div>
+                @if (m.moneda_codigo !== 'USD') {
+                  <div class="text-[11px] text-slate-400">
+                    Tasa: {{ m.valor_tasa_aplicada | number:'1.2-4' }}
+                  </div>
+                }
+              </td>
+              <td class="px-4 py-3 text-right font-bold whitespace-nowrap"
+                  [ngClass]="m.tipo_movimiento === 'SALIDA_GASTO' ? 'text-rose-600' : 'text-emerald-700'">
+                {{ m.tipo_movimiento === 'SALIDA_GASTO' ? '-' : '+' }}${{ m.monto_equivalente_base | number:'1.2-2' }}
+              </td>
+              <td class="px-4 py-3 text-xs">
+                @if (m.detalles_pago.length > 0) {
+                  <div class="space-y-0.5">
+                    @for (det of m.detalles_pago; track det.id) {
+                      <div class="text-slate-600">
+                        <span class="font-medium">{{ det.periodo | date:'yyyy-MM' }}</span>
+                        · {{ det.concepto }} ({{ det.moneda_cargo }} {{ det.monto_aplicado | number:'1.2-2' }})
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <span class="text-slate-400">—</span>
+                }
+              </td>
+              @if (auth.isAdmin()) {
+                <td class="px-4 py-3 text-center">
+                  @if (!m.anulado) {
+                    <button
+                      (click)="anular(m)"
+                      class="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                    >
+                      Anular
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="px-6 py-8 text-center text-slate-400">
+                No hay movimientos registrados con los filtros actuales.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal de Registro de Movimiento -->
+  @if (modalAbierto()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
+      <div class="w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-8">
+        <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50">
+          <h3 class="text-lg font-bold text-slate-900">Registrar Movimiento Financiero</h3>
+          <button (click)="modalAbierto.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">
+            &times;
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+          @if (errorFormulario()) {
+            <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              {{ errorFormulario() }}
+            </div>
+          }
+
+          <!-- Fila 1: Tipo y Fecha -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Tipo de Operación</label>
+              <select
+                [ngModel]="tipoMovimiento()"
+                (ngModelChange)="onCambiarTipo($event)"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="ENTRADA_PAGO">Entrada (Pago de Inquilino)</option>
+                @if (auth.isAdmin()) {
+                  <option value="SALIDA_GASTO">Salida (Gasto / Pago a Beneficiario)</option>
+                }
+                <option value="CARGO">Cargo Adicional a Cliente</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Fecha de Operación</label>
+              <input
+                type="date"
+                [(ngModel)]="fechaOperacion"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Fila 2: Cliente o Beneficiario -->
+          @if (tipoMovimiento() === 'SALIDA_GASTO') {
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Beneficiario / Proveedor</label>
+              <select
+                [(ngModel)]="beneficiarioId"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option [ngValue]="null">Seleccione un beneficiario...</option>
+                @for (b of beneficiarios(); track b.id) {
+                  <option [ngValue]="b.id">{{ b.nombre_razon_social }} ({{ b.categoria_nombre }})</option>
+                }
+              </select>
+            </div>
+          } @else {
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Inquilino / Cliente</label>
+              <select
+                [ngModel]="clienteId()"
+                (ngModelChange)="onSeleccionarCliente($event)"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option [ngValue]="null">Seleccione un cliente...</option>
+                @for (c of clientes(); track c.id) {
+                  <option [ngValue]="c.id">{{ c.razon_social }} ({{ c.rif_cedula }})</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- Fila 3: Moneda, Monto, Tasa y Método -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Moneda</label>
+              <select
+                [ngModel]="monedaId()"
+                (ngModelChange)="onCambiarMoneda($event)"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                @for (mon of monedas(); track mon.id) {
+                  <option [ngValue]="mon.id">{{ mon.codigo }} ({{ mon.simbolo }})</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Monto Operación</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                [(ngModel)]="montoOperacion"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">
+                Tasa vs USD
+              </label>
+              <input
+                type="number"
+                step="0.0001"
+                min="0.0001"
+                [(ngModel)]="tasaVsUsd"
+                [disabled]="monedaSeleccionada()?.codigo === 'USD'"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Método de Pago</label>
+              <select
+                [(ngModel)]="metodoPago"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              >
+                <option value="TRANSFERENCIA">Transferencia</option>
+                <option value="PAGO_MOVIL">Pago Móvil</option>
+                <option value="ZELLE">Zelle</option>
+                <option value="EFECTIVO_USD">Efectivo Divisas</option>
+                <option value="EFECTIVO_VES">Efectivo Bolívares</option>
+                <option value="USDT">Cripto / USDT</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resumen Equivalente USD -->
+          <div class="flex flex-wrap items-center justify-between rounded-lg bg-indigo-50 border border-indigo-100 px-4 py-2.5 text-xs">
+            <span class="text-indigo-900">
+              Equivalente en Moneda Base (USD): <strong>${{ equivalenteUsd() | number:'1.2-2' }}</strong>
+            </span>
+            @if (tipoMovimiento() === 'ENTRADA_PAGO') {
+              <span class="text-indigo-900">
+                Total Asignado a Períodos: <strong>${{ totalAsignadoUsd() | number:'1.2-2' }}</strong>
+                (Disponible por asignar: <strong>${{ saldoSinAsignarUsd() | number:'1.2-2' }}</strong>)
+              </span>
+            }
+          </div>
+
+          <!-- Fila 4: Referencia y Observaciones -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Referencia / Comprobante</label>
+              <input
+                type="text"
+                [(ngModel)]="referencia"
+                placeholder="Ej: 00482910"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Observaciones</label>
+              <input
+                type="text"
+                [(ngModel)]="observaciones"
+                placeholder="Detalle adicional de la operación..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Sección de Conciliación de Períodos (Solo ENTRADA_PAGO) -->
+          @if (tipoMovimiento() === 'ENTRADA_PAGO' && clienteId()) {
+            <div class="border-t border-slate-200 pt-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-800">
+                  Períodos Pendientes por Conciliar (en moneda del cargo)
+                </h4>
+                <button
+                  type="button"
+                  (click)="autoDistribuirPago()"
+                  [disabled]="periodosCliente().length === 0 || equivalenteUsd() <= 0"
+                  class="rounded-lg border border-indigo-600 px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-40"
+                >
+                  Auto-distribuir Monto
+                </button>
+              </div>
+
+              @if (cargandoPeriodos()) {
+                <p class="text-xs text-slate-500">Cargando estado de cuenta del cliente...</p>
+              } @else if (periodosCliente().length === 0) {
+                <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800">
+                  Este cliente no posee períodos pendientes ni abonados por cobrar.
+                </div>
+              } @else {
+                <div class="max-h-56 overflow-y-auto rounded-lg border border-slate-200">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase">
+                      <tr>
+                        <th class="px-3 py-2">Período / Local</th>
+                        <th class="px-3 py-2">Concepto</th>
+                        <th class="px-3 py-2 text-right">Saldo Pendiente</th>
+                        <th class="px-3 py-2 text-right w-36">Monto a Abonar</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                      @for (p of periodosCliente(); track p.id) {
+                        <tr>
+                          <td class="px-3 py-2">
+                            <span class="font-semibold">{{ p.periodo | date:'yyyy-MM' }}</span>
+                            <span class="text-slate-400"> · {{ p.propiedad_codigo }}</span>
+                          </td>
+                          <td class="px-3 py-2">{{ p.concepto_nombre }}</td>
+                          <td class="px-3 py-2 text-right font-medium">
+                            {{ p.moneda_simbolo }} {{ p.saldo_pendiente | number:'1.2-2' }}
+                          </td>
+                          <td class="px-3 py-2 text-right">
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              [max]="p.saldo_pendiente"
+                              [ngModel]="asignaciones()[p.id] || 0"
+                              (ngModelChange)="actualizarAsignacion(p.id, $event, p.saldo_pendiente)"
+                              class="w-28 rounded border border-slate-300 px-2 py-1 text-right font-semibold"
+                            />
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Footer Modal -->
+        <div class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+          <button
+            type="button"
+            (click)="modalAbierto.set(false)"
+            class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            [disabled]="!formularioValido() || guardando()"
+            (click)="guardarMovimiento()"
+            class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {{ guardando() ? 'Guardando...' : 'Guardar Movimiento' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

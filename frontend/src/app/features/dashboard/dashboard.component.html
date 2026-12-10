@@ -1,0 +1,136 @@
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Dashboard Financiero</h1>
+      <p class="text-sm text-slate-500">Resumen operativo y multimoneda al corte</p>
+    </div>
+
+    @if (auth.puedeEditar()) {
+      <button
+        (click)="sincronizarTasas()"
+        [disabled]="sincronizando()"
+        class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+      >
+        {{ sincronizando() ? 'Actualizando BCV / Binance...' : 'Sincronizar Tasas Ahora' }}
+      </button>
+    }
+  </div>
+
+  @if (data(); as d) {
+    <!-- Alerta de Auditoría de Integridad -->
+    @if (!d.auditoria_integridad.ok) {
+      <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
+        <h3 class="font-semibold text-sm">
+          Atención: {{ d.auditoria_integridad.total_alertas }} alerta(s) de integridad detectadas
+        </h3>
+        <ul class="mt-2 list-disc pl-5 text-xs space-y-1">
+          @for (c of d.auditoria_integridad.contratos_activos_sin_cargo_en_mes; track c.contrato_id) {
+            <li>Contrato <strong>{{ c.codigo_contrato }}</strong> ({{ c.cliente }}) sin cargos generados este mes.</li>
+          }
+          @for (p of d.auditoria_integridad.propiedades_alquiladas_sin_contrato; track p.id) {
+            <li>Propiedad <strong>{{ p.codigo }}</strong> marcada como Alquilada sin contrato activo.</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <!-- Tasas de Cambio Vigentes -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      @for (codigo of ['USD', 'EUR', 'USDT']; track codigo) {
+        <div class="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Tasa {{ codigo }} / VES
+            </span>
+            <span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+              {{ d.tasas_vigentes[codigo]?.fuente || 'Sin registro' }}
+            </span>
+          </div>
+          <p class="mt-2 text-2xl font-bold text-slate-900">
+            Bs. {{ (d.tasas_vigentes[codigo]?.tasa || 0) | number:'1.2-4' }}
+          </p>
+          <p class="mt-1 text-xs text-slate-400">
+            {{ d.tasas_vigentes[codigo]?.fecha_vigencia | date:'dd/MM/yyyy HH:mm' }}
+          </p>
+        </div>
+      }
+    </div>
+
+    <!-- KPIs Ocupación y Flujo de Caja USD -->
+    <div
+      class="grid grid-cols-1 gap-4"
+      [ngClass]="auth.isAdmin() ? 'md:grid-cols-4' : 'md:grid-cols-2'"
+    >
+      <div class="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
+        <p class="text-xs font-medium text-slate-500">Ocupación del Edificio</p>
+        <p class="mt-2 text-2xl font-bold text-indigo-600">{{ d.ocupacion.porcentaje_ocupacion }}%</p>
+        <p class="mt-1 text-xs text-slate-500">
+          {{ d.ocupacion.alquiladas }} alquiladas / {{ d.ocupacion.total }} totales
+        </p>
+      </div>
+
+      <div class="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
+        <p class="text-xs font-medium text-slate-500">Ingresos del Mes (Base USD)</p>
+        <p class="mt-2 text-2xl font-bold text-emerald-600">
+          ${{ d.flujo_caja_mes_usd.ingresos | number:'1.2-2' }}
+        </p>
+      </div>
+
+      @if (auth.isAdmin()) {
+        <div class="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
+          <p class="text-xs font-medium text-slate-500">Gastos del Mes (Base USD)</p>
+          <p class="mt-2 text-2xl font-bold text-rose-600">
+            ${{ d.flujo_caja_mes_usd.egresos | number:'1.2-2' }}
+          </p>
+        </div>
+
+        <div class="rounded-xl bg-white p-5 shadow-xs border border-slate-200">
+          <p class="text-xs font-medium text-slate-500">Balance Neto Mes (USD)</p>
+          <p class="mt-2 text-2xl font-bold text-slate-900">
+            ${{ d.flujo_caja_mes_usd.balance_neto | number:'1.2-2' }}
+          </p>
+        </div>
+      }
+    </div>
+
+    <!-- Top Cuentas por Cobrar -->
+    <div class="rounded-xl bg-white shadow-xs border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200">
+        <h2 class="text-base font-semibold text-slate-900">Principales Saldos Pendientes</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-6 py-3">Contrato</th>
+              <th class="px-6 py-3">Inquilino</th>
+              <th class="px-6 py-3">Propiedad</th>
+              <th class="px-6 py-3 text-right">Mora Acum.</th>
+              <th class="px-6 py-3 text-right">Deuda Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            @for (item of d.top_cuentas_por_cobrar; track item.contrato__id) {
+              <tr class="hover:bg-slate-50">
+                <td class="px-6 py-3 font-medium">{{ item.contrato__codigo_contrato }}</td>
+                <td class="px-6 py-3">{{ item.contrato__cliente__razon_social }}</td>
+                <td class="px-6 py-3">{{ item.contrato__propiedad__codigo_identificador }}</td>
+                <td class="px-6 py-3 text-right text-rose-600">
+                  {{ item.moneda__codigo }} {{ item.mora_acumulada | number:'1.2-2' }}
+                </td>
+                <td class="px-6 py-3 text-right font-semibold">
+                  {{ item.moneda__codigo }} {{ item.deuda_total | number:'1.2-2' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-6 py-6 text-center text-slate-400">Sin saldos vencidos pendientes.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

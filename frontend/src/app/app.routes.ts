@@ -1,97 +1,36 @@
 import { Routes } from '@angular/router';
-import {
-  authGuard,
-  companyGuard,
-  guestGuard,
-  roleGuard,
-} from './core/auth/auth.guards';
+import { authGuard, adminGuard } from './core/guards/auth.guard';
+import { MainLayoutComponent } from './layout/main-layout.component';
 
 export const routes: Routes = [
   {
-    path: 'auth',
+    path: 'login',
+    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
     children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
-        path: 'login',
-        canActivate: [guestGuard],
+        path: 'dashboard',
         loadComponent: () =>
-          import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
-        path: 'select-company',
-        canActivate: [authGuard],
+        path: 'estado-cuenta',
         loadComponent: () =>
-          import('./features/auth/select-company/select-company.component').then(
-            (m) => m.SelectCompanyComponent
-          ),
+          import('./features/finanzas/estado-cuenta.component').then((m) => m.EstadoCuentaComponent),
       },
-      { path: '', redirectTo: 'login', pathMatch: 'full' },
+      {
+        path: 'movimientos',
+        loadComponent: () =>
+          import('./features/finanzas/movimientos.component').then((m) => m.MovimientosComponent),
+      },
+      // Rutas listas para conectar los módulos de Movimientos, Contratos, Propiedades, Terceros y Usuarios:
+      // { path: 'usuarios', canActivate: [adminGuard], loadComponent: ... }
     ],
   },
-  // {
-  //   path: '',
-  //   canActivate: [companyGuard],
-  //   loadComponent: () => import('./layout/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
-  //   children: [
-  //     {
-  //       // path: 'dashboard',
-  //       // loadComponent: () =>
-  //       //   import('./features/dashboard/dashboard.component').then(
-  //       //     (m) => m.DashboardComponent
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'building',
-  //       // loadChildren: () =>
-  //       //   import('./features/building/building.routes').then(
-  //       //     (m) => m.BUILDING_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'register',
-  //       // loadChildren: () =>
-  //       //   import('./features/register/register.routes').then(
-  //       //     (m) => m.REGISTER_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'contracts',
-  //       // loadChildren: () =>
-  //       //   import('./features/contracts/contracts.routes').then(
-  //       //     (m) => m.CONTRACTS_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'billing',
-  //       // loadChildren: () =>
-  //       //   import('./features/billing/billing.routes').then(
-  //       //     (m) => m.BILLING_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'expenses',
-  //       // canActivate: [roleGuard(['ADMIN', 'SUPERVISOR'])],
-  //       // loadChildren: () =>
-  //       //   import('./features/expenses/expenses.routes').then(
-  //       //     (m) => m.EXPENSES_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'reports',
-  //       // loadChildren: () =>
-  //       //   import('./features/reports/reports.routes').then(
-  //       //     (m) => m.REPORTS_ROUTES
-  //       //   ),
-  //     },
-  //     {
-  //       // path: 'settings',
-  //       // canActivate: [roleGuard(['ADMIN'])],
-  //       // loadChildren: () =>
-  //       //   import('./features/settings/settings.routes').then(
-  //       //     (m) => m.SETTINGS_ROUTES
-  //       //   ),
-  //     },
-  //     { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-  //   ],
-  // },
   { path: '**', redirectTo: 'dashboard' },
 ];

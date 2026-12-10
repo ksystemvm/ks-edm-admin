@@ -3,8 +3,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./src/app",
     "types": []
   },
   "include": [

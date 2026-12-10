@@ -1,7 +1,4 @@
 export const environment = {
   production: false,
-  appTitle: 'KS EDM Admin (Dev)',
-  apiUrl: 'http://localhost:8000/api',
-  appPrefix: 'KS_EDM_ADMIN',
-  appVersion: 'v1',
+  apiUrl: 'http://127.0.0.1:8000/api',
 };

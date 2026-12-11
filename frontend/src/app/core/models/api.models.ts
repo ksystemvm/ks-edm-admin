@@ -5,21 +5,7 @@ export interface PaginatedResponse<T> {
   results: T[];
 }
 
-export type RolUsuario = 'ADMIN' | 'OPERADOR' | 'LECTURA';
 
-export interface Usuario {
-  id: number;
-  username: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  rol: RolUsuario;
-  rol_display: string;
-  telefono: string;
-  is_active: boolean;
-  es_admin: boolean;
-  puede_editar: boolean;
-}
 
 export interface TasaVigenteItem {
   tasa: number;
@@ -197,11 +183,128 @@ export interface Movimiento {
   registrado_por_nombre: string;
   anulado: boolean;
   detalles_pago: DetallePagoPeriodo[];
-  creado_en: string;
+  created_at: string;
 }
 
 export interface AplicacionPagoInput {
   periodo_cargo: number;
   monto_aplicado: number;
   tasa_conversion?: number;
+}
+
+export interface Contacto {
+  id: number;
+  tipo_documento: 'V' | 'E' | 'P';
+  numero_documento: string;
+  documento_completo: string;
+  nombres: string;
+  apellidos: string;
+  nombre_completo: string;
+  telefono: string;
+  email: string;
+  direccion: string;
+  activo: boolean;
+}
+
+export interface CategoriaBeneficiario {
+  id: number;
+  nombre: string;
+  descripcion: string;
+}
+
+export interface Edificio {
+  id: number;
+  nombre: string;
+  rif: string;
+  direccion: string;
+  representante_legal: number | null;
+  representante_nombre?: string;
+}
+
+export interface Piso {
+  id: number;
+  edificio: number;
+  edificio_nombre: string;
+  numero_nivel: string;
+  orden: number;
+  descripcion: string;
+}
+
+export interface TipoPropiedad {
+  id: number;
+  nombre: string;
+  descripcion: string;
+}
+
+export type EstadoPropiedad = 'DISPONIBLE' | 'ALQUILADO' | 'MANTENIMIENTO' | 'INACTIVO';
+
+export interface Propiedad {
+  id: number;
+  edificio: number;
+  edificio_nombre: string;
+  piso: number;
+  piso_nivel: string;
+  tipo: number;
+  tipo_nombre: string;
+  codigo_identificador: string;
+  area_m2: number;
+  estado: EstadoPropiedad;
+  estado_display: string;
+  observaciones: string;
+}
+
+export interface TipoConcepto {
+  id: number;
+  nombre: string;
+  es_predefinido: boolean;
+  aplica_mora_por_defecto: boolean;
+}
+
+export interface ContratoConcepto {
+  id: number;
+  contrato: number;
+  tipo_concepto: number;
+  tipo_concepto_nombre: string;
+  moneda: number;
+  moneda_codigo: string;
+  moneda_simbolo: string;
+  monto: number;
+  fecha_inicio: string;
+  fecha_fin: string | null;
+  aplica_mora: boolean;
+  activo: boolean;
+}
+
+export type EstadoContrato = 'BORRADOR' | 'ACTIVO' | 'VENCIDO' | 'RESCINDIDO';
+
+export interface Contrato {
+  id: number;
+  codigo_contrato: string;
+  cliente: number;
+  cliente_razon_social: string;
+  cliente_rif: string;
+  propiedad: number;
+  propiedad_codigo: string;
+  fecha_inicio: string;
+  fecha_fin: string | null;
+  estado: EstadoContrato;
+  estado_display: string;
+  porcentaje_mora: number;
+  dia_corte_mora: number;
+  porcentaje_exencion_mora: number;
+  observaciones: string;
+  conceptos: ContratoConcepto[];
+}
+
+export interface TasaCambio {
+  id: number;
+  moneda_origen: number;
+  moneda_origen_codigo: string;
+  moneda_destino: number;
+  moneda_destino_codigo: string;
+  tasa: number;
+  fuente: 'BCV' | 'BINANCE_P2P' | 'MANUAL' | 'CSV';
+  fuente_display: string;
+  fecha_vigencia: string;
+  registrado_por: number | null;
 }

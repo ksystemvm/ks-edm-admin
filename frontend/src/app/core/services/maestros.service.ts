@@ -4,6 +4,10 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CsvImportResult, PaginatedResponse } from '../models/api.models';
 
+export const MaestrosEndpoints = {
+  Edificio: 'inmuebles/edificios',
+}
+
 @Injectable({ providedIn: 'root' })
 export class MaestrosService {
   private readonly http = inject(HttpClient);
@@ -45,5 +49,9 @@ export class MaestrosService {
     formData.append('file', file);
     formData.append('dry_run', String(dryRun));
     return this.http.post<CsvImportResult>(`${this.apiUrl}/${endpoint}/importar-csv/`, formData);
+  }
+
+  eliminar(endpoint: string, id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${endpoint}/${id}/`);
   }
 }

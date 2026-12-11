@@ -18,6 +18,13 @@ class ContratoResource(resources.ModelResource):
         widget=ForeignKeyWidget(Propiedad, field='codigo_identificador'),
     )
 
+    def after_save_instance(self, instance, row, **kwargs):
+        if kwargs.get('dry_run'):
+            return
+        if instance.estado == Contrato.Estados.ACTIVO:
+            instance.propiedad.estado = Propiedad.Estados.ALQUILADO
+            instance.propiedad.save(update_fields=['estado'])
+
     class Meta:
         model = Contrato
         import_id_fields = ('codigo_contrato',)

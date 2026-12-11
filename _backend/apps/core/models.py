@@ -3,7 +3,7 @@ from django.db import models
 
 
 class TimeStampedModel(models.Model):
-    creado_en = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -16,7 +16,7 @@ class Usuario(AbstractUser):
         OPERADOR = 'OPERADOR', 'Operador Administrativo'
         LECTURA = 'LECTURA', 'Consulta / Auditoría'
 
-    rol = models.CharField(max_length=15, choices=Roles.choices, default=Roles.OPERADOR)
+    role = models.CharField(max_length=15, choices=Roles.choices, default=Roles.OPERADOR)
     telefono = models.CharField(max_length=25, blank=True)
 
     @property

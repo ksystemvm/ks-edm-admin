@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
+from apps.core.models import UserRoles
 
 User = get_user_model()
 
@@ -20,6 +21,7 @@ class Command(BaseCommand):
         password = options['password']
         first_name = options['first_name']
         last_name = options['last_name']
+        role = UserRoles.ADMIN
 
         if User.objects.filter(username=username).exists():
             loaduser = User.objects.filter(username=username).first()
@@ -38,6 +40,7 @@ class Command(BaseCommand):
                 last_name=last_name,
                 is_active=True,
                 is_superuser=True,
+                role=role
             )
             user.set_password(password)
             user.save()

@@ -1,0 +1,3 @@
+﻿codigo_contrato,cliente_rif_cedula,propiedad_codigo,fecha_inicio,fecha_fin,estado,porcentaje_mora,dia_corte_mora,porcentaje_exencion_mora,observaciones
+CTR-2026-001,J-40123456-7,L-01,2026-10-01,2027-09-30,ACTIVO,5.00,6,70.00,Contrato de arrendamiento comercial por 12 meses
+CTR-2026-002,J-50234567-8,L-102,2026-11-01,2027-10-31,ACTIVO,5.00,6,70.00,Contrato comercial con exención por abono >= 70% antes del día 6

@@ -3,32 +3,33 @@ from django.db import models
 
 
 class TimeStampedModel(models.Model):
-    creado_en = models.DateTimeField(auto_now_add=True)
-    actualizado_en = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         abstract = True
 
+class UserRoles(models.TextChoices):
+    ADMIN = 'ADMIN', 'Administrador'
+    OPERADOR = 'OPERADOR', 'Operador Administrativo'
+    LECTURA = 'LECTURA', 'Consulta / Auditoría'
 
 class Usuario(AbstractUser):
-    class Roles(models.TextChoices):
-        ADMIN = 'ADMIN', 'Administrador'
-        OPERADOR = 'OPERADOR', 'Operador Administrativo'
-        LECTURA = 'LECTURA', 'Consulta / Auditoría'
 
-    rol = models.CharField(max_length=15, choices=Roles.choices, default=Roles.OPERADOR)
-    telefono = models.CharField(max_length=25, blank=True)
+
+    role = models.CharField(verbose_name="Rol del Usuario", max_length=15, choices=UserRoles.choices, default=UserRoles.OPERADOR)
+    phone = models.CharField(verbose_name="Teléfono", max_length=25, null=True, blank=True)
 
     @property
-    def es_admin(self) -> bool:
-        return self.rol == self.Roles.ADMIN or self.is_superuser
+    def is_admin(self) -> bool:
+        return self.role == UserRoles.ADMIN or self.is_superuser
 
     @property
-    def puede_editar(self) -> bool:
-        return self.rol in [self.Roles.ADMIN, self.Roles.OPERADOR] or self.is_superuser
+    def can_edit(self) -> bool:
+        return self.role in [UserRoles.ADMIN, UserRoles.OPERADOR] or self.is_superuser
 
     def __str__(self):
-        return f"{self.get_full_name() or self.username} ({self.get_rol_display()})"
+        return f"{self.get_full_name() or self.username} ({self.get_role_display()})"
 
 
 class Moneda(TimeStampedModel):

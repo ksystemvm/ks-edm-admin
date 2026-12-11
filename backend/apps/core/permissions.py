@@ -9,7 +9,7 @@ class IsAdminRole(BasePermission):
         return bool(
             request.user
             and request.user.is_authenticated
-            and request.user.es_admin
+            and request.user.is_admin
         )
 
 

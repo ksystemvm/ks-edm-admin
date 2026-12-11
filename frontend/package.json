@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "local": "ng serve --host 0.0.0.0",
+    "backend": "cd ../backend && python manage.py runserver 0.0.0.0:8000"
   },
   "private": true,
   "packageManager": "npm@12.2.2",

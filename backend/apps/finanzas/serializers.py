@@ -80,7 +80,7 @@ class MovimientoSerializer(serializers.ModelSerializer):
             'monto', 'tasa_cambio', 'valor_tasa_aplicada', 'monto_equivalente_base',
             'metodo_pago', 'referencia', 'observaciones',
             'registrado_por', 'registrado_por_nombre', 'anulado',
-            'detalles_pago', 'aplicaciones', 'creado_en'
+            'detalles_pago', 'aplicaciones', 'created_at'
         ]
         read_only_fields = ['monto_equivalente_base', 'registrado_por', 'anulado']
 

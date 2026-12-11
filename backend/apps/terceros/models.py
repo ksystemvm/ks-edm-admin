@@ -8,17 +8,17 @@ class Contacto(TimeStampedModel):
         EXTRANJERO = 'E', 'E - Cédula Extranjera'
         PASAPORTE = 'P', 'P - Pasaporte'
 
-    tipo_documento = models.CharField(max_length=2, choices=TiposDocumento.choices, default=TiposDocumento.VENEZOLANO)
-    numero_documento = models.CharField(max_length=20)
-    nombres = models.CharField(max_length=100)
-    apellidos = models.CharField(max_length=100)
-    telefono = models.CharField(max_length=30, blank=True)
-    email = models.EmailField(blank=True)
-    direccion = models.TextField(blank=True)
-    activo = models.BooleanField(default=True)
+    tipo_documento = models.CharField(verbose_name="Tipo Documento", max_length=2, choices=TiposDocumento.choices, default=TiposDocumento.VENEZOLANO)
+    numero_documento = models.CharField(verbose_name="Nº de Documento", max_length=20, null=True, blank=True)
+    nombres = models.CharField(verbose_name="Nombre(s)", max_length=100)
+    apellidos = models.CharField(verbose_name="Apellido(s)", max_length=100, null=True, blank=True)
+    telefono = models.CharField(verbose_name="Teléfono", max_length=30, null=True, blank=True)
+    email = models.EmailField(verbose_name="Correo", null=True, blank=True)
+    direccion = models.TextField(verbose_name="Dirección", null=True, blank=True)
+    activo = models.BooleanField(verbose_name="Activo", default=True)
 
     class Meta:
-        ordering = ['apellidos', 'nombres']
+        ordering = ['nombres', 'apellidos']
         constraints = [
             models.UniqueConstraint(
                 fields=['tipo_documento', 'numero_documento'],

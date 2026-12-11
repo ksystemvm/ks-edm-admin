@@ -1,0 +1,4 @@
+﻿moneda_origen,moneda_destino,tasa,fecha_vigencia
+USD,VES,48.500000,2026-12-01 09:00:00
+EUR,VES,51.200000,2026-12-01 09:00:00
+USDT,VES,54.800000,2026-12-01 09:00:00

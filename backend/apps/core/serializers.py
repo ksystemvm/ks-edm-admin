@@ -1,18 +1,18 @@
 from rest_framework import serializers
 from apps.core.models import Usuario, Moneda, TasaCambio
 
-
 class UsuarioSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=False, min_length=6)
-    rol_display = serializers.CharField(source='get_rol_display', read_only=True)
+    role_display = serializers.CharField(source='get_role_display', read_only=True)
 
     class Meta:
         model = Usuario
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name',
-            'rol', 'rol_display', 'telefono', 'is_active', 'es_admin', 'puede_editar', 'password'
+            'role', 'role_display', 'phone', 'is_active', 'is_admin', 'can_edit', 'password'
         ]
-        read_only_fields = ['es_admin', 'puede_editar']
+        read_only_fields = ['is_admin', 'can_edit']
+
 
     def create(self, validated_data):
         password = validated_data.pop('password', None)

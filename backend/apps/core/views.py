@@ -24,7 +24,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
     serializer_class = UsuarioSerializer
     permission_classes = [IsAdminRole]
     search_fields = ['username', 'first_name', 'last_name', 'email']
-    filterset_fields = ['rol', 'is_active']
+    filterset_fields = ['role', 'is_active']
 
 
 class MonedaViewSet(viewsets.ModelViewSet):

@@ -90,13 +90,13 @@ class MovimientoViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = super().get_queryset()
         # Los usuarios comunes (OPERADOR / LECTURA) nunca ven movimientos de Salida (Gastos)
-        if not self.request.user.es_admin:
+        if not self.request.user.is_admin:
             qs = qs.exclude(tipo_movimiento=Movimiento.TiposMovimiento.SALIDA_GASTO)
         return qs
 
     def perform_create(self, serializer):
         tipo = serializer.validated_data.get('tipo_movimiento')
-        if tipo == Movimiento.TiposMovimiento.SALIDA_GASTO and not self.request.user.es_admin:
+        if tipo == Movimiento.TiposMovimiento.SALIDA_GASTO and not self.request.user.is_admin:
             raise PermissionDenied("Solo los administradores pueden registrar movimientos de Salida (Gastos).")
         serializer.save()    
 
@@ -171,7 +171,7 @@ class DashboardFinancieroView(APIView):
         )
 
         # 4. Flujo de caja del mes en curso (equivalente moneda base USD)
-        es_admin = request.user.es_admin
+        is_admin = request.user.is_admin
         movs_mes = Movimiento.objects.filter(
             anulado=False,
             fecha_operacion__year=hoy.year,
@@ -225,7 +225,7 @@ class DashboardFinancieroView(APIView):
             'flujo_caja_mes_usd': {
                 'ingresos': ingresos_mes_usd,
                 'egresos': egresos_mes_usd,
-                'balance_neto': (ingresos_mes_usd - egresos_mes_usd) if es_admin else None,
+                'balance_neto': (ingresos_mes_usd - egresos_mes_usd) if is_admin else None,
             },
             'resumen_cartera_por_moneda': list(resumen_cartera),
             'estados_cargos_mes_actual': conteo_estados_mes,

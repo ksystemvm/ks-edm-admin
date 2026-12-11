@@ -28,8 +28,32 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/finanzas/movimientos.component').then((m) => m.MovimientosComponent),
       },
-      // Rutas listas para conectar los módulos de Movimientos, Contratos, Propiedades, Terceros y Usuarios:
-      // { path: 'usuarios', canActivate: [adminGuard], loadComponent: ... }
+      {
+        path: 'contratos',
+        loadComponent: () =>
+          import('./features/maestros/contratos.component').then((m) => m.ContratosComponent),
+      },
+      {
+        path: 'inmuebles',
+        loadComponent: () =>
+          import('./features/maestros/inmuebles.component').then((m) => m.InmueblesComponent),
+      },
+      {
+        path: 'terceros',
+        loadComponent: () =>
+          import('./features/maestros/terceros.component').then((m) => m.TercerosComponent),
+      },
+      {
+        path: 'tasas-cambio',
+        loadComponent: () =>
+          import('./features/maestros/tasas-cambio.component').then((m) => m.TasasCambioComponent),
+      },
+      {
+        path: 'usuarios',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/admin/usuarios.component').then((m) => m.UsuariosComponent),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

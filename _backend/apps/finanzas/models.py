@@ -126,7 +126,7 @@ class PeriodoCargo(TimeStampedModel):
 
     def aplicar_exoneracion(self, usuario, motivo: str, fecha_prorroga=None):
         """Permite a un Administrador exonerar definitivamente la mora o conceder prórroga."""
-        if not usuario.es_admin:
+        if not usuario.is_admin:
             raise PermissionDenied("Solo los administradores pueden exonerar moras o extender plazos.")
 
         self.exonerado_por = usuario
@@ -206,7 +206,7 @@ class Movimiento(TimeStampedModel):
     anulado = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ['-fecha_operacion', '-creado_en']
+        ordering = ['-fecha_operacion', '-created_at']
 
     def __str__(self):
         return f"{self.get_tipo_movimiento_display()} | {self.monto} {self.moneda.codigo} ({self.fecha_operacion})"

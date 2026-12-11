@@ -1,0 +1,5 @@
+﻿codigo_contrato,tipo_concepto,moneda_codigo,monto,fecha_inicio,fecha_fin,aplica_mora,activo
+CTR-2026-001,Canon de Arrendamiento,USD,450.00,2026-10-01,2027-09-30,1,1
+CTR-2026-001,Condominio,USD,65.00,2026-10-01,2027-09-30,1,1
+CTR-2026-002,Canon de Arrendamiento,USD,350.00,2026-11-01,2027-10-31,1,1
+CTR-2026-002,Electricidad,USD,30.00,2026-11-01,2027-10-31,0,1

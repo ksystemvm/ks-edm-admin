@@ -1,0 +1,157 @@
+<div class="h-dvh overflow-hidden flex bg-slate-100 text-slate-900">
+  <!-- Overlay móvil -->
+  @if (menuMovilAbierto()) {
+    <div
+      (click)="menuMovilAbierto.set(false)"
+      class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+    ></div>
+  }
+
+  <!-- Sidebar -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-100 flex flex-col transition-transform duration-200 lg:relative lg:h-dvh lg:translate-x-0"
+    [class.-translate-x-full]="!menuMovilAbierto()"
+  >
+    <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <span class="text-lg font-bold tracking-tight text-white">{{ layoutService.h_sm() && edificio() ? edificio()?.nombre : env.appTitle }}</span>
+        <p class="text-[11px] text-slate-400">Gestión de Alquileres</p>
+      </div>
+      <button
+        (click)="menuMovilAbierto.set(false)"
+        class="lg:hidden text-slate-400 hover:text-white text-xl"
+      >
+        &times;
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm">
+      <!-- Finanzas y Cobranza -->
+      <div>
+        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Operación Financiera
+        </p>
+        <div class="space-y-1">
+          <a
+            routerLink="/dashboard"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Dashboard Ejecutivo
+          </a>
+          <a
+            routerLink="/estado-cuenta"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Períodos y Mora
+          </a>
+          <a
+            routerLink="/movimientos"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Caja y Movimientos
+          </a>
+        </div>
+      </div>
+
+      <!-- Maestros y Catálogos -->
+      <div>
+        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Maestros e Inmuebles
+        </p>
+        <div class="space-y-1">
+          <a
+            routerLink="/contratos"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Contratos y Conceptos
+          </a>
+          <a
+            routerLink="/inmuebles"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Edificio y Propiedades
+          </a>
+          <a
+            routerLink="/terceros"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Clientes y Beneficiarios
+          </a>
+          <a
+            routerLink="/tasas-cambio"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Tasas BCV / Binance
+          </a>
+        </div>
+      </div>
+
+      <!-- Administración Exclusiva ADMIN -->
+      @if (auth.isAdmin()) {
+        <div>
+          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Administración
+          </p>
+          <a
+            routerLink="/usuarios"
+            routerLinkActive="bg-indigo-600 text-white"
+            (click)="menuMovilAbierto.set(false)"
+            class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+          >
+            Usuarios y Roles
+          </a>
+        </div>
+      }
+    </nav>
+
+    <!-- Perfil y Salida -->
+    <div class="border-t border-slate-800 p-4">
+      @if (auth.currentUser(); as user) {
+        <div class="mb-3">
+          <p class="text-sm font-semibold text-white truncate">
+            {{ user.first_name || user.username }} {{ user.last_name }}
+          </p>
+          <p class="text-xs text-indigo-400 font-medium">{{ user.role_display || user.role }}</p>
+        </div>
+      }
+      <button
+        (click)="auth.logout()"
+        class="w-full rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white transition"
+      >
+        Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Área Principal -->
+  <div class="flex-1 overflow-y-auto flex flex-col min-w-0">
+    <!-- Barra Superior Móvil -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between lg:hidden">
+      <span class="font-bold text-slate-900">KS Rental Admin</span>
+      <button
+        (click)="menuMovilAbierto.set(true)"
+        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+      >
+        Menú
+      </button>
+    </header>
+
+    <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Usuario } from '../models/api.models';
+import { Usuario } from '../models/core.models';
 
 interface TokenResponse {
   access: string;
@@ -22,8 +22,8 @@ export class AuthService {
 
   readonly currentUser = signal<Usuario | null>(this.loadStoredUser());
   readonly isAuthenticated = computed(() => !!this.currentUser() && !!this.getAccessToken());
-  readonly isAdmin = computed(() => this.currentUser()?.es_admin ?? false);
-  readonly puedeEditar = computed(() => this.currentUser()?.puede_editar ?? false);
+  readonly isAdmin = computed(() => this.currentUser()?.is_admin ?? false);
+  readonly puedeEditar = computed(() => this.currentUser()?.can_edit ?? false);
 
   login(username: string, password: string): Observable<Usuario> {
     return this.http.post<TokenResponse>(`${this.apiUrl}/auth/token/`, { username, password }).pipe(

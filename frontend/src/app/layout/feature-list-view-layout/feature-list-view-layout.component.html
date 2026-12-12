@@ -1,0 +1,37 @@
+<div class="flex h-full flex-col space-y-5 font-open-sans">
+
+  <!-- Cabecera y Controles de Búsqueda -->
+  <div [class]="layoutService.lyFeatureListViewHeader()">
+    <div>
+      <h2 
+        [class]="layoutService.lyFeatureListViewTitle()"
+        class="features list-view title"
+      >
+        {{ title() || env.appTitle || "Sección: Lista de Ítems" }}
+      </h2>
+      @if (subtitle()) {
+        <p class="text-sm text-slate-500">{{ subtitle() }}</p>
+      }
+    </div>
+    @if (bp.lg() ) {
+      <div [class]="layoutService.lyFeatureListViewSearch()?.container || ''">
+        <form class="" action="">
+          <app-dynamic-input
+            type="search"
+            placeholder="Buscar clientes..."
+          ></app-dynamic-input>
+        </form>
+      </div>
+    }
+    <app-button
+      [variant]="'primary'"
+      [size]="layoutService.md() ? 'lg' : 'full'"
+      (onClickEvent)="openCreateModal()"
+      classes=" space-x-3 "
+    >
+      <ng-icon name="heroPlus" class="text-2xl" />
+      <span>Nuevo Cliente</span>
+    </app-button>
+  </div>
+
+</div>

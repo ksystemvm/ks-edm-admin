@@ -1,0 +1,97 @@
+<div class="relative inline-block text-left">
+  <!-- Boton del Menu (Trigger) -->
+  <button
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="isOpen()"
+    [class]="showBackground() ? ' menu-button background ' : ' menu-button transparent '"
+  >
+    @if (icon()) {
+      <span 
+        class="flex items-center icon"
+      >
+        <ng-icon 
+          [name]="icon()!" 
+          [class]="setIconButtonSize()"
+        />
+      </span>
+    }
+    @if (label() && showLabel()) {
+      <span class="flex items-center">{{ label() }}</span>
+    }
+    <ng-content select="[trigger]"></ng-content>
+    @if (showToggle()) {
+      <ng-icon 
+        name="heroChevronDown"
+        class="text-sm transition-transform duration-200"
+        [class.rotate-180]="isOpen()"
+      />      
+    }
+  </button>
+
+  <!-- Panel Desplegable (Dropdown Menu) -->
+  @if (isOpen()) {
+    <div
+      [class]="align() === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'"
+      class="menu-dropdown panel mt-0.5 absolute z-50 min-w-56 max-w-72 rounded-2xl  p-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
+      role="menu"
+    >
+      <!-- Cabecera opcional (ej. datos del usuario) -->
+      @if (headerTitle() || headerSubtitle()) {
+        <div class="title-container px-3 py-2 mb-1">
+          @if (headerTitle()) {
+            <p class="title text-sm font-bold truncate">{{ headerTitle() }}</p>
+          }
+          @if (headerSubtitle()) {
+            <p class="subtitle text-[11px] truncate">{{ headerSubtitle() }}</p>
+          }
+        </div>
+      }
+
+      <!-- Items del Menú -->
+      <div class="menu-dropdown items space-y-0.5">
+        @for (item of items(); track $index) {
+          @if (item.route) {
+            <a
+              [routerLink]="item.route"
+              (click)="close()"
+              role="menuitem"
+              class="item-link flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+            >
+              @if (item.icon) {
+                <ng-icon 
+                  [name]="item.icon" 
+                  [class]="setIconItemSize(item.iconSize || 'lg')"
+                  class="shrink-0" 
+                />
+              }
+              <span class="truncate">{{ item.label }}</span>
+            </a>
+          } @else {
+            <button
+              type="button"
+              (click)="handleItemClick(item)"
+              role="menuitem"
+              [class]="item.danger ? ' item-action danger ' : ' item-action '"
+              class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+            >
+              @if (item.icon) {
+                <ng-icon
+                  [name]="item.icon"
+                  class="shrink-0"
+                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
+                />
+              }
+              <span class="truncate">{{ item.label }}</span>
+            </button>
+          }
+
+          @if (item.dividerAfter) {
+            <div class="my-1.5 border-t divider"></div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>
+

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @layer base {
   body {
@@ -6,3 +7,270 @@
   }
 }
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-open-sans: "Open Sans", sans-serif;
+  --font-roboto: "Roboto", sans-serif;
+  --font-nunito: "Nunito Sans", sans-serif;
+  --font-lato: "Lato", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+
+  --font-main: var(--font-poppins);
+
+  /* Superficies */
+  --color-surface-ground: #f8fafc;
+  --color-surface-card: #ffffff;
+  --color-surface: #e2e8f0; 
+
+  --color-light-header-surface: oklch(76.9% 0.188 70.08);
+  --color-orange-dark-surface: oklch(66.6% 0.179 58.318);
+  --color-dark-surface: oklch(28.908% 0.00003 271.152);
+
+  /* Estados de Citas, Suscripciones y Obligaciones */
+  --color-status-confirmed: #10b981;   /* Esmeralda: Confirmada / Activa / Pagada */
+  --color-status-pending: #f59e0b;     /* Ámbar: Pendiente / Por vencer / Parcial */
+  --color-status-completed: #3b82f6;   /* Azul: Completada */
+  --color-status-cancelled: #ef4444;   /* Rojo: Cancelada / Vencida */
+
+  /* Identificadores de Tasas y Monedas */
+  --color-rate-bcv: #1d4ed8;
+  --color-rate-binance: #d97706;
+  --color-currency-usd: #15803d;
+  --color-currency-eur: #4338ca;
+  --color-currency-ves: #0369a1;
+  --color-currency-usdt: #0d9488;
+
+  /* Tipografia */
+  --color-light-second-base: #314158;
+  --color-light-second-base-hover: #cad5e2;
+  --color-light-second-base-active: #e2e8f0;
+  --color-light-second-surface-hover: #45556c;
+  --color-light-second-surface-active: #1d293d; 
+  --color-dark-second-base: #f1f5f9;
+  --color-dark-second-base-hover: #314158;
+  --color-dark-second-base-active: #1d293d;
+  --color-dark-second-surface-hover: #90a1b9;
+  --color-dark-second-surface-active: #cad5e2;
+}
+
+@layer components {
+  /* Integración FullCalendar + Tailwind v4 */
+  .fc {
+    @apply font-sans text-xs md:text-sm text-slate-700;
+  }
+  
+  .fc .fc-toolbar-title {
+    @apply text-sm md:text-lg font-bold text-slate-900 capitalize;
+  }
+
+  .fc .fc-button-primary {
+    @apply bg-white border border-slate-200 text-slate-700 shadow-sm capitalize transition-colors;
+  }
+
+  .fc .fc-button-primary:not(:disabled):hover {
+    @apply bg-slate-50 border-slate-300 text-slate-900;
+  }
+
+  .fc .fc-button-primary:not(:disabled).fc-button-active {
+    @apply bg-slate-900 border-slate-900 text-white shadow-none;
+  }
+
+  .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid {
+    @apply border-surface; 
+  }
+
+  .fc-event {
+    @apply cursor-pointer shadow-sm rounded-md transition-opacity hover:opacity-90;
+  }
+
+  .theme-switch {
+    @apply text-light-second-base dark:text-dark-second-base;
+    @apply hover:text-light-second-base-hover active:text-light-second-base-active;
+    @apply hover:bg-light-second-surface-hover active:bg-light-second-surface-active;
+    @apply dark:hover:text-dark-second-base-hover dark:active:text-dark-second-base-active;
+    @apply dark:hover:bg-dark-second-surface-hover dark:active:bg-dark-second-surface-active;
+  }
+
+  .layout-login
+  {
+    @apply bg-amber-400;
+  }
+
+  .layout-login > header.desktop {
+    @apply flex flex-col
+  }
+
+  .layout-login > header.desktop > .title-bar {
+    @apply sticky top-0 z-30;
+  }
+
+  .layout-login > header.desktop > .title-logo {
+    @apply relative;
+  }
+
+  .admin-shell {
+    @apply bg-slate-100 dark:bg-slate-800;
+  }
+
+  .admin-shell .header .navbar {
+    @apply bg-white border-slate-200;
+    @apply dark:bg-slate-800 dark:border-slate-500;
+  }
+
+  .admin-shell .sidebar {
+    @apply bg-surface-card  border-slate-300;
+    @apply dark:bg-slate-900;
+  }
+
+  .admin-shell .sidebar .item {
+    @apply text-slate-600 hover:bg-slate-200 hover:text-slate-700;
+    @apply dark:text-slate-300 dark:hover:bg-slate-700;
+  }
+
+  .admin-shell .sidebar .active {
+    @apply font-poppins font-black;
+    @apply text-slate-800 bg-amber-400 hover:bg-amber-500 hover:text-slate-950;
+    @apply dark:text-slate-900  dark:bg-amber-600 dark:hover:bg-amber-500;
+  }
+
+  .menu-button {
+    @apply inline-flex items-center text-sm font-medium transition-colors cursor-pointer;
+    @apply text-slate-700 dark:text-slate-300;
+  }
+
+  .menu-button.transparent {
+    @apply rounded-full gap-2 p-1.5;
+    @apply hover:bg-slate-100 dark:hover:bg-slate-700/80;
+  }
+
+  .menu-button.background {
+    @apply rounded-lg gap-2 px-3 py-1.5 shadow-2xs border;
+    @apply border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800;
+    @apply hover:bg-slate-200 dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-800 hover:text-slate-900 dark:hover:text-slate-100
+  }
+
+  .menu-dropdown.panel {
+    @apply bg-slate-100 dark:bg-slate-700;
+    @apply border border-slate-400 dark:border-slate-500;
+    @apply shadow-xl dark:shadow-lg dark:shadow-slate-700/60;
+  }
+
+  .menu-dropdown .title-container {
+    @apply border-b border-slate-300 dark:border-slate-400;
+  }
+
+  .menu-dropdown .title-container .title {
+    @apply text-slate-900 dark:text-slate-100;
+  }
+
+  .menu-dropdown .title-container .subtitle {
+    @apply text-slate-500 dark:text-slate-300/80;
+  }
+
+  .menu-dropdown.items .item-link,
+  .menu-dropdown.items .item-action {
+    @apply text-slate-800/80  hover:bg-slate-200 hover:text-slate-900/80;
+    @apply dark:text-slate-200/80 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+  }
+
+  .menu-dropdown.items .item-action.danger {
+    @apply text-red-600  hover:bg-red-600 hover:text-slate-100;
+    @apply dark:bg-red-600 dark:text-slate-200 dark:hover:bg-red-700 dark:hover:text-slate-100;
+  }
+
+  .menu-dropdown.items .divider {
+    @apply border-slate-300 dark:border-slate-400;
+  }
+
+  .features.list-view.title {
+    @apply text-slate-900 dark:text-slate-100 select-none;
+  }
+
+  @media (max-width: 768px) {
+    /* Apilar la barra de herramientas en vertical */
+    .fc .fc-toolbar.fc-header-toolbar {
+      @apply flex-col gap-3 mb-4;
+    }
+
+    /* Reducir el título en móviles */
+    .fc .fc-toolbar-title {
+      @apply text-base text-center;
+    }
+
+    /* Hacer que los grupos de botones ocupen el ancho disponible y se centren */
+    .fc .fc-toolbar-chunk {
+      @apply w-full flex justify-center flex-wrap gap-2;
+    }
+
+    /* Reducir el texto de los botones para que quepan sin romper el diseño */
+    .fc .fc-button-primary {
+      @apply px-2 py-1 text-xs;
+    }
+    
+    /* Reducir la tipografía de los días en la cabecera de la tabla */
+    .fc-theme-standard th {
+      @apply text-xs py-1;
+    }
+
+
+  }
+
+  @media (max-width: 480px) and (max-height: 550px) {
+    /* Apilar la barra de herramientas en vertical */
+    .fc .fc-toolbar.fc-header-toolbar {
+      @apply flex-col gap-5 mb-4;
+    }
+
+    /* Reducir el título en móviles */
+    .fc .fc-toolbar-title {
+      @apply text-base text-center;
+    }
+
+    /* Hacer que los grupos de botones ocupen el ancho disponible y se centren */
+    .fc .fc-toolbar-chunk {
+      @apply w-full flex justify-center flex-wrap gap-2;
+    }
+
+    /* Reducir el texto de los botones para que quepan sin romper el diseño */
+    .fc .fc-button-primary {
+      @apply px-2 py-1 text-xs;
+    }
+    
+    /* Reducir la tipografía de los días en la cabecera de la tabla */
+    .fc-theme-standard th {
+      @apply text-xs py-1;
+    }
+  }
+
+  @media (min-width: 480px) and (min-height: 360px) and (max-width: 767px) and (max-height: 550px) {
+    /* Apilar la barra de herramientas en vertical */
+    .fc .fc-toolbar.fc-header-toolbar {
+      @apply flex-col gap-10 mb-4;
+    }
+
+    /* Reducir el título en móviles */
+    .fc .fc-toolbar-title {
+      @apply text-base text-center;
+    }
+
+    /* Hacer que los grupos de botones ocupen el ancho disponible y se centren */
+    .fc .fc-toolbar-chunk {
+      @apply w-full flex justify-center flex-wrap gap-2;
+    }
+
+    /* Reducir el texto de los botones para que quepan sin romper el diseño */
+    .fc .fc-button-primary {
+      @apply px-2 py-1 text-xs;
+    }
+    
+    /* Reducir la tipografía de los días en la cabecera de la tabla */
+    .fc-theme-standard th {
+      @apply text-xs py-1;
+    }
+  }
+
+  
+
+}

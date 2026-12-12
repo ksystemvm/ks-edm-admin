@@ -58,16 +58,16 @@
               role="menuitem"
               class="item-link flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
             >
+              <span class="relative ml-10 truncate">{{ item.label }}</span>
               @if (item.icon) {
                 <ng-icon 
                   [name]="item.icon" 
                   [class]="setIconItemSize(item.iconSize || 'lg')"
-                  class="shrink-0" 
+                  class="shrink-0 absolute left-0" 
                 />
               }
-              <span class="truncate">{{ item.label }}</span>
             </a>
-          } @else {
+          } @else if (item.action) {
             <button
               type="button"
               (click)="handleItemClick(item)"
@@ -75,14 +75,31 @@
               [class]="item.danger ? ' item-action danger ' : ' item-action '"
               class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
             >
+              <span class="relative ml-10 truncate">{{ item.label }}</span>
               @if (item.icon) {
                 <ng-icon
                   [name]="item.icon"
-                  class="shrink-0"
+                  class="shrink-0 absolute left-0"
                   [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
                 />
               }
-              <span class="truncate">{{ item.label }}</span>
+            </button>
+          } @else if (item.useCheckbox) {
+            <button
+              type="button"
+              (click)="applyCheckbox(item)"
+              role="menuitem"
+              [class]="item.danger ? ' item-action danger ' : ' item-action '"
+              class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+            >
+              <span class="relative ml-10 truncate">{{ item.label }}</span>
+              @if (item.value === true) {
+                <ng-icon
+                  [name]="'heroCheck'"
+                  class="shrink-0 absolute left-0"
+                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
+                />
+              }
             </button>
           }
 

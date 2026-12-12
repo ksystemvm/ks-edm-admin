@@ -2,17 +2,19 @@ import { Component, computed, effect, ElementRef, HostListener, inject, input, s
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroChevronDown } from '@ng-icons/heroicons/outline';
+import { heroChevronDown, heroCheck } from '@ng-icons/heroicons/outline';
 
 import { LayoutService } from '../../../core/services/layout.service';
 import { twMerge } from 'tailwind-merge';
 import { ThemeService } from '../../../core/services/theme.service';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type ItemValue = Record<string, string | boolean>;
 
 export interface DropdownMenuItem {
   id: string;
-  label: string;
+  value?: string | boolean;
+  label?: string;
   icon?: string;
   iconSize?: IconSize;
   route?: string;
@@ -20,13 +22,14 @@ export interface DropdownMenuItem {
   danger?: boolean;
   dividerAfter?: boolean;
   classes?: string | string[];
+  useCheckbox?: boolean;
 }
 
 @Component({
   selector: 'app-dropdown-menu',
   imports: [CommonModule, RouterLink, NgIcon],
   viewProviders: [
-    provideIcons({ heroChevronDown }),
+    provideIcons({ heroChevronDown, heroCheck }),
   ],
   standalone: true,
   templateUrl: './dropdown-menu.component.html'
@@ -49,6 +52,8 @@ export class DropdownMenuComponent {
   readonly showToggle = input<boolean>(true);
   
   protected readonly isOpen = signal(false);
+
+  protected values = signal<ItemValue[]>([]);
 
   constructor() {
     effect(() => {
@@ -84,6 +89,17 @@ export class DropdownMenuComponent {
     if (item.action) {
       item.action();
     }
+  }
+
+  protected applyCheckbox(item: DropdownMenuItem): void {
+    this.values.update(value => {
+      const result = value.map((v, index) => {
+        const val = 
+      });
+      if (id) {
+
+      }
+    })
   }
 
   protected setIconButtonSize = computed(() => {

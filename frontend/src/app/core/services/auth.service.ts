@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, switchMap, tap } from 'rxjs';
+import { StorageService } from './storage.service';
 import { environment } from '../../../environments/environment';
 import { Usuario } from '../models/core.models';
 
@@ -14,11 +15,12 @@ interface TokenResponse {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly storage = inject(StorageService);
   private readonly apiUrl = environment.apiUrl;
 
-  private readonly ACCESS_KEY = 'ks_access_token';
-  private readonly REFRESH_KEY = 'ks_refresh_token';
-  private readonly USER_KEY = 'ks_current_user';
+  private readonly ACCESS_KEY = 'ACCESS_TOKEN';
+  private readonly REFRESH_KEY = 'REFRESH_TOKEN';
+  private readonly USER_KEY = 'CURRENT_USER';
 
   readonly currentUser = signal<Usuario | null>(this.loadStoredUser());
   readonly isAuthenticated = computed(() => !!this.currentUser() && !!this.getAccessToken());
@@ -28,8 +30,8 @@ export class AuthService {
   login(username: string, password: string): Observable<Usuario> {
     return this.http.post<TokenResponse>(`${this.apiUrl}/auth/token/`, { username, password }).pipe(
       tap((tokens) => {
-        localStorage.setItem(this.ACCESS_KEY, tokens.access);
-        localStorage.setItem(this.REFRESH_KEY, tokens.refresh);
+        this.storage.setItem(this.ACCESS_KEY, tokens.access);
+        this.storage.setItem(this.REFRESH_KEY, tokens.refresh);
       }),
       switchMap(() => this.cargarPerfil())
     );
@@ -38,7 +40,7 @@ export class AuthService {
   cargarPerfil(): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.apiUrl}/core/me/`).pipe(
       tap((user) => {
-        localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+        this.storage.setItem(this.USER_KEY, JSON.stringify(user));
         this.currentUser.set(user);
       })
     );
@@ -50,32 +52,33 @@ export class AuthService {
       .post<{ access: string; refresh?: string }>(`${this.apiUrl}/auth/token/refresh/`, { refresh })
       .pipe(
         tap((res) => {
-          localStorage.setItem(this.ACCESS_KEY, res.access);
+          this.storage.setItem(this.ACCESS_KEY, res.access);
           if (res.refresh) {
-            localStorage.setItem(this.REFRESH_KEY, res.refresh);
+            this.storage.setItem(this.REFRESH_KEY, res.refresh);
           }
         })
       );
   }
 
   logout(): void {
-    localStorage.removeItem(this.ACCESS_KEY);
-    localStorage.removeItem(this.REFRESH_KEY);
-    localStorage.removeItem(this.USER_KEY);
+    this.storage.removeItem(this.ACCESS_KEY);
+    this.storage.removeItem(this.REFRESH_KEY);
+    this.storage.removeItem(this.USER_KEY);
     this.currentUser.set(null);
+    this.storage.clearAppStorage();
     this.router.navigate(['/login']);
   }
 
   getAccessToken(): string | null {
-    return localStorage.getItem(this.ACCESS_KEY);
+    return this.storage.getItem(this.ACCESS_KEY);
   }
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(this.REFRESH_KEY);
+    return this.storage.getItem(this.REFRESH_KEY);
   }
 
   private loadStoredUser(): Usuario | null {
-    const raw = localStorage.getItem(this.USER_KEY);
+    const raw = this.storage.getItem(this.USER_KEY) as string || '';
     if (!raw) return null;
     try {
       return JSON.parse(raw) as Usuario;

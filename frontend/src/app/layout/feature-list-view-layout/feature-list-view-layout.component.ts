@@ -12,6 +12,7 @@ import { environment } from '../../../environments/environment';
 
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
+import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { 
@@ -28,7 +29,7 @@ import {
 @Component({
   selector: 'app-feature-list-view-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, ButtonComponent, DynamicInputComponent, NgIcon],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, ButtonComponent, DynamicInputComponent, DropdownMenuComponent, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './feature-list-view-layout.component.html',
     viewProviders: [
@@ -50,6 +51,7 @@ export class FeatureListViewLayoutComponent implements OnInit {
 
   readonly title = input<string>('');
   readonly subtitle = input<string>('');
+  readonly useSearch = input<boolean>(true);
   readonly filters = input<FilterType[] | null>(null);
   
   ngOnInit(): void {
@@ -65,11 +67,24 @@ export class FeatureListViewLayoutComponent implements OnInit {
     this.searchService.updateFilters(this.filters())
   }
 
-  // public onSearchSubmit(): void {
-  //   if (this.router.url !== '/') {
-  //     this.router.navigate(['/']);
-  //   }
-  // }
+  public onSearchSubmit(): void {
+    this.searchService.updateSearch(this.searchControl.getRawValue());
+    // if (this.router.url !== '/') {
+    //   this.router.navigate(['/']);
+    // }
+  }
+
+  loadFiltersToMenu = computed(() => {
+    if (this.filters()) {
+      return this.filters()?.map((f) => {
+        const item: DropdownMenuItem = {
+          id: '',
+          label: '',
+        }
+      
+      })
+    }
+  })
 
   // cargarDatos(): void {
   //   this.maestrosService.listar<Edificio>(MaestrosEndpoints.Edificio, { page_size: 20 }).subscribe((res) => {

@@ -6,7 +6,7 @@ import { map } from 'rxjs';
 
 import { BreakPointService } from './break-point.service';
 
-export interface LayoutFeatureListViewSearchClasses {
+export interface FeatureListViewSearchClasses {
   container?: string;
   formSearch?: string;
   inputSearch?: string;
@@ -17,8 +17,13 @@ export class LayoutService {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly bp = inject(BreakPointService);
 
-  public layoutFeatureListViewSearchClasses
+  public layoutFeatureListViewSearchClasses = signal<FeatureListViewSearchClasses>({
+    container: '',
+    formSearch: '',
+    inputSearch: '',
+  })
 
+  // -----
   lyFeatureListViewHeader = computed(() => {
     const base = twMerge(
       'flex flex-row justify-between gap-4 py-1 truncate'
@@ -31,6 +36,7 @@ export class LayoutService {
     return '';
   })
 
+  // -----
   lyFeatureListViewTitle = computed(() => {
     if (this.bp.isFull_lg()) {
       return 'text-3xl font-light tracking-wide';
@@ -38,17 +44,20 @@ export class LayoutService {
     return '';
   })
 
+  // -----
   lyFeatureListViewSearch = computed(() => {
-    const baseContainer = twMerge(
-      'w-full flex flex-col'
-    )
-    const baseFormSearch
-    if (this.bp.isFull_lg()) {
-      return {
-        container: twMerge(baseContainer)
-      }
+    const classes: FeatureListViewSearchClasses = {
+      container: twMerge(
+        'w-full flex flex-row',
+        this.layoutFeatureListViewSearchClasses().container,
+      ),
+      formSearch: twMerge(
+        'flex-1',
+        this.layoutFeatureListViewSearchClasses().formSearch,
+      ),
+      
     }
-    return ;
+    return classes;
   })
 
 

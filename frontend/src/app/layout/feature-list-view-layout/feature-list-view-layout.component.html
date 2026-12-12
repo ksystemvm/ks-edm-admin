@@ -13,14 +13,23 @@
         <p class="text-sm text-slate-500">{{ subtitle() }}</p>
       }
     </div>
-    @if (bp.lg() ) {
+    @if (bp.lg() && useSearch()) {
       <div [class]="layoutService.lyFeatureListViewSearch()?.container || ''">
-        <form class="" action="">
+        <form [class]="layoutService.lyFeatureListViewSearch().formSearch" (submit)="onSearchSubmit()">
           <app-dynamic-input
             type="search"
             placeholder="Buscar clientes..."
           ></app-dynamic-input>
         </form>
+        @if (filters()) {
+          <div >
+            @for (filter of filters(); track $index) {
+              <app-dropdown-menu
+                
+              ></app-dropdown-menu>
+            }
+          </div>
+        }
       </div>
     }
     <app-button

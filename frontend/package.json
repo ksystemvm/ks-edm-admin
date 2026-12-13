@@ -19,7 +19,10 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@ng-icons/core": "^36.2.0",
+    "@ng-icons/heroicons": "^36.2.0",
     "rxjs": "~7.8.0",
+    "tailwind-merge": "^3.7.3",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

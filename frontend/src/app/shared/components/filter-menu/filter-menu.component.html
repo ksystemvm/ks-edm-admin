@@ -1,0 +1,76 @@
+<aside class="w-full max-w-xs bg-white border border-slate-200 rounded-xl p-4 space-y-6">
+  <!-- Cabecera -->
+  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <h3 class="text-sm font-semibold text-slate-900">
+      Filters ({{ activeFiltersCount() }})
+    </h3>
+    <button
+      type="button"
+      (click)="resetFilters()"
+      class="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+    >
+      Clear all
+    </button>
+  </div>
+
+  <!-- Grupos dinámicos -->
+  @for (group of filterGroups; track group.id) {
+    <div class="space-y-2.5">
+      <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        {{ group.title }}
+      </h4>
+
+      <!-- Caso A: Radio Buttons -->
+      @if (group.type === 'radio') {
+        <div class="space-y-2">
+          @for (opt of group.options; track opt.id) {
+            <label [for]="opt.id" class="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="radio"
+                [id]="opt.id"
+                [name]="group.id"
+                [value]="opt.value"
+                [checked]="isRadioSelected(group.id, opt.value)"
+                (change)="onRadioChange(group.id, opt.value)"
+                class="w-4 h-4 text-indigo-600 border-slate-300 focus:ring-indigo-500"
+              />
+              <span class="text-sm text-slate-700">{{ opt.label }}</span>
+            </label>
+          }
+        </div>
+      }
+
+      <!-- Caso B: Checkboxes Múltiples -->
+      @if (group.type === 'checkbox-multi') {
+        <div class="space-y-2">
+          @for (opt of group.options; track opt.id) {
+            <label [for]="opt.id" class="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                [id]="opt.id"
+                [checked]="isCheckboxSelected(group.id, opt.value)"
+                (change)="onMultiCheckboxChange(group.id, opt.value, $event)"
+                class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500"
+              />
+              <span class="text-sm text-slate-700">{{ opt.label }}</span>
+            </label>
+          }
+        </div>
+      }
+
+      <!-- Caso C: Checkbox Booleano Único -->
+      @if (group.type === 'checkbox-boolean') {
+        <label [for]="group.id" class="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            [id]="group.id"
+            [checked]="isBooleanChecked(group.id)"
+            (change)="onBooleanCheckboxChange(group.id, $event)"
+            class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500"
+          />
+          <span class="text-sm text-slate-700">In Stock Only</span>
+        </label>
+      }
+    </div>
+  }
+</aside>

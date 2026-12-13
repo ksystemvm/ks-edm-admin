@@ -51,7 +51,7 @@
       <!-- Items del Menú -->
       <div class="menu-dropdown items space-y-0.5">
         @for (item of items(); track $index) {
-          @if (item.route) {
+          @if (item.type === "link" && item.route) {
             <a
               [routerLink]="item.route"
               (click)="close()"
@@ -67,7 +67,7 @@
                 />
               }
             </a>
-          } @else if (item.action) {
+          } @else if (item.type === 'button' && item.action) {
             <button
               type="button"
               (click)="handleItemClick(item)"
@@ -84,23 +84,26 @@
                 />
               }
             </button>
-          } @else if (item.useCheckbox) {
-            <button
-              type="button"
-              (click)="applyCheckbox(item)"
+          } @else if (item.type === 'checkbox') {
+            <label
+              [htmlFor]="item.id"
               role="menuitem"
               [class]="item.danger ? ' item-action danger ' : ' item-action '"
               class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
             >
-              <span class="relative ml-10 truncate">{{ item.label }}</span>
-              @if (item.value === true) {
+              @if (values()[item.id] === true) {
                 <ng-icon
                   [name]="'heroCheck'"
                   class="shrink-0 absolute left-0"
                   [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
                 />
               }
-            </button>
+              <input 
+                type="checkbox" 
+                [id]="item.id" 
+                [checked]="!!values()[item.id]" (change)="onCheckboxChange(item.id, $event)" hidden>
+              <span class="relative ml-10 truncate">{{ item.label }}</span>
+            </label>
           }
 
           @if (item.dividerAfter) {

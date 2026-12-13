@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, input, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -7,22 +7,22 @@ import { heroChevronDown, heroCheck } from '@ng-icons/heroicons/outline';
 import { LayoutService } from '../../../core/services/layout.service';
 import { twMerge } from 'tailwind-merge';
 import { ThemeService } from '../../../core/services/theme.service';
+import { 
+  FiltersService, 
+  FilterGroup,
+  FilterOption,
+  FilterState,
+} from '../../../core/services/filters.service';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-export type ItemValue = Record<string, string | boolean>;
 
-export interface DropdownMenuItem {
-  id: string;
-  value?: string | boolean;
-  label?: string;
+export interface DropdownMenuItem extends FilterGroup {
+  itemtype: 'header' | 'link' | 'button' | 'divider';
   icon?: string;
   iconSize?: IconSize;
   route?: string;
   action?: () => void;
   danger?: boolean;
-  dividerAfter?: boolean;
-  classes?: string | string[];
-  useCheckbox?: boolean;
 }
 
 @Component({
@@ -34,9 +34,10 @@ export interface DropdownMenuItem {
   standalone: true,
   templateUrl: './dropdown-menu.component.html'
 })
-export class DropdownMenuComponent {
+export class DropdownMenuComponent implements OnInit {
   private readonly eRef = inject(ElementRef);
   private readonly themeService = inject(ThemeService);
+  private readonly filters = inject(FiltersService);
 
   readonly items = input.required<DropdownMenuItem[]>();
   readonly label = input<string>('');
@@ -53,7 +54,9 @@ export class DropdownMenuComponent {
   
   protected readonly isOpen = signal(false);
 
-  protected values = signal<ItemValue[]>([]);
+  ngOnInit(): void {
+    this.filters.resetFilters();
+  }
 
   constructor() {
     effect(() => {
@@ -89,17 +92,6 @@ export class DropdownMenuComponent {
     if (item.action) {
       item.action();
     }
-  }
-
-  protected applyCheckbox(item: DropdownMenuItem): void {
-    this.values.update(value => {
-      const result = value.map((v, index) => {
-        const val = 
-      });
-      if (id) {
-
-      }
-    })
   }
 
   protected setIconButtonSize = computed(() => {

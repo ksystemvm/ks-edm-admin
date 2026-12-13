@@ -52,7 +52,7 @@ export class FeatureListViewLayoutComponent implements OnInit {
   readonly title = input<string>('');
   readonly subtitle = input<string>('');
   readonly useSearch = input<boolean>(true);
-  readonly filters = input<FilterType[] | null>(null);
+  readonly filters = input<FilterType>({});
   
   ngOnInit(): void {
     this.searchControl.valueChanges
@@ -76,13 +76,7 @@ export class FeatureListViewLayoutComponent implements OnInit {
 
   loadFiltersToMenu = computed(() => {
     if (this.filters()) {
-      return this.filters()?.map((f) => {
-        const item: DropdownMenuItem = {
-          id: '',
-          label: '',
-        }
       
-      })
     }
   })
 

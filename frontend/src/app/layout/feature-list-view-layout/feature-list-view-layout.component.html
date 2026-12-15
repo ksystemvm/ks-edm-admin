@@ -1,21 +1,24 @@
 <div class="flex h-full flex-col space-y-5 font-open-sans">
 
   <!-- Cabecera y Controles de Búsqueda -->
-  <div [class]="layoutService.lyFeatureListViewHeader()">
+  <div [class]="layout.lyFeatureListViewClasses().header">
     <div>
       <h2 
-        [class]="layoutService.lyFeatureListViewTitle()"
+        [class]="layout.lyFeatureListViewClasses().headerTitle"
         class="features list-view title"
       >
         {{ title() || env.appTitle || "Sección: Lista de Ítems" }}
       </h2>
       @if (subtitle()) {
-        <p class="text-sm text-slate-500">{{ subtitle() }}</p>
+        <p 
+          [class]="layout.lyFeatureListViewClasses().headerSubtitle"
+          class=""
+        >{{ subtitle() }}</p>
       }
     </div>
-    @if (bp.lg() && useSearch()) {
-      <div [class]="layoutService.lyFeatureListViewSearch()?.container || ''">
-        <form [class]="layoutService.lyFeatureListViewSearch().formSearch" (submit)="onSearchSubmit()">
+    @if ((bp.lg() || bp.md()) && useSearch()) {
+      <div [class]="">
+        <form [class]="" (submit)="onSearchSubmit()">
           <app-dynamic-input
             type="search"
             placeholder="Buscar clientes..."
@@ -34,15 +37,21 @@
 
       </div>
     }
-    <app-button
-      [variant]="'primary'"
-      [size]="layoutService.md() ? 'lg' : 'full'"
-      /* (onClickEvent)="openCreateModal()" */
-      classes=" space-x-3 "
-    >
-      <ng-icon name="heroPlus" class="text-2xl" />
-      <span>Nuevo Cliente</span>
-    </app-button>
+    @if (addButton()) {
+      <app-button
+        [variant]="'primary'"
+        [size]="bp.md() ? 'lg' : bp.sm() ? 'full' : 'lg' "
+        (onClickEvent)="onAddButtonClick()"
+        classes=" space-x-3 "
+      >
+        <ng-icon [name]="addButton()?.icon || 'heroPlus'" class="text-2xl" />
+        <span>{{ addButton()?.label }}</span>
+      </app-button>
+    }
+  </div>
+
+  <div>
+    <ng-content></ng-content>
   </div>
 
 </div>

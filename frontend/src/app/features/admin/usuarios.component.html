@@ -1,0 +1,31 @@
+<app-feature-list-view-layout
+  [title]="'Usuarios y Permisos'"
+  [subtitle]="'Administración de Cuentas y Permisos de Usuarios'"
+  [addButton]="addButton()"
+  [useSearch]="true"
+  [filterGroups]="filters()"
+  [initialFilters]="{ 'role': '' }"
+  (queryRequest)="setQueryRequest($event)"
+>
+  <!-- Resumen de Permisos por Rol -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+    <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+      <div class="font-bold text-indigo-900">ADMIN (Administrador)</div>
+      <p class="mt-1 text-indigo-800">
+        Control total: gestión de usuarios, gastos a beneficiarios, exoneración/prórroga de moras y anulación de movimientos.
+      </p>
+    </div>
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+      <div class="font-bold text-emerald-900">OPERADOR (Gestión Diaria)</div>
+      <p class="mt-1 text-emerald-800">
+        Registro de pagos de inquilinos, emisión de cargos, importación CSV y edición de contratos, locales y clientes.
+      </p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="font-bold text-slate-800">LECTURA (Consulta)</div>
+      <p class="mt-1 text-slate-600">
+        Visualización de indicadores, estados de cuenta, contratos y catálogos sin permisos de creación ni modificación.
+      </p>
+    </div>
+  </div>
+</app-feature-list-view-layout>

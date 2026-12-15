@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit, input, output, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit, input, output, DestroyRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -12,8 +12,14 @@ import { environment } from '../../../environments/environment';
 
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
-import { FilterDropdownComponent, FilterGroup, FilterState } from '../../shared/components/filter-dropdown/filter-dropdown.component';
-// import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
+import { FilterDropdownComponent } from '../../shared/components/filter-dropdown/filter-dropdown.component';
+
+import { 
+  FilterState, 
+  FilterGroup,
+  QueryRequestType,
+  FeatureAddButtonType,
+} from '../../shared/components/components.interface';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { 
@@ -25,11 +31,6 @@ import {
   heroCheckCircle,
   heroUser
 } from '@ng-icons/heroicons/outline';
-
-export interface QueryRequestType {
-  search?: string;
-  filters?: FilterState;
-}
 
 @Component({
   selector: 'app-feature-list-view-layout',
@@ -50,7 +51,7 @@ export class FeatureListViewLayoutComponent implements OnInit {
 
   readonly env = environment;
   readonly bp = inject(BreakPointService);
-  readonly layoutService = inject(LayoutService);
+  readonly layout = inject(LayoutService);
   
   public searchControl = new FormControl<string>('', { nonNullable: true });
 
@@ -59,13 +60,23 @@ export class FeatureListViewLayoutComponent implements OnInit {
   readonly useSearch = input<boolean>(true);
   readonly filterGroups = input<FilterGroup[]>([]);
   readonly initialFilters = input<FilterState>({});
+  readonly addButton = input<FeatureAddButtonType | null>(null);
   
   public queryParams = output<Record<string, string>>();
   public queryRequest = output<QueryRequestType>();
+  public addButtonClick = output();
 
   public activeFilters = signal<FilterState>({});
   
+  constructor() {
+    effect(() => {
+      this.layout.reloadClasses();
+    })
+  }
+
+
   ngOnInit(): void {
+    this.layout.reloadClasses();
     this.searchControl.valueChanges
       .pipe(
         debounceTime(300), // Espera 300ms después de que el usuario deja de escribir
@@ -99,6 +110,11 @@ export class FeatureListViewLayoutComponent implements OnInit {
 
   public onQueryParamsChanged(newQuery: Record<string, string>): void {
     this.queryParams.emit(newQuery);
+  }
+
+  public onAddButtonClick(): void {
+    this.addButton()?.action();
+    this.addButtonClick.emit();
   }
   
 }

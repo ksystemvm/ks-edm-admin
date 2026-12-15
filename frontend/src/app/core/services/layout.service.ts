@@ -5,6 +5,7 @@ import { twMerge } from 'tailwind-merge';
 import { map } from 'rxjs';
 
 import { BreakPointService } from './break-point.service';
+import { FeatureListViewClasses } from '../../shared/components/components.interface';
 
 export interface FeatureListViewSearchClasses {
   container?: string;
@@ -17,35 +18,58 @@ export class LayoutService {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly bp = inject(BreakPointService);
 
+  public isMobileMenuOpen = signal<boolean>(false);
+
+  public lyFeatureListViewClasses = signal<FeatureListViewClasses>({})
+ 
   public layoutFeatureListViewSearchClasses = signal<FeatureListViewSearchClasses>({
     container: '',
     formSearch: '',
     inputSearch: '',
   })
 
+  public reloadClasses() {
+    this.lyFeatureListViewClasses.update((current) => ({
+      ...current,
+      header: this.lyFeatureListViewHeader(),
+      headerTitle: this.lyFeatureListViewTitle(),
+      headerSubtitle: this.lyFeatureListViewSubtitle(),
+    }))
+  }
+
   // -----
-  lyFeatureListViewHeader = computed(() => {
-    const base = twMerge(
-      'flex flex-row justify-between gap-4 py-1 truncate'
-    )
-    if (this.bp.isFull_lg()) {
+  private lyFeatureListViewHeader = computed(() => {
+    if (this.bp.isFull_md() || this.bp.isFull_lg() || this.bp.isMobile_h()) {
       return twMerge(
-        base, 'items-start'
-      );
+        'flex flex-row justify-between gap-4 py-1 truncate items-start',
+      )
     }
-    return '';
+    else {
+      return twMerge(
+        'flex flex-col w-full gap-4 truncate items-start',
+      )
+    }
   })
 
   // -----
-  lyFeatureListViewTitle = computed(() => {
-    if (this.bp.isFull_lg()) {
-      return 'text-3xl font-light tracking-wide';
+  private lyFeatureListViewTitle = computed(() => {
+    if (this.bp.isFull_lg() || this.bp.isFull_md()) {
+      return 'text-3xl font-light tracking-wide mb-1';
     }
-    return '';
+    return twMerge(' text-xl font-light tracking-wide mb-1 ');
   })
 
   // -----
-  lyFeatureListViewSearch = computed(() => {
+  private lyFeatureListViewSubtitle = computed(() => {
+    if (this.bp.isFull_lg() || this.bp.isFull_md()) {
+      return twMerge('px-1 text-sm font-normal tracking-wider ');
+    }
+    return twMerge(' text-xs font-light  ');
+  })
+
+
+  // -----
+  public lyFeatureListViewSearch = computed(() => {
     const classes: FeatureListViewSearchClasses = {
       container: twMerge(
         'w-full flex flex-row',
@@ -60,58 +84,6 @@ export class LayoutService {
     return classes;
   })
 
-
-  public readonly lg = toSignal(
-    this.breakpointObserver.observe('(min-width: 1024px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly md = toSignal(
-    this.breakpointObserver.observe('(min-width: 768px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly sm = toSignal(
-    this.breakpointObserver.observe('(max-width: 640px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly xs = toSignal(
-    this.breakpointObserver.observe('(max-width: 480px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );  
-
-  public readonly isMobile = computed(() => {
-    return this.xs() || this.sm();
-  })
-
-  public readonly h_lg = toSignal(
-    this.breakpointObserver.observe('(min-height: 768px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly h_md = toSignal(
-    this.breakpointObserver.observe('(min-height: 640px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly h_sm = toSignal(
-    this.breakpointObserver.observe('(max-height: 640px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );
-
-  public readonly h_xs = toSignal(
-    this.breakpointObserver.observe('(max-height: 480px)').pipe(map(state => state.matches)),
-    { initialValue: false }
-  );  
-
-  public readonly isMobile_h = computed(() => {
-    return this.md() && this.h_sm();
-  })
-
-  public readonly isFull_lg = computed(() => {
-    return this.lg() && this.h_lg();
-  })
 
 
 }

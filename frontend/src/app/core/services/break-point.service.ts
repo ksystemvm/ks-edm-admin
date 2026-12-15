@@ -3,6 +3,9 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
+export type RangeScreenX = '' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type RangeScreenY = '' | 'xs' | 'sm' | 'md' | 'lg';
+
 @Injectable({ providedIn: 'root' })
 export class BreakPointService {
   private readonly breakpointObserver = inject(BreakpointObserver);
@@ -32,9 +35,7 @@ export class BreakPointService {
     { initialValue: false }
   );  
 
-  public readonly isMobile = computed(() => {
-    return this.xs() || this.sm();
-  })
+  //----
 
   public readonly h_lg = toSignal(
     this.breakpointObserver.observe('(min-height: 768px)').pipe(map(state => state.matches)),
@@ -56,13 +57,32 @@ export class BreakPointService {
     { initialValue: false }
   );  
 
-  public readonly isMobile_h = computed(() => {
-    return this.md() && this.h_sm();
-  })
+  public isMobile_h() {
+    return (this.md() && this.h_sm());
+  }
 
-  public readonly isFull_lg = computed(() => {
-    return this.xl() && this.h_lg();
-  })
+  public isMobile(): boolean {
+    return (this.xs() && this.sm());
+  }
 
+  public isFull_lg() {
+    return (this.xl() || this.lg()) && (this.h_lg() || this.h_md());
+  }
+
+  public isFull_md() {
+    return (this.lg() || this.md()) && (this.h_md() || this.h_sm());
+  }
+
+  public isMax_md() {
+    return (this.md() && (!this.sm || !this.xs));
+  }
+/**
+ * Devuelve _true_ si la pantalla es mayor o igual a 1024px.
+ *
+ * @memberof BreakPointService
+ */
+  public isMin_lg() {
+    return (this.lg() || this.xl())
+  }
 
 }

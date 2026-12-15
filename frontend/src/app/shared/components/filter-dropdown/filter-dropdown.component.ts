@@ -2,20 +2,10 @@ import { Component, ElementRef, HostListener, computed, inject, input, output, s
 import { CommonModule } from '@angular/common';
 import { twMerge } from 'tailwind-merge';
 
-export interface FilterOption {
-  id: string;
-  label: string;
-  value: string;
-}
-
-export interface FilterGroup {
-  id: string;
-  title: string;
-  type: 'radio' | 'checkbox-multi' | 'checkbox-boolean';
-  options?: FilterOption[];
-}
-
-export type FilterState = Record<string, string | string[] | boolean>;
+import {
+  FilterGroup,
+  FilterState,
+} from '../components.interface'
 
 @Component({
   selector: 'app-filter-dropdown',

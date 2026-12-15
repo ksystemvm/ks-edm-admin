@@ -19,23 +19,25 @@
           <app-dynamic-input
             type="search"
             placeholder="Buscar clientes..."
+            [formControl]="searchControl"
+            class="flex-1"
           ></app-dynamic-input>
+          @if (filterGroups()) {
+            <app-filter-dropdown
+              [filterGroups]="filterGroups()"
+              [initialValues]="activeFilters()"
+              (filtersChanged)="onFiltersUpdated($event)"
+              (queryParams)="onQueryParamsChanged($event)"
+            ></app-filter-dropdown>
+          }
         </form>
-        @if (filters()) {
-          <div >
-            @for (filter of filters(); track $index) {
-              <app-dropdown-menu
-                
-              ></app-dropdown-menu>
-            }
-          </div>
-        }
+
       </div>
     }
     <app-button
       [variant]="'primary'"
       [size]="layoutService.md() ? 'lg' : 'full'"
-      (onClickEvent)="openCreateModal()"
+      /* (onClickEvent)="openCreateModal()" */
       classes=" space-x-3 "
     >
       <ng-icon name="heroPlus" class="text-2xl" />

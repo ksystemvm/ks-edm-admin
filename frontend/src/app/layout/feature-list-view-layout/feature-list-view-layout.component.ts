@@ -7,12 +7,13 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { BreakPointService } from '../../core/services/break-point.service';
 import { LayoutService } from '../../core/services/layout.service';
-import { SearchService, FilterType } from '../../core/services/search.service';
+import { SearchService } from '../../core/services/search.service';
 import { environment } from '../../../environments/environment';
 
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
-import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
+import { FilterDropdownComponent, FilterGroup, FilterState } from '../../shared/components/filter-dropdown/filter-dropdown.component';
+// import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { 
@@ -25,11 +26,15 @@ import {
   heroUser
 } from '@ng-icons/heroicons/outline';
 
+export interface QueryRequestType {
+  search?: string;
+  filters?: FilterState;
+}
 
 @Component({
   selector: 'app-feature-list-view-layout',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, ButtonComponent, DynamicInputComponent, DropdownMenuComponent, NgIcon],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, ButtonComponent, DynamicInputComponent, FilterDropdownComponent, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './feature-list-view-layout.component.html',
     viewProviders: [
@@ -52,7 +57,13 @@ export class FeatureListViewLayoutComponent implements OnInit {
   readonly title = input<string>('');
   readonly subtitle = input<string>('');
   readonly useSearch = input<boolean>(true);
-  readonly filters = input<FilterType>({});
+  readonly filterGroups = input<FilterGroup[]>([]);
+  readonly initialFilters = input<FilterState>({});
+  
+  public queryParams = output<Record<string, string>>();
+  public queryRequest = output<QueryRequestType>();
+
+  public activeFilters = signal<FilterState>({});
   
   ngOnInit(): void {
     this.searchControl.valueChanges
@@ -64,27 +75,30 @@ export class FeatureListViewLayoutComponent implements OnInit {
       .subscribe((value) => {
         this.searchService.updateSearch(value);
       });
-    this.searchService.updateFilters(this.filters())
   }
+
+  private setQueryRequest = computed(() => {
+    const req: QueryRequestType = {
+      search: this.searchService.searchTerm(),
+      filters: this.activeFilters()
+    };
+    this.queryRequest.emit(req);
+    return req;
+  });
+
 
   public onSearchSubmit(): void {
     this.searchService.updateSearch(this.searchControl.getRawValue());
-    // if (this.router.url !== '/') {
-    //   this.router.navigate(['/']);
-    // }
+    this.setQueryRequest();
   }
 
-  loadFiltersToMenu = computed(() => {
-    if (this.filters()) {
-      
-    }
-  })
+  public onFiltersUpdated(newFilters: FilterState): void {
+    this.activeFilters.set(newFilters);
+    this.setQueryRequest();
+  }
 
-  // cargarDatos(): void {
-  //   this.maestrosService.listar<Edificio>(MaestrosEndpoints.Edificio, { page_size: 20 }).subscribe((res) => {
-  //     if (res.results[0]) {
-  //       this.edificio.set({ ...res.results[0] });
-  //     }
-  //   });
-  // }
+  public onQueryParamsChanged(newQuery: Record<string, string>): void {
+    this.queryParams.emit(newQuery);
+  }
+  
 }

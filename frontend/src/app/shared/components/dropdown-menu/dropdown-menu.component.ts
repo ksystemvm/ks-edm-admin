@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, input, signal, OnInit } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -7,17 +7,13 @@ import { heroChevronDown, heroCheck } from '@ng-icons/heroicons/outline';
 import { LayoutService } from '../../../core/services/layout.service';
 import { twMerge } from 'tailwind-merge';
 import { ThemeService } from '../../../core/services/theme.service';
-import { 
-  FiltersService, 
-  FilterGroup,
-  FilterOption,
-  FilterState,
-} from '../../../core/services/filters.service';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-export interface DropdownMenuItem extends FilterGroup {
-  itemtype: 'header' | 'link' | 'button' | 'divider';
+export interface DropdownMenuItem {
+  id: string;
+  label: string;
+  type: 'header' | 'link' | 'button' | 'divider';
   icon?: string;
   iconSize?: IconSize;
   route?: string;
@@ -34,10 +30,9 @@ export interface DropdownMenuItem extends FilterGroup {
   standalone: true,
   templateUrl: './dropdown-menu.component.html'
 })
-export class DropdownMenuComponent implements OnInit {
+export class DropdownMenuComponent {
   private readonly eRef = inject(ElementRef);
   private readonly themeService = inject(ThemeService);
-  private readonly filters = inject(FiltersService);
 
   readonly items = input.required<DropdownMenuItem[]>();
   readonly label = input<string>('');
@@ -54,14 +49,10 @@ export class DropdownMenuComponent implements OnInit {
   
   protected readonly isOpen = signal(false);
 
-  ngOnInit(): void {
-    this.filters.resetFilters();
-  }
-
   constructor() {
     effect(() => {
       this.items();
-      console.log(this.items());
+      // console.log(this.items());
     })
   }
 

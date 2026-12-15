@@ -84,29 +84,8 @@
                 />
               }
             </button>
-          } @else if (item.type === 'checkbox') {
-            <label
-              [htmlFor]="item.id"
-              role="menuitem"
-              [class]="item.danger ? ' item-action danger ' : ' item-action '"
-              class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
-            >
-              @if (values()[item.id] === true) {
-                <ng-icon
-                  [name]="'heroCheck'"
-                  class="shrink-0 absolute left-0"
-                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
-                />
-              }
-              <input 
-                type="checkbox" 
-                [id]="item.id" 
-                [checked]="!!values()[item.id]" (change)="onCheckboxChange(item.id, $event)" hidden>
-              <span class="relative ml-10 truncate">{{ item.label }}</span>
-            </label>
           }
-
-          @if (item.dividerAfter) {
+          @else if (item.type === 'divider') {
             <div class="my-1.5 border-t divider"></div>
           }
         }

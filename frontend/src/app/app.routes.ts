@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, adminGuard } from './core/guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout.component';
+import { NavbarConfig } from './core/services/layout.service';
 
 export const routes: Routes = [
   {
@@ -53,6 +54,16 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () =>
           import('./features/admin/usuarios.component').then((m) => m.UsuariosComponent),
+        data: {
+          navbar: {
+            title: 'Usuarios y Permisos',
+            subtitle: 'Administración de Cuentas y Permisos de Usuarios',
+            showSearch: true,
+            links: [
+              { label: 'Permisos y Roles de Usuario', route:'/usuarios/permisos' }
+            ]
+          } satisfies Partial<NavbarConfig>
+        }
       },
     ],
   },

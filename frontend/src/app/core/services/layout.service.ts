@@ -7,18 +7,41 @@ import { map } from 'rxjs';
 import { BreakPointService } from './break-point.service';
 import { FeatureListViewClasses } from '../../shared/components/components.interface';
 
+import { NavbarItemAction } from '../../shared/components/navbar-item-action/navbar-item-action.component';
+import { NavbarItemLink } from '../../shared/components/navbar-item-link/navbar-item-link.component';
+
+export interface NavbarConfig {
+  title?: string;
+  subtitle?: string;
+  showSearch?: boolean;
+  showBackButton?: boolean;
+  links?: NavbarItemLink[];
+  actions?: NavbarItemAction[];
+}
+
 export interface FeatureListViewSearchClasses {
   container?: string;
   formSearch?: string;
   inputSearch?: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ 
+  providedIn: 'root' 
+})
 export class LayoutService {
-  private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly bp = inject(BreakPointService);
 
+  public navbarConfig = signal<NavbarConfig>({});
   public isMobileMenuOpen = signal<boolean>(false);
+
+  private DEFAULT_NAVBAR: NavbarConfig = {
+    title: 'Navbar',
+    subtitle: 'Application Detail',
+    showSearch: true,
+    showBackButton: true,
+    links: [],
+    actions: [],
+  }
 
   public lyFeatureListViewClasses = signal<FeatureListViewClasses>({})
  
@@ -27,6 +50,26 @@ export class LayoutService {
     formSearch: '',
     inputSearch: '',
   })
+
+  public setNavbarConfig(config: Partial<NavbarConfig>): void {
+    this.navbarConfig.set({
+      ...DEFAULT_NAVBAR_CONFIG,
+      ...config
+    });
+  }
+
+  public patchNavbar(partial: Partial<NavbarConfig>): void {
+    this.navbarConfig.update((current) => ({
+      ...current,
+      ...partial
+    }));
+  }
+
+  public resetNavbar(): void {
+    this.navbarConfig.set({
+      
+    });
+  }
 
   public reloadClasses() {
     this.lyFeatureListViewClasses.update((current) => ({

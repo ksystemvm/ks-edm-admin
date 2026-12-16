@@ -6,12 +6,25 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'gh
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'full';
 export type ButtonRounded = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
+export interface Button {
+  id?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  rounded?: ButtonRounded;
+  disabled?: boolean;
+  loading?: boolean;
+  customClasses?: string;
+  onClickEvent?: (event: MouseEvent) => void;
+}
+
 @Component({
   selector: 'app-button',
   standalone: true,
   imports: [CommonModule],
   template: `
     <button
+      [id]="id()"
       [type]="type()"
       [disabled]="disabled() || loading()"
       (click)="onClick($event)"
@@ -28,6 +41,7 @@ export type ButtonRounded = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
   `
 })
 export class ButtonComponent {
+  id = input<string>('');
   type = input<'button' | 'submit' | 'reset'>('button');
   variant = input<ButtonVariant>('primary');
   size = input<ButtonSize>('md');

@@ -1,0 +1,30 @@
+<div 
+  [class]="classes().itemActionContainer || ''"
+  class=""
+>
+  <app-button
+    [id]="id()"
+    type="button"
+  >
+    @if (icon()) {
+      <span 
+        [class]="classes().iconContainer || ''"
+        class="flex items-center"
+      >
+        <ng-icon 
+          [name]="icon()!" 
+          [class]="classes().icon || ''"
+        />
+      </span>
+    }
+    @if (label()) {
+      <span 
+        [class]="classes().label || ''"
+        class="flex items-center"
+      >
+        {{ label() }}
+      </span>
+    }
+  </app-button>
+</div>
+

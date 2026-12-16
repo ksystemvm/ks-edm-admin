@@ -35,6 +35,6 @@ export interface LayoutMainViewClasses {
   mainContainer?: string;
   headerMobile?: string;
   headerMobileTitle?: string;
+  headerMobileSubtitle?: string;
   headerMobileButton?: string;
-  
 }

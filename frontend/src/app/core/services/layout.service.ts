@@ -1,8 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
-import { map } from 'rxjs';
 
 import { BreakPointService } from './break-point.service';
 import { FeatureListViewClasses } from '../../shared/components/components.interface';
@@ -53,7 +50,7 @@ export class LayoutService {
 
   public setNavbarConfig(config: Partial<NavbarConfig>): void {
     this.navbarConfig.set({
-      ...DEFAULT_NAVBAR_CONFIG,
+      ...this.DEFAULT_NAVBAR,
       ...config
     });
   }
@@ -67,7 +64,7 @@ export class LayoutService {
 
   public resetNavbar(): void {
     this.navbarConfig.set({
-      
+      ...this.DEFAULT_NAVBAR
     });
   }
 
@@ -84,7 +81,7 @@ export class LayoutService {
   private lyFeatureListViewHeader = computed(() => {
     if (this.bp.isFull_md() || this.bp.isFull_lg() || this.bp.isMobile_h()) {
       return twMerge(
-        'flex flex-row justify-between gap-4 py-1 truncate items-start',
+        'flex flex-col gap-4 truncate',
       )
     }
     else {

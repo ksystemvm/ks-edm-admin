@@ -13,11 +13,11 @@ export interface NavbarItemActionClasses {
 }
 
 export interface NavbarItemAction {
-  id: string;
+  id?: string;
   label?: string;
   icon?: string;
   button?: Button;
-  handler: () => void;
+  handler?: () => void;
   customClasses?: NavbarItemActionClasses;
 }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit, input, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit, input, DestroyRef, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { 
   Router, 
@@ -13,19 +13,26 @@ import { filter, map } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
 
-import { AuthService } from '../core/services/auth.service';
-import { MaestrosService, MaestrosEndpoints } from '../core/services/maestros.service';
-import { BreakPointService } from '../core/services/break-point.service';
-import { LayoutService, NavbarConfig } from '../core/services/layout.service';
+import { AuthService } from '../../core/services/auth.service';
+import { MaestrosService, MaestrosEndpoints } from '../../core/services/maestros.service';
+import { BreakPointService } from '../../core/services/break-point.service';
+import { LayoutService, NavbarConfig } from '../../core/services/layout.service';
 
-import { DynamicInputComponent } from '../shared/components/dynamic-input/dynamic-input.component';
-import { DropdownMenuComponent, DropdownMenuItem } from '../shared/components/dropdown-menu/dropdown-menu.component';
-import { NavbarItemLinkComponent, NavbarItemLink } from '../shared/components/navbar-item-link/navbar-item-link.component';
-import { NavbarItemActionComponent, NavbarItemAction } from '../shared/components/navbar-item-action/navbar-item-action.component';
+import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
+import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
+import { NavbarItemLinkComponent, NavbarItemLink } from '../../shared/components/navbar-item-link/navbar-item-link.component';
+import { NavbarItemActionComponent, NavbarItemAction } from '../../shared/components/navbar-item-action/navbar-item-action.component';
 
-import { LayoutMainViewClasses } from '../shared/components/components.interface';
-import { Edificio } from '../core/models/api.models';
-import { environment } from '../../environments/environment';
+import { Edificio } from '../../core/models/api.models';
+import { environment } from '../../../environments/environment';
+
+export interface LayoutMainViewClasses {
+  mainContainer?: string;
+  header?: string;
+  headerTitle?: string;
+  headerSubtitle?: string;
+  headerSidebarButton?: string;
+}
 
 @Component({
   selector: 'app-main-layout',
@@ -57,31 +64,14 @@ export class MainLayoutComponent implements OnInit {
   
   protected readonly env = environment;
 
-  public title = input<string>('');
-  public subtitle = input<string>('');
-
   readonly edificio = signal<Edificio | null>(null); 
 
-  public classes = signal<LayoutMainViewClasses>({
-    mainContainer: twMerge(
-      ' bg-slate-100 dark:bg-slate-800 ',
-    ),
-    headerMobile: twMerge(
-      ' bg-white dark:bg-slate-900 ',
-      ' border-b border-slate-200 dark:border-slate-700 ',
-      ' shadow-xs '
-    ),
-    headerMobileTitle: twMerge(
-      ' text-slate-900 dark:text-slate-100 ',
-      ' select-none cursor-pointer ',
-      ' font-semibold text-xl',
-    ),
-    
-  })
+  public classes = signal<LayoutMainViewClasses>({});
 
   public nav = this.layoutService.navbarConfig;
 
   ngOnInit(): void {
+    this.setClasses();
     this.syncNavbarWithRoute();
     this.router.events
       .pipe(
@@ -119,4 +109,37 @@ export class MainLayoutComponent implements OnInit {
   public goBack(): void {
     this.location.back();
   }
+
+  public setClasses() {
+    this.classes.set({
+      mainContainer: twMerge(
+        ' bg-slate-100 dark:bg-slate-800 font-open-sans',
+      ),
+      header: twMerge(
+        ' bg-white dark:bg-slate-900 ',
+        ' border-b border-slate-200 dark:border-slate-700 ',
+        ' shadow-xs '
+      ),
+      headerTitle: twMerge(
+        ' text-slate-900 dark:text-slate-100 ',
+        ' select-none cursor-pointer ',
+        this.headerTitleClasses(),
+      ),
+          
+    })
+  }
+
+  private headerTitleClasses = computed(() => {
+    if (this.bp.isMin_lg()) {
+      return twMerge(' font-light text-4xl ')
+    }
+    else if (this.bp.md()) {
+      return twMerge(' font-light text-3xl ')
+    }
+    else if (this.bp.sm()) {
+      return twMerge(' font-semibold text-xl ')
+    }
+    return '';
+  })
+
 }

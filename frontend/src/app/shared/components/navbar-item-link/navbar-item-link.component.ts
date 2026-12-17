@@ -15,8 +15,8 @@ export interface NavbarItemLinkClasses {
 }
 
 export interface NavbarItemLink {
-  id: string;
-  route: string;
+  id?: string;
+  route?: string;
   label?: string;
   icon?: string;
   customClasses?: NavbarItemLinkClasses;

@@ -133,7 +133,7 @@
       }
       <button
         (click)="auth.logout()"
-        class="w-full rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white transition"
+        class="w-full cursor-pointer rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-rose-600 hover:text-white transition"
       >
         Cerrar Sesión
       </button>
@@ -144,14 +144,14 @@
   <div class="flex-1 overflow-y-auto flex flex-col min-w-0">
     <!-- Barra Superior Móvil -->
     <header 
-      [class]="classes().headerMobile"
-      class="px-4 py-3 lg:hidden"
+      [class]="classes().header"
+      class="flex flex-col w-full gap-4 px-4 py-3"
     >
       <div
         [class]=""
         class="flex items-center justify-between gap-4"
       >
-        <div>
+        <div class="flex items-center gap-6">
           <!-- Botón Volver + Título Dinámico -->
           <div class="flex items-center gap-3 shrink-0">
             @if (nav().showBackButton) {
@@ -165,17 +165,45 @@
               </button>
             }
 
-            <div>
-              <h1 class="text-lg font-bold text-slate-900 leading-tight">
-                {{ nav().title }}
+            <div class="flex-1">
+              <h1 
+                [class]="classes().headerTitle"
+                class="leading-tight truncate"
+              >
+                {{ nav().title || env.appTitle || "KSystem VM" }}
               </h1>
               @if (nav().subtitle) {
-                <span class="text-xs font-medium text-indigo-600 block">
+                <p class="text-xs font-medium text-indigo-600 block ">
                   {{ nav().subtitle }}
-                </span>
+                </p>
               }
             </div>
           </div>
+
+        </div>
+        <div class="flex md:items-center lg:hidden">
+          <button
+            (click)="layoutService.isMobileMenuOpen.set(true)"
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+          >
+            Menú
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+          @if (nav().links) {
+            <div class="flex items-center gap-4">
+              @for (link of nav().links; track link.route) {
+                <app-navbar-item-link
+                  [id]="link.id || ''"
+                  [label]="link.label || ''"
+                  [icon]="link.icon || ''"
+                  [route]="link.route || ''"
+                ></app-navbar-item-link>
+              }
+            </div>
+          }
 
           <!-- Buscador Condicional -->
           @if (nav().showSearch) {
@@ -183,23 +211,25 @@
               <app-dynamic-input
                 type="search"
                 placeholder="Search..."
+                
               />
             </div>
           }
-        </div>
+
+          @if (nav().actions) {
+            <div class="flex items-center gap-4">
+              @for (action of nav().actions; track action.handler) {
+                <app-navbar-item-action
+                  [id]="action.id || ''"
+                  [label]="action.label || ''"
+                  [icon]="action.icon || ''"
+                  (onClickHandler)="action.handler?.()"
+                ></app-navbar-item-action>
+              }
+            </div>
+          }
+
       </div>
-      <a 
-        [routerLink]="'/'"
-        [class]="classes().headerMobileTitle"
-      >
-        {{ title() || env.appTitle || "KSystem VM" }}
-      </a>
-      <button
-        (click)="layoutService.isMobileMenuOpen.set(true)"
-        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
-      >
-        Menú
-      </button>
     </header>
 
     <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">

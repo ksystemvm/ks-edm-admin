@@ -10,12 +10,14 @@ import {
   RouterModule
 } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
+import { NgIcon, provideIcons } from '@ng-icons/core';
 
 import { AuthService } from '../../core/services/auth.service';
 import { MaestrosService, MaestrosEndpoints } from '../../core/services/maestros.service';
 import { BreakPointService } from '../../core/services/break-point.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import { LayoutService, NavbarConfig } from '../../core/services/layout.service';
 
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
@@ -26,12 +28,18 @@ import { NavbarItemActionComponent, NavbarItemAction } from '../../shared/compon
 import { Edificio } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
 
+import { heroChevronLeft, heroBars3 } from '@ng-icons/heroicons/outline'
+
 export interface LayoutMainViewClasses {
   mainContainer?: string;
   header?: string;
+  headerBackButton?: string;
   headerTitle?: string;
+  headerSubtitleSection?: string;
   headerSubtitle?: string;
-  headerSidebarButton?: string;
+  headerDesktopMenuButton?: string;
+  headerMobileMenuButton?: string;
+  navbar?: string;
 }
 
 @Component({
@@ -46,6 +54,12 @@ export interface LayoutMainViewClasses {
     DynamicInputComponent,
     NavbarItemLinkComponent,
     NavbarItemActionComponent,
+    NgIcon,
+  ],
+  viewProviders: [
+    provideIcons({
+      heroChevronLeft, heroBars3
+    }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './main-layout.component.html',
@@ -55,6 +69,7 @@ export class MainLayoutComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private location = inject(Location);
+  private viewport = inject(ViewportService);
   
   public layoutService = inject(LayoutService);
 
@@ -72,6 +87,7 @@ export class MainLayoutComponent implements OnInit {
 
   ngOnInit(): void {
     this.setClasses();
+    this.layoutService.setDesktopMenuOpen();
     this.syncNavbarWithRoute();
     this.router.events
       .pipe(
@@ -113,30 +129,46 @@ export class MainLayoutComponent implements OnInit {
   public setClasses() {
     this.classes.set({
       mainContainer: twMerge(
-        ' bg-slate-100 dark:bg-slate-800 font-open-sans',
+        ' bg-slate-100 dark:bg-slate-800 font-roboto',
       ),
       header: twMerge(
-        ' bg-white dark:bg-slate-900 ',
+        ' bg-amber-500 dark:bg-slate-900 ',
         ' border-b border-slate-200 dark:border-slate-700 ',
         ' shadow-xs '
       ),
+      headerBackButton: twMerge(
+        ' text-2xl text-slate-800 ',
+        ' hover:bg-amber-600 hover:text-slate-900 ',
+        ' dark:hover:bg-slate-900 dark:hover:text-slate-200 ',
+      ),
       headerTitle: twMerge(
-        ' text-slate-900 dark:text-slate-100 ',
+        ' text-slate-800 dark:text-slate-100 ',
         ' select-none cursor-pointer ',
         this.headerTitleClasses(),
       ),
-          
+      headerDesktopMenuButton: twMerge(
+        ' text-2xl text-slate-800 ',
+        ' hover:bg-amber-600 hover:text-slate-900 ',
+        ' dark:hover:bg-slate-900 dark:hover:text-slate-200 ',
+      ),
+      headerSubtitleSection: twMerge(
+        ' bg-slate-900 ',
+      ),
+      headerSubtitle: twMerge(
+        ' text-indigo-400 '
+      ),
     })
+    
   }
 
   private headerTitleClasses = computed(() => {
-    if (this.bp.isMin_lg()) {
-      return twMerge(' font-light text-4xl ')
-    }
-    else if (this.bp.md()) {
+    if (this.viewport.isDesktop()) {
       return twMerge(' font-light text-3xl ')
     }
-    else if (this.bp.sm()) {
+    else if (this.viewport.isTablet()) {
+      return twMerge(' font-light text-3xl ')
+    }
+    else if (this.viewport.isMobile()) {
       return twMerge(' font-semibold text-xl ')
     }
     return '';

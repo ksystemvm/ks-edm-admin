@@ -20,6 +20,12 @@ export class BreakPointService {
     { initialValue: false }
   );
 
+  public readonly max_w_lg = toSignal(
+    this.breakpointObserver.observe('(max-width: 1024px)').pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
+
+
   public readonly md = toSignal(
     this.breakpointObserver.observe('(min-width: 768px)').pipe(map(state => state.matches)),
     { initialValue: false }

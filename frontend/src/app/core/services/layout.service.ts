@@ -30,6 +30,7 @@ export class LayoutService {
 
   public navbarConfig = signal<NavbarConfig>({});
   public isMobileMenuOpen = signal<boolean>(false);
+  public isDesktopMenuOpen = signal<boolean>(true);
 
   private DEFAULT_NAVBAR: NavbarConfig = {
     title: 'Navbar',
@@ -47,6 +48,16 @@ export class LayoutService {
     formSearch: '',
     inputSearch: '',
   })
+
+  public toggleDesktopMenu() {
+    this.isDesktopMenuOpen.update((current) => {
+      return !current;
+    })
+  }
+
+  public setDesktopMenuOpen() {
+    this.isDesktopMenuOpen.set(true);
+  }
 
   public setNavbarConfig(config: Partial<NavbarConfig>): void {
     this.navbarConfig.set({

@@ -59,7 +59,7 @@ export const routes: Routes = [
             title: 'Usuarios y Permisos',
             subtitle: 'Administración de Cuentas y Permisos de Usuarios',
             showSearch: true,
-            showBackButton: false,
+            showBackButton: true,
             links: [
               { label: 'Permisos y Roles de Usuario', route:'/usuarios/permisos' },
             ],

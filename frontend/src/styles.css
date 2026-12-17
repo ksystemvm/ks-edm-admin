@@ -55,6 +55,44 @@
   --color-dark-second-surface-active: #cad5e2;
 }
 
+@utility no-scrollbar {
+  /* Firefox */
+  scrollbar-width: none;
+  /* IE y Edge antiguos */
+  -ms-overflow-style: none;
+
+  /* Chrome, Safari y Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility custom-scrollbar {
+  /* Firefox: ancho ('thin' o 'auto') y colores (thumb track) */
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e120 transparent; /* slate-300 sobre fondo transparente */
+
+  /* Chrome, Edge y Safari */
+  &::-webkit-scrollbar {
+    width: 6px;  /* Ancho para scroll vertical */
+    height: 6px; /* Alto para scroll horizontal */
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1; /* Color de la barra (slate-300) */
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8; /* Color al pasar el cursor (slate-400) */
+  }
+}
+
 @layer components {
   /* Integración FullCalendar + Tailwind v4 */
   .fc {

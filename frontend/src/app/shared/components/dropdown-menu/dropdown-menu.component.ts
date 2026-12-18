@@ -1,21 +1,30 @@
-import { Component, computed, effect, ElementRef, HostListener, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, HostListener, inject, input, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { twMerge } from 'tailwind-merge';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroChevronDown, heroCheck } from '@ng-icons/heroicons/outline';
 
-import { LayoutService } from '../../../core/services/layout.service';
-import { twMerge } from 'tailwind-merge';
 import { ThemeService } from '../../../core/services/theme.service';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-export interface DropdownMenuItem {
-  id: string;
-  label: string;
-  type: 'header' | 'link' | 'button' | 'divider';
+export interface DropdownMenuClasses {
+  button?: string;
+  panel?: string;
   icon?: string;
-  iconSize?: IconSize;
+  label?: string;
+  toggle?: string;
+  titleContainer?: string;
+  title?: string;
+  subtitle?: string;
+}
+
+export interface DropdownMenuItem {
+  id?: string;
+  label?: string;
+  type?: 'header' | 'link' | 'button' | 'divider';
+  icon?: string;
   route?: string;
   action?: () => void;
   danger?: boolean;
@@ -30,30 +39,32 @@ export interface DropdownMenuItem {
   standalone: true,
   templateUrl: './dropdown-menu.component.html'
 })
-export class DropdownMenuComponent {
+export class DropdownMenuComponent implements OnInit {
   private readonly eRef = inject(ElementRef);
   private readonly themeService = inject(ThemeService);
 
   readonly items = input.required<DropdownMenuItem[]>();
   readonly label = input<string>('');
   readonly icon = input<string>('');
-  readonly iconSize = input<IconSize>('xl');
-  readonly iconColorLight = input<string>('');
-  readonly iconColorDark = input<string>('');
   readonly align = input<'left' | 'right'>('right');
-  readonly headerTitle = input<string>('');
-  readonly headerSubtitle = input<string>('');
+  readonly title = input<string>('');
+  readonly subtitle = input<string>('');
   readonly showBackground = input<boolean>(true);
   readonly showLabel = input<boolean>(true);
   readonly showToggle = input<boolean>(true);
   
-  protected readonly isOpen = signal(false);
+  public readonly isOpen = signal(false);
+  public classes = signal<DropdownMenuClasses>({});
+
 
   constructor() {
     effect(() => {
       this.items();
-      // console.log(this.items());
     })
+  }
+
+  ngOnInit(): void {
+    this.setClasses();
   }
 
   @HostListener('document:click', ['$event'])
@@ -85,44 +96,85 @@ export class DropdownMenuComponent {
     }
   }
 
-  protected setIconButtonSize = computed(() => {
-    var iconSize = this.iconSize();
-    if (this.showLabel()) {
-      switch (this.iconSize()) {
-        case 'xl':
-          iconSize = 'lg';
-          break;
-        case 'lg':
-          iconSize = 'md';
-          break;
-        case 'md':
-          iconSize = 'sm';
-          break;
-        default:
-          iconSize = 'xs';
-      }
-    }
-    return iconSize == 'xl' ? 'text-4xl' : iconSize == 'lg' ? 'text-3xl' : iconSize == 'md' ? 'text-2xl' : iconSize == 'sm' ? 'text-xl' : iconSize == 'xs' ? 'text-lg' : 'text-2xl' 
-  })
+  // protected setIconButtonSize = computed(() => {
+  //   var iconSize = this.iconSize();
+  //   if (this.showLabel()) {
+  //     switch (this.iconSize()) {
+  //       case 'xl':
+  //         iconSize = 'lg';
+  //         break;
+  //       case 'lg':
+  //         iconSize = 'md';
+  //         break;
+  //       case 'md':
+  //         iconSize = 'sm';
+  //         break;
+  //       default:
+  //         iconSize = 'xs';
+  //     }
+  //   }
+  //   return iconSize == 'xl' ? 'text-4xl' : iconSize == 'lg' ? 'text-3xl' : iconSize == 'md' ? 'text-2xl' : iconSize == 'sm' ? 'text-xl' : iconSize == 'xs' ? 'text-lg' : 'text-2xl' 
+  // })
 
-  protected setIconColor = computed(() => {
-    if (this.iconColorDark() && this.iconColorLight()) {
-      if (this.themeService.theme() === "dark") {
-        return `color: ${this.iconColorDark()};`
-      }
-      else if (this.themeService.theme() === "light") {
-        return `color: ${this.iconColorLight()};`
-      }
-    } 
-    return this.themeService.theme() === "dark" ? `color: ${'#cad5e2'};` : `color: ${'#62748e'};`
-  })
+  // protected setIconColor = computed(() => {
+  //   if (this.iconColorDark() && this.iconColorLight()) {
+  //     if (this.themeService.theme() === "dark") {
+  //       return `color: ${this.iconColorDark()};`
+  //     }
+  //     else if (this.themeService.theme() === "light") {
+  //       return `color: ${this.iconColorLight()};`
+  //     }
+  //   } 
+  //   return this.themeService.theme() === "dark" ? `color: ${'#cad5e2'};` : `color: ${'#62748e'};`
+  // })
 
-  setIconItemSize(size: IconSize)  {
-    return size == 'xl' ? 'text-4xl' : size == 'lg' ? 'text-3xl' : size == 'md' ? 'text-2xl' : size == 'sm' ? 'text-xl' : size == 'xs' ? 'text-lg' : 'text-2xl' 
-  }
+  // setIconItemSize(size: IconSize)  {
+  //   return size == 'xl' ? 'text-4xl' : size == 'lg' ? 'text-3xl' : size == 'md' ? 'text-2xl' : size == 'sm' ? 'text-xl' : size == 'xs' ? 'text-lg' : 'text-2xl' 
+  // }
 
-  setClasses(baseClasses: string | string[], customClasses: string | string[]): string {
-    return twMerge(baseClasses, customClasses);
+  setClasses() {
+    this.classes.set({
+      button: twMerge(
+        'text-slate-700 dark:text-slate-300',
+        this.showBackground() 
+          ? twMerge(' rounded-lg gap-2 px-3 py-1.5 shadow-2xs border ') 
+          : twMerge(' rounded-full gap-2 p-1.5 '),
+        this.showBackground() 
+          ? twMerge(' border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 ') 
+          : twMerge(' hover:bg-slate-100 dark:hover:bg-slate-700/80 '),
+        this.showBackground()
+          ? twMerge(' hover:bg-slate-200 dark:hover:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-800 hover:text-slate-900 dark:hover:text-slate-100 ')
+          : twMerge(''),
+      ),
+      panel: twMerge(
+        ' bg-slate-100 dark:bg-slate-700 ',
+        ' border border-slate-400 dark:border-slate-500 ',
+        ' shadow-xl dark:shadow-lg dark:shadow-slate-700/60 ',
+        this.align() === 'right' 
+          ? 'right-0 origin-top-right' 
+          : 'left-0 origin-top-left',
+        ''
+
+      ),
+      icon: twMerge(
+        ''
+      ),
+      label: twMerge(
+        ''
+      ),
+      toggle: twMerge(
+        ''
+      ),
+      titleContainer: twMerge(
+        'border-b border-slate-300 dark:border-slate-400'
+      ),
+      title: twMerge(
+        ''
+      ),
+      subtitle: twMerge(
+        ''
+      ),
+    })
   }
 
 }

@@ -151,11 +151,16 @@ export class MainLayoutComponent implements OnInit {
         ' hover:bg-amber-600 hover:text-slate-900 ',
         ' dark:hover:bg-slate-900 dark:hover:text-slate-200 ',
       ),
+      headerMobileMenuButton: twMerge(
+        ' text-2xl text-slate-800 ',
+        ' hover:bg-amber-600 hover:text-slate-900 ',
+        ' dark:hover:bg-slate-900 dark:hover:text-slate-200 ',
+      ),
       headerSubtitleSection: twMerge(
         ' bg-slate-900 ',
       ),
       headerSubtitle: twMerge(
-        ' text-indigo-400 '
+        ' text-olive-300'
       ),
     })
     

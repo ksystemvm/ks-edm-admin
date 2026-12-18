@@ -208,12 +208,18 @@
         </div>
 
 
-        <div class="flex md:items-center lg:hidden">
+        <div 
+          [class]=""
+          class="flex md:items-center lg:hidden"
+        >
           <button
             (click)="layoutService.isMobileMenuOpen.set(true)"
-            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700"
+            [class]="classes().headerMobileMenuButton || ''"
+            class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
           >
-            Menú
+            <ng-icon
+              [name]="'heroBars3'"
+            ></ng-icon>
           </button>
         </div>
       </div>

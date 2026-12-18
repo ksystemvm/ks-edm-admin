@@ -4,25 +4,32 @@
     type="button"
     (click)="toggle()"
     [attr.aria-expanded]="isOpen()"
-    [class]="showBackground() ? ' menu-button background ' : ' menu-button transparent '"
+    [class]="classes().button || ''"
+    class="inline-flex items-center text-sm font-medium transition-colors cursor-pointer"
   >
     @if (icon()) {
       <span 
-        class="flex items-center icon"
+        [class]="classes().icon || ''"
+        class="flex items-center"
       >
         <ng-icon 
           [name]="icon()!" 
-          [class]="setIconButtonSize()"
         />
       </span>
     }
     @if (label() && showLabel()) {
-      <span class="flex items-center">{{ label() }}</span>
+      <span 
+        [class]="classes().label || ''"
+        class="flex items-center"
+      >
+        {{ label() }}
+      </span>
     }
     <ng-content select="[trigger]"></ng-content>
     @if (showToggle()) {
       <ng-icon 
         name="heroChevronDown"
+        [class]="classes().toggle || ''"
         class="text-sm transition-transform duration-200"
         [class.rotate-180]="isOpen()"
       />      
@@ -32,18 +39,30 @@
   <!-- Panel Desplegable (Dropdown Menu) -->
   @if (isOpen()) {
     <div
-      [class]="align() === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'"
-      class="menu-dropdown panel mt-0.5 absolute z-50 min-w-56 max-w-72 rounded-2xl  p-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
+      [class]="classes().panel || ''"
+      class="mt-0.5 absolute z-50 min-w-56 max-w-72 rounded-2xl  p-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
       role="menu"
     >
-      <!-- Cabecera opcional (ej. datos del usuario) -->
-      @if (headerTitle() || headerSubtitle()) {
-        <div class="title-container px-3 py-2 mb-1">
-          @if (headerTitle()) {
-            <p class="title text-sm font-bold truncate">{{ headerTitle() }}</p>
+      <!-- Cabecera opcional -->
+      @if (title() || subtitle()) {
+        <div 
+          [class]="classes().titleContainer || ''"
+          class="px-3 py-2 mb-1">
+          @if (title()) {
+            <p 
+              [class]="classes().title || ''"
+              class="text-sm font-bold truncate"
+            >
+              {{ title() }}
+            </p>
           }
-          @if (headerSubtitle()) {
-            <p class="subtitle text-[11px] truncate">{{ headerSubtitle() }}</p>
+          @if (subtitle()) {
+            <p 
+              [class]="classes().subtitle || ''"
+              class="text-[11px] truncate"
+            >
+              {{ subtitle() }}
+            </p>
           }
         </div>
       }
@@ -62,7 +81,6 @@
               @if (item.icon) {
                 <ng-icon 
                   [name]="item.icon" 
-                  [class]="setIconItemSize(item.iconSize || 'lg')"
                   class="shrink-0 absolute left-0" 
                 />
               }
@@ -80,7 +98,7 @@
                 <ng-icon
                   [name]="item.icon"
                   class="shrink-0 absolute left-0"
-                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400', setIconItemSize(item.iconSize || 'lg')]"
+                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400']"
                 />
               }
             </button>

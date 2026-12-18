@@ -18,17 +18,17 @@ import { AuthService } from '../../core/services/auth.service';
 import { MaestrosService, MaestrosEndpoints } from '../../core/services/maestros.service';
 import { BreakPointService } from '../../core/services/break-point.service';
 import { ViewportService } from '../../core/services/viewport.service';
-import { LayoutService, NavbarConfig } from '../../core/services/layout.service';
+import { LayoutService, LayoutConfig, LayoutHeader, LayoutNavbar } from '../../core/services/layout.service';
 
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
-import { DropdownMenuComponent, DropdownMenuItem } from '../../shared/components/dropdown-menu/dropdown-menu.component';
-import { NavbarItemLinkComponent, NavbarItemLink } from '../../shared/components/navbar-item-link/navbar-item-link.component';
-import { NavbarItemActionComponent, NavbarItemAction } from '../../shared/components/navbar-item-action/navbar-item-action.component';
+import { NavbarItemLinkComponent } from '../../shared/components/navbar-item-link/navbar-item-link.component';
+import { NavbarItemActionComponent } from '../../shared/components/navbar-item-action/navbar-item-action.component';
 
 import { Edificio } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
 
 import { heroChevronLeft, heroBars3 } from '@ng-icons/heroicons/outline'
+import { DropdownMenuComponent } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 
 export interface LayoutMainViewClasses {
   mainContainer?: string;
@@ -52,6 +52,7 @@ export interface LayoutMainViewClasses {
     RouterLinkActive,
     RouterModule,
     DynamicInputComponent,
+    DropdownMenuComponent,
     NavbarItemLinkComponent,
     NavbarItemActionComponent,
     NgIcon,
@@ -83,20 +84,22 @@ export class MainLayoutComponent implements OnInit {
 
   public classes = signal<LayoutMainViewClasses>({});
 
-  public nav = this.layoutService.navbarConfig;
+  public header = this.layoutService.layoutHeader;
+  public navbar = this.layoutService.layoutNavbar;
 
   ngOnInit(): void {
     this.setClasses();
     this.layoutService.setDesktopMenuOpen();
-    this.syncNavbarWithRoute();
+    this.syncLayoutWithRoute();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
         map(() => this.getDeepestRouteData()),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((navbarData) => {
-        this.layoutService.setNavbarConfig(navbarData ?? {});
+      .subscribe((layoutData) => {
+        this.layoutService.setLayoutHeader(layoutData?.header || {});
+        this.layoutService.setLayoutNavbar(layoutData?.navbar || {});
       });    
     this.cargarDatos();
   }
@@ -109,17 +112,18 @@ export class MainLayoutComponent implements OnInit {
     });
   }
 
-  private syncNavbarWithRoute(): void {
-    const navbarData = this.getDeepestRouteData();
-    this.layoutService.setNavbarConfig(navbarData ?? {});
+  private syncLayoutWithRoute(): void {
+    const layoutData = this.getDeepestRouteData();
+    this.layoutService.setLayoutHeader(layoutData?.header ?? {});
+    this.layoutService.setLayoutNavbar(layoutData?.navbar ?? {});
   }
 
-  private getDeepestRouteData(): Partial<NavbarConfig> | undefined {
+  private getDeepestRouteData(): Partial<LayoutConfig> | undefined {
     let route = this.activatedRoute;
     while (route.firstChild) {
       route = route.firstChild;
     }
-    return route.snapshot.data['navbar'];
+    return route.snapshot.data['layout'];
   }
 
   public goBack(): void {

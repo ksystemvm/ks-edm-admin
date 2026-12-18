@@ -14,9 +14,9 @@ export interface NavbarItemActionClasses {
 
 export interface NavbarItemAction {
   id?: string;
+  button?: Button;
   label?: string;
   icon?: string;
-  button?: Button;
   handler?: () => void;
   customClasses?: NavbarItemActionClasses;
 }

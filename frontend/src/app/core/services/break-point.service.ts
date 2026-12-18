@@ -10,55 +10,55 @@ export type RangeScreenY = '' | 'xs' | 'sm' | 'md' | 'lg';
 export class BreakPointService {
   private readonly breakpointObserver = inject(BreakpointObserver);
 
-  public readonly xl = toSignal(
+  public xl = toSignal(
     this.breakpointObserver.observe('(min-width: 1360px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly lg = toSignal(
+  public lg = toSignal(
     this.breakpointObserver.observe('(min-width: 1024px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly max_w_lg = toSignal(
+  public max_w_lg = toSignal(
     this.breakpointObserver.observe('(max-width: 1024px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
 
-  public readonly md = toSignal(
+  public md = toSignal(
     this.breakpointObserver.observe('(min-width: 768px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly sm = toSignal(
+  public sm = toSignal(
     this.breakpointObserver.observe('(max-width: 640px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly xs = toSignal(
+  public xs = toSignal(
     this.breakpointObserver.observe('(max-width: 480px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );  
 
   //----
 
-  public readonly h_lg = toSignal(
+  public h_lg = toSignal(
     this.breakpointObserver.observe('(min-height: 768px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly h_md = toSignal(
+  public h_md = toSignal(
     this.breakpointObserver.observe('(min-height: 640px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly h_sm = toSignal(
+  public h_sm = toSignal(
     this.breakpointObserver.observe('(max-height: 640px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );
 
-  public readonly h_xs = toSignal(
+  public h_xs = toSignal(
     this.breakpointObserver.observe('(max-height: 480px)').pipe(map(state => state.matches)),
     { initialValue: false }
   );  

@@ -6,14 +6,30 @@ import { FeatureListViewClasses } from '../../shared/components/components.inter
 
 import { NavbarItemAction } from '../../shared/components/navbar-item-action/navbar-item-action.component';
 import { NavbarItemLink } from '../../shared/components/navbar-item-link/navbar-item-link.component';
+import { DropdownMenu } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 
-export interface NavbarConfig {
+export interface LayoutHeader {
   title?: string;
   subtitle?: string;
   showSearch?: boolean;
+  showFilters?: boolean;
   showBackButton?: boolean;
   links?: NavbarItemLink[];
   actions?: NavbarItemAction[];
+  dropdownMenus?: DropdownMenu[];
+}
+
+export interface LayoutNavbar {
+  showSearch?: boolean;
+  showFilters?: boolean;
+  links?: NavbarItemLink[];
+  actions?: NavbarItemAction[];
+  dropdownMenus?: DropdownMenu[];
+}
+
+export interface LayoutConfig {
+  header?: LayoutHeader;
+  navbar?: LayoutNavbar;
 }
 
 export interface FeatureListViewSearchClasses {
@@ -26,14 +42,15 @@ export interface FeatureListViewSearchClasses {
   providedIn: 'root' 
 })
 export class LayoutService {
-  private readonly bp = inject(BreakPointService);
+  private bp = inject(BreakPointService);
 
-  public navbarConfig = signal<NavbarConfig>({});
+  public layoutHeader = signal<LayoutHeader>({});
+  public layoutNavbar = signal<LayoutNavbar>({});
   public isMobileMenuOpen = signal<boolean>(false);
   public isDesktopMenuOpen = signal<boolean>(true);
 
-  private DEFAULT_NAVBAR: NavbarConfig = {
-    title: 'Navbar',
+  private DEFAULT_HEADER: LayoutHeader = {
+    title: 'Header',
     subtitle: 'Application Detail',
     showSearch: true,
     showBackButton: true,
@@ -49,6 +66,7 @@ export class LayoutService {
     inputSearch: '',
   })
 
+  // PROPIEDADES DEL SIDEBAR MENU
   public toggleDesktopMenu() {
     this.isDesktopMenuOpen.update((current) => {
       return !current;
@@ -59,25 +77,46 @@ export class LayoutService {
     this.isDesktopMenuOpen.set(true);
   }
 
-  public setNavbarConfig(config: Partial<NavbarConfig>): void {
-    this.navbarConfig.set({
-      ...this.DEFAULT_NAVBAR,
+  // PROPIEDADES DEL LAYOUT HEADER
+  public setLayoutHeader(config: Partial<LayoutHeader>): void {
+    this.layoutHeader.set({
+      ...this.DEFAULT_HEADER,
       ...config
     });
   }
 
-  public patchNavbar(partial: Partial<NavbarConfig>): void {
-    this.navbarConfig.update((current) => ({
+  public patchLayoutHeader(partial: Partial<LayoutHeader>): void {
+    this.layoutHeader.update((current) => ({
       ...current,
       ...partial
     }));
   }
 
-  public resetNavbar(): void {
-    this.navbarConfig.set({
-      ...this.DEFAULT_NAVBAR
+  public resetLayoutHeader(): void {
+    this.layoutHeader.set({
+      ...this.DEFAULT_HEADER
     });
   }
+
+  // PROPIEDADES DEL LAYOUT NAVBAR
+  public setLayoutNavbar(config: Partial<LayoutNavbar>): void {
+    this.layoutNavbar.set({
+      ...config
+    });
+  }
+
+  public patchLayoutNavbar(partial: Partial<LayoutNavbar>): void {
+    this.layoutNavbar.update((current) => ({
+      ...current,
+      ...partial
+    }));
+  }
+
+  public resetLayoutNavbar(): void {
+    this.layoutHeader.set({});
+  }
+
+  // CLASSES
 
   public reloadClasses() {
     this.lyFeatureListViewClasses.update((current) => ({

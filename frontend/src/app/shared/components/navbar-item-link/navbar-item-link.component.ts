@@ -29,8 +29,8 @@ export interface NavbarItemLink {
   templateUrl: './navbar-item-link.component.html'
 })
 export class NavbarItemLinkComponent implements OnInit {
-  public id = input.required<string>();
-  public route = input.required<string>();
+  public id = input<string>('');
+  public route = input<string>('');
   public label = input<string>('');
   public icon = input<string>('');
   public customClasses = input<NavbarItemLinkClasses>({});

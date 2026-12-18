@@ -18,6 +18,10 @@ export interface DropdownMenuClasses {
   titleContainer?: string;
   title?: string;
   subtitle?: string;
+  itemsMenu?: string;
+  itemsLink?: string;
+  itemsAction?: string;
+  itemsDivider?: string;
 }
 
 export interface DropdownMenuItem {
@@ -25,9 +29,25 @@ export interface DropdownMenuItem {
   label?: string;
   type?: 'header' | 'link' | 'button' | 'divider';
   icon?: string;
+  iconClasses?: string;
   route?: string;
   action?: () => void;
   danger?: boolean;
+}
+
+export interface DropdownMenu {
+  id?: string;
+  label?: string;
+  icon?: string;
+  align?: 'left' | 'right';
+  title?: string;
+  subtitle?: string;
+  showBackground?: boolean;
+  showLabel?: boolean;
+  showToggle?: boolean;
+  showInMobile?: boolean;
+  items?: DropdownMenuItem[];
+  classes?: DropdownMenuClasses;
 }
 
 @Component({
@@ -40,20 +60,23 @@ export interface DropdownMenuItem {
   templateUrl: './dropdown-menu.component.html'
 })
 export class DropdownMenuComponent implements OnInit {
-  private readonly eRef = inject(ElementRef);
-  private readonly themeService = inject(ThemeService);
+  private eRef = inject(ElementRef);
+  private themeService = inject(ThemeService);
 
-  readonly items = input.required<DropdownMenuItem[]>();
-  readonly label = input<string>('');
-  readonly icon = input<string>('');
-  readonly align = input<'left' | 'right'>('right');
-  readonly title = input<string>('');
-  readonly subtitle = input<string>('');
-  readonly showBackground = input<boolean>(true);
-  readonly showLabel = input<boolean>(true);
-  readonly showToggle = input<boolean>(true);
+  public id = input<string>('');
+  public items = input<DropdownMenuItem[]>([]);
+  public label = input<string>('');
+  public icon = input<string>('');
+  public align = input<'left' | 'right'>('right');
+  public title = input<string>('');
+  public subtitle = input<string>('');
+  public showBackground = input<boolean>(true);
+  public showLabel = input<boolean>(true);
+  public showToggle = input<boolean>(true);
+  public customClasses = input<DropdownMenuClasses>({});
+  // public showInMobile = input<boolean>(true);
   
-  public readonly isOpen = signal(false);
+  public isOpen = signal(false);
   public classes = signal<DropdownMenuClasses>({});
 
 

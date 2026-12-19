@@ -3,6 +3,7 @@ import { authGuard, adminGuard } from './core/guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { LayoutConfig, LayoutHeader, LayoutNavbar } from './core/services/layout.service';
 
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -55,27 +56,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/usuarios.component').then((m) => m.UsuariosComponent),
         data: {
-          layout: {
-            header: {
-              title: 'Usuarios y Permisos',
-              subtitle: 'Administración de Cuentas y Permisos de Usuarios',
-              showSearch: true,
-              showBackButton: true,
-              links: [
-                { label: 'Permisos y Roles de Usuario', route:'/usuarios/permisos' },
-              ],
-              actions: [
-              ]
-            } satisfies Partial<LayoutHeader>,
-            navbar: {
-              showSearch: true,
-              links: [
-                { label: 'Permisos y Roles de Usuario', route:'/usuarios/permisos' },
-              ],
-              actions: [
-              ]
-            } satisfies Partial<LayoutNavbar>,
-          } satisfies Partial<LayoutConfig>
+          layout:  satisfies Partial<LayoutConfig>
         }
       },
     ],

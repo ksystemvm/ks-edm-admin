@@ -129,7 +129,7 @@ export class DynamicInputComponent implements ControlValueAccessor {
   public nativeInputType = computed<string>(() => {
     const t = this.type();
     if (t === 'password') return this.showPassword() ? 'text' : 'password';
-    if (t === 'decimal' || t === 'number' || t === 'autocomplete') return 'text';
+    if (t === 'decimal' || t === 'number' || t === 'autocomplete' || t === 'search') return 'text';
     return t;
   });
 
@@ -165,11 +165,11 @@ export class DynamicInputComponent implements ControlValueAccessor {
     return twMerge(
       'w-full py-2.5 outline-none transition rounded-lg text-sm',
       'border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400',
-      'focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500',
+      'focus:ring-1 focus:ring-indigo-700/50 focus:border-indigo-700',
       'disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed',
       this.isNumericType() ? 'font-mono' : 'font-sans',
       this.shouldAlignRight() ? 'text-right' : 'text-left',
-      this.prefix() ? 'pl-9' : 'pl-3.5',
+      this.prefix() || this.type() === 'search' ? 'pl-9' : 'pl-3.5',
       hasRightAction ? (this.hasAutocomplete() && hasClearButton ? 'pr-14' : 'pr-10') : 'pr-3.5'
     );
   });

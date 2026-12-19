@@ -302,24 +302,32 @@
         </div>        
       </div>
     </header>
-    <div>
-      <div class="flex justify-between">
-          @if (nav().links) {
-            <div class="flex items-center gap-4">
-              @for (link of nav().links; track link.route) {
-                <app-navbar-item-link
-                  [id]="link.id || ''"
-                  [label]="link.label || ''"
-                  [icon]="link.icon || ''"
-                  [route]="link.route || ''"
-                ></app-navbar-item-link>
-              }
-            </div>
-          }
 
+    <!-- Navbar: Contenedor Principal -->
+    @if (navbar().actions || navbar().dropdownMenus || navbar().links || navbar().showFilters || navbar().showSearch) {
+    <div
+      [class]="classes().navbar"
+      class="px-6 py-2 shadow-md shadow-slate-400/40"
+    >
+      <div class="flex items-center justify-between">
+
+        @if (navbar().links) {
+          <div class="flex items-center gap-4 flex-1">
+            @for (link of navbar().links; track link.route) {
+              <app-navbar-item-link
+                [id]="link.id || ''"
+                [label]="link.label || ''"
+                [icon]="link.icon || ''"
+                [route]="link.route || ''"
+              ></app-navbar-item-link>
+            }
+          </div>
+        }
+
+        <div class="flex items-center gap-2 flex-2">
           <!-- Buscador Condicional -->
-          @if (nav().showSearch) {
-            <div class="flex-1 max-w-md">
+          @if (navbar().showSearch) {
+            <div class="flex-1">
               <app-dynamic-input
                 type="search"
                 placeholder="Search..."
@@ -328,21 +336,34 @@
             </div>
           }
 
-          @if (nav().actions) {
-            <div class="flex items-center gap-4">
-              @for (action of nav().actions; track action.handler) {
-                <app-navbar-item-action
-                  [id]="action.id || ''"
-                  [label]="action.label || ''"
-                  [icon]="action.icon || ''"
-                  (onClickHandler)="action.handler?.()"
-                ></app-navbar-item-action>
-              }
+          @if (navbar().showFilters) {
+            <div class="flex-2">
+              <app-filter-dropdown
+                [initialValues]="{}"
+                [filterGroups]="[]"
+              ></app-filter-dropdown>
             </div>
           }
 
+        </div>
+
+        @if (navbar().actions) {
+          <div class="flex items-center gap-4">
+            @for (action of navbar().actions; track action.handler) {
+              <app-navbar-item-action
+                [id]="action.id || ''"
+                [label]="action.label || ''"
+                [icon]="action.icon || ''"
+                (onClickHandler)="action.handler?.()"
+              ></app-navbar-item-action>
+            }
+          </div>
+        }
+
       </div>
     </div>
+
+    }
 
     <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
       <router-outlet />

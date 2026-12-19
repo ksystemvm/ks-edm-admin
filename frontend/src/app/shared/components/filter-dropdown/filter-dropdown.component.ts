@@ -16,6 +16,8 @@ import {
 export class FilterDropdownComponent {
   private elementRef = inject(ElementRef);
 
+  public label = input<string>('Filtros');
+
   // Inputs y Outputs
   public filterGroups = input.required<FilterGroup[]>();
   public initialValues = input<FilterState>({});

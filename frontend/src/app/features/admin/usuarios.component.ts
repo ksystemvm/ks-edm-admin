@@ -36,6 +36,7 @@ interface UsuarioFormState {
 export class UsuariosComponent implements OnInit {
   private readonly maestrosService = inject(MaestrosService);
   private readonly search = inject(SearchService);
+  private usuariosService = inject(UsuariosService);
 
   readonly auth = inject(AuthService);
 
@@ -106,6 +107,7 @@ export class UsuariosComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarUsuarios();
+    this.usuariosService.setActionNewUser(this.abrirModal);
   }
 
   cargarUsuarios(): void {
@@ -205,4 +207,49 @@ export class UsuariosComponent implements OnInit {
     }
     return '';
   }
+
+
 }
+
+export const layoutUsuarios = signal<LayoutConfig>({
+    header: {
+      title: 'Usuarios y Permisos',
+      subtitle: 'Administración de Cuentas y Permisos de Usuarios',
+      showSearch: true,
+      showBackButton: true,
+    } ,
+    navbar: {
+      showSearch: true,
+      showFilters: true,
+      links: [
+        { label: 'Permisos y Roles de Usuario', route:'/usuarios/permisos' },
+      ],
+      actions: [
+      ]
+    } 
+  })
+
+  public setActionNewUser(action: () => void): void {
+    if (this.auth.isAuthenticated() && this.auth.isAdmin()) {
+      this.layoutUsuarios.update((current) => ({
+        header: {
+          ...current.header
+        },
+        navbar: {
+          ...current.navbar,
+          actions: [
+            ...current.navbar?.actions!,
+            {
+              id: 'newUserAction',
+              label: 'Nuevo Usuario',
+              button: {
+                variant: 'primary',
+                size: 'md',
+              },
+              handler: action
+            }
+          ]
+        }
+      }))
+    }
+  }

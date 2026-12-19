@@ -21,6 +21,8 @@ import { ViewportService } from '../../core/services/viewport.service';
 import { LayoutService, LayoutConfig, LayoutHeader, LayoutNavbar } from '../../core/services/layout.service';
 
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
+import { FilterDropdownComponent } from '../../shared/components/filter-dropdown/filter-dropdown.component';
+import { DropdownMenuComponent } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 import { NavbarItemLinkComponent } from '../../shared/components/navbar-item-link/navbar-item-link.component';
 import { NavbarItemActionComponent } from '../../shared/components/navbar-item-action/navbar-item-action.component';
 
@@ -28,7 +30,6 @@ import { Edificio } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
 
 import { heroChevronLeft, heroBars3 } from '@ng-icons/heroicons/outline'
-import { DropdownMenuComponent } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 
 export interface LayoutMainViewClasses {
   mainContainer?: string;
@@ -53,6 +54,7 @@ export interface LayoutMainViewClasses {
     RouterModule,
     DynamicInputComponent,
     DropdownMenuComponent,
+    FilterDropdownComponent,
     NavbarItemLinkComponent,
     NavbarItemActionComponent,
     NgIcon,
@@ -166,6 +168,9 @@ export class MainLayoutComponent implements OnInit {
       headerSubtitle: twMerge(
         ' text-olive-300'
       ),
+      navbar: twMerge(
+        ' bg-slate-200/70 dark:bg-slate-800 '
+      )
     })
     
   }

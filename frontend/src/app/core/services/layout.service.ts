@@ -14,6 +14,7 @@ export interface LayoutHeader {
   showSearch?: boolean;
   showFilters?: boolean;
   showBackButton?: boolean;
+  hiddenBarOnScroll?: boolean;
   links?: NavbarItemLink[];
   actions?: NavbarItemAction[];
   dropdownMenus?: DropdownMenu[];
@@ -22,6 +23,7 @@ export interface LayoutHeader {
 export interface LayoutNavbar {
   showSearch?: boolean;
   showFilters?: boolean;
+  hiddenBarOnScroll?: boolean;
   links?: NavbarItemLink[];
   actions?: NavbarItemAction[];
   dropdownMenus?: DropdownMenu[];

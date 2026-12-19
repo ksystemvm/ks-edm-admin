@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, switchMap, tap } from 'rxjs';
 import { StorageService } from './storage.service';
 import { environment } from '../../../environments/environment';
-import { Usuario } from '../models/core.models';
+import { Usuario } from './usuarios.service';
 
 interface TokenResponse {
   access: string;
@@ -86,4 +86,13 @@ export class AuthService {
       return null;
     }
   }
+
+  public getUserRole() {
+    return {
+      role: this.currentUser()?.role || 'LECTURA',
+      role_display: this.currentUser()?.role_display || 'Usuario'
+    }
+  }
+
+
 }

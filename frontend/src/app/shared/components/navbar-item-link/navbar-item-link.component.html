@@ -1,33 +1,36 @@
 <div 
+  [class.hidden]="!itemForUserRole()"
   [class]="classes().itemLinkContainer || ''"
   class=""
 >
-  <a
-    [routerLink]="route()"
-    [routerLinkActive]="classes().itemLinkActive || ''"
-    [routerLinkActiveOptions]="{ exact: route() === '/' }"
-    [class]="classes().itemLinkBase || ''"
-    class="flex items-center cursor-pointer"
-  >
-    @if (icon()) {
-      <span 
-        [class]="classes().iconContainer || ''"
-        class="flex items-center"
-      >
-        <ng-icon 
-          [name]="icon()!" 
-          [class]="classes().icon || ''"
-        />
-      </span>
-    }
-    @if (label()) {
-      <span 
-        [class]="classes().label || ''"
-        class="flex items-center"
-      >
-        {{ label() }}
-      </span>
-    }
-  </a>
+  @if (itemForUserRole()) {
+    <a
+      [routerLink]="route()"
+      [routerLinkActive]="classes().itemLinkActive || ''"
+      [routerLinkActiveOptions]="{ exact: route() === '/' }"
+      [class]="classes().itemLinkBase || ''"
+      class="flex items-center cursor-pointer"
+    >
+      @if (icon()) {
+        <span 
+          [class]="classes().iconContainer || ''"
+          class="flex items-center"
+        >
+          <ng-icon 
+            [name]="icon()!" 
+            [class]="classes().icon || ''"
+          />
+        </span>
+      }
+      @if (label()) {
+        <span 
+          [class]="classes().label || ''"
+          class="flex items-center"
+        >
+          {{ label() }}
+        </span>
+      }
+    </a>
+  }
 </div>
 

@@ -1,9 +1,10 @@
-import { Component, input, signal, OnInit, output } from '@angular/core';
+import { Component, input, signal, OnInit, output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIcon } from '@ng-icons/core';
 import { twMerge } from 'tailwind-merge';
 
 import { ButtonComponent, Button } from '../button/button.component';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface NavbarItemActionClasses {
   itemActionContainer?: string;
@@ -18,6 +19,7 @@ export interface NavbarItemAction {
   label?: string;
   icon?: string;
   handler?: () => void;
+  roles?: string[];
   customClasses?: NavbarItemActionClasses;
 }
 
@@ -28,17 +30,23 @@ export interface NavbarItemAction {
   templateUrl: './navbar-item-action.component.html'
 })
 export class NavbarItemActionComponent implements OnInit {
+  private authService = inject(AuthService);
+
+  private userRole = signal<string>('');
+
   public id = input<string>('');
   public label = input<string>('');
   public icon = input<string>('');
   public customClasses = input<NavbarItemActionClasses>({});
   public button = input<Button>({});
+  public roles = input<string[]>([]);
   public onClickHandler = output<MouseEvent>();
   
   public classes = signal<NavbarItemActionClasses>({});
 
   ngOnInit(): void {
     this.setClasses();
+    this.getUserRole();
   }
 
   public setClasses() {
@@ -62,5 +70,23 @@ export class NavbarItemActionComponent implements OnInit {
     })
     
   }
+
+  public onClick(event: MouseEvent) {
+    this.onClickHandler.emit(event);
+  }
+
+  private getUserRole(): void {
+    this.userRole.set((this.authService.currentUser()?.role) as string)
+  }
+
+  public itemForUserRole(): boolean {
+    if (this.roles() && this.roles().length > 0) {
+      return this.userRole() in (this.roles());
+    }
+    return true;
+  }
+
+
+
 
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit, input, DestroyRef, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit, HostListener, DestroyRef, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { 
   Router, 
@@ -75,7 +75,6 @@ export class MainLayoutComponent implements OnInit {
   private viewport = inject(ViewportService);
   
   public layoutService = inject(LayoutService);
-
   public readonly auth = inject(AuthService);
   public readonly bp = inject(BreakPointService);
   public readonly maestrosService = inject(MaestrosService);
@@ -88,6 +87,10 @@ export class MainLayoutComponent implements OnInit {
 
   public header = this.layoutService.layoutHeader;
   public navbar = this.layoutService.layoutNavbar;
+  public isHeaderVisible = signal<boolean>(true);
+  public isNavbarVisible = signal<boolean>(true);
+  private lastScrollY = 0;
+  private readonly scrollThreshold = 10; // Píxeles mínimos para disparar el cambio
 
   ngOnInit(): void {
     this.setClasses();
@@ -104,6 +107,61 @@ export class MainLayoutComponent implements OnInit {
         this.layoutService.setLayoutNavbar(layoutData?.navbar || {});
       });    
     this.cargarDatos();
+  }
+
+  @HostListener('window:scroll')
+  public onWindowScroll(): void {
+    const currentScrollY = window.scrollY;
+
+    if (currentScrollY <= 60) {
+      this.isHeaderVisible.set(true);
+      this.isNavbarVisible.set(true);
+      this.lastScrollY = currentScrollY;
+      return;
+    }
+
+    const diff = currentScrollY + this.lastScrollY;
+
+    if (Math.abs(diff) < this.scrollThreshold) {
+      return;
+    }
+
+    if (diff > 0) {
+      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
+      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
+    } else {
+      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
+      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
+    }
+
+    this.lastScrollY = currentScrollY;
+  }
+
+  public onContainerScroll(event: Event): void {
+    const target = event.target as HTMLElement;
+    const currentScrollY = target.scrollTop;
+    if (currentScrollY <= 60) {
+      this.isHeaderVisible.set(true);
+      this.isNavbarVisible.set(true);
+      this.lastScrollY = currentScrollY;
+      return;
+    }
+
+    const diff = currentScrollY + this.lastScrollY;
+
+    if (Math.abs(diff) < this.scrollThreshold) {
+      return;
+    }
+
+    if (diff > 0) {
+      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
+      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
+    } else {
+      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
+      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
+    }
+
+    this.lastScrollY = currentScrollY;
   }
 
   cargarDatos(): void {

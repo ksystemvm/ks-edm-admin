@@ -1,10 +1,13 @@
 <div 
+  [class.hidden]="!itemForUserRole()"
   [class]="classes().itemActionContainer || ''"
   class=""
 >
   <app-button
     [id]="id()"
     type="button"
+    [disabled]="!itemForUserRole()"
+    (onClickEvent)="itemForUserRole() ? onClick($event) : ''"
   >
     @if (icon()) {
       <span 

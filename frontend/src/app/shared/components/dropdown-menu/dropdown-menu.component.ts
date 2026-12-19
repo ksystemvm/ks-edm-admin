@@ -5,6 +5,7 @@ import { twMerge } from 'tailwind-merge';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroChevronDown, heroCheck } from '@ng-icons/heroicons/outline';
 
+import { AuthService } from '../../../core/services/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -33,6 +34,7 @@ export interface DropdownMenuItem {
   route?: string;
   action?: () => void;
   danger?: boolean;
+  roles?: string[];
 }
 
 export interface DropdownMenu {
@@ -62,6 +64,9 @@ export interface DropdownMenu {
 export class DropdownMenuComponent implements OnInit {
   private eRef = inject(ElementRef);
   private themeService = inject(ThemeService);
+  private authService = inject(AuthService);
+
+  private userRole = signal<string>('');
 
   public id = input<string>('');
   public items = input<DropdownMenuItem[]>([]);
@@ -74,7 +79,7 @@ export class DropdownMenuComponent implements OnInit {
   public showLabel = input<boolean>(true);
   public showToggle = input<boolean>(true);
   public customClasses = input<DropdownMenuClasses>({});
-  // public showInMobile = input<boolean>(true);
+  
   
   public isOpen = signal(false);
   public classes = signal<DropdownMenuClasses>({});
@@ -88,6 +93,7 @@ export class DropdownMenuComponent implements OnInit {
 
   ngOnInit(): void {
     this.setClasses();
+    this.getUserRole();
   }
 
   @HostListener('document:click', ['$event'])
@@ -118,6 +124,18 @@ export class DropdownMenuComponent implements OnInit {
       item.action();
     }
   }
+
+  private getUserRole(): void {
+    this.userRole.set((this.authService.currentUser()?.role) as string)
+  }
+
+  public itemForUserRole(item: DropdownMenuItem): boolean {
+    if (item.roles && item.roles.length > 0) {
+      return this.userRole() in (item?.roles!);
+    }
+    return true;
+  }
+
 
   // protected setIconButtonSize = computed(() => {
   //   var iconSize = this.iconSize();

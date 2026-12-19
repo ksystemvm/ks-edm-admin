@@ -56,7 +56,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/usuarios.component').then((m) => m.UsuariosComponent),
         data: {
-          layout:  satisfies Partial<LayoutConfig>
+          layout: {
+            header: {
+              title: 'Usuarios y Permisos',
+              subtitle: 'Administración de Cuentas y Permisos de Usuarios',
+              showSearch: true,
+              showBackButton: true,
+            } satisfies Partial<LayoutHeader>,
+            navbar: {
+              showSearch: true,
+              showFilters: true,
+              links: [
+                { 
+                  label: 'Permisos y Roles de Usuario', 
+                  roles: ['ADMIN'],
+                  route:'/usuarios/permisos' 
+                },
+              ],
+              actions: [
+              ]
+            } satisfies Partial<LayoutNavbar>,
+          } satisfies Partial<LayoutConfig>
         }
       },
     ],

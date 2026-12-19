@@ -150,41 +150,134 @@
     class="flex-1 flex flex-col min-w-0 transition-all duration-300"
   >
 
-    <!-- Header: Contenedor Principal -->
-    <header 
-      [class]="classes().header"
-      class="flex flex-col w-full gap-2"
+    <div 
+      [class.translate-y-0]="isHeaderVisible()"
+      [class.translate-y-full]="!isHeaderVisible()"
+      class="sticky top-0 z-30"
     >
-      <!-- Header: Sección de Título y Botones de Menú -->
-      <div
-        [class]=""
-        class="flex items-center justify-between gap-2 px-4 pt-2"
+      <!-- Header: Contenedor Principal -->
+      <header 
+        [class]="classes().header"
+        class="flex flex-col w-full gap-2"
       >
-        <!-- Botones de Menú + Título -->
-        <div class="flex items-center gap-2">
+        <!-- Header: Sección de Título y Botones de Menú -->
+        <div
+          [class]=""
+          class="flex items-center justify-between gap-2 px-4 pt-2"
+        >
+          <!-- Botones de Menú + Título -->
+          <div class="flex items-center gap-2">
 
-          <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
 
-            <!-- Header: Botón Volver -->
-            @if (header().showBackButton) {
-              <button
-                type="button"
-                (click)="goBack()"
-                [class]="classes().headerBackButton || ''"
-                class="flex items-center p-1.5 rounded-lg transition cursor-pointer lg:hidden"
-                aria-label="Go back"
+              <!-- Header: Botón Volver -->
+              @if (header().showBackButton) {
+                <button
+                  type="button"
+                  (click)="goBack()"
+                  [class]="classes().headerBackButton || ''"
+                  class="flex items-center p-1.5 rounded-lg transition cursor-pointer lg:hidden"
+                  aria-label="Go back"
+                >
+                  <ng-icon
+                    [name]="'heroChevronLeft'"
+                  ></ng-icon>
+                </button>
+              }
+
+              <!-- Header: Botón Menú Desktop  -->
+              <div class="md:items-center hidden lg:flex">
+                <button
+                  (click)="layoutService.toggleDesktopMenu()"
+                  [class]="classes().headerDesktopMenuButton || ''"
+                  class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
+                >
+                  <ng-icon
+                    [name]="'heroBars3'"
+                  ></ng-icon>
+                </button>
+              </div>
+
+            </div>
+          
+
+            <!-- Header: Título -->
+            <div class="flex-1 items-center">
+              <h1 
+                [class]="classes().headerTitle"
+                class=" truncate"
               >
-                <ng-icon
-                  [name]="'heroChevronLeft'"
-                ></ng-icon>
-              </button>
-            }
+                {{ header().title || env.appTitle || "KSystem VM" }}
+              </h1>
+            </div>
 
-            <!-- Header: Botón Menú Desktop  -->
-            <div class="md:items-center hidden lg:flex">
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
+
+              <!-- Header: Links -->
+              @if (header().links) {
+                <div class="flex items-center gap-2">
+                  @for (link of header().links; track link.route) {
+                    <app-navbar-item-link
+                      [id]="link.id || ''"
+                      [label]="link.label || ''"
+                      [icon]="link.icon || ''"
+                      [route]="link.route || ''"
+                      [customClasses]="link.customClasses || {}"
+                    ></app-navbar-item-link>
+                  }
+                </div>
+              }
+
+              <!-- Header: Actions -->
+              @if (header().actions) {
+                <div class="flex items-center gap-2">
+                  @for (action of header().actions; track action.label) {
+                    <app-navbar-item-action
+                      [id]="action.id || ''"
+                      [label]="action.label || ''"
+                      [icon]="action.icon || ''"
+                      [button]="action.button || {}"
+                      [customClasses]="action.customClasses || {}"
+                      (onClickHandler)="action.handler"
+                    ></app-navbar-item-action>
+                  }
+                </div>
+              }
+
+              <!-- Header: Dropdown Menus -->
+              @if (header().dropdownMenus) {
+                <div class="flex items-center gap-2">
+                  @for (ddmenu of header().dropdownMenus; track ddmenu.label) {
+                    @if ((bp.isMobile() && ddmenu.showInMobile) || bp.isMobile_h() || bp.max_w_lg()) {
+                      <app-dropdown-menu
+                        [align]="ddmenu.align || 'right'"
+                        [icon]="ddmenu.icon || ''"
+                        [id]="ddmenu.id || ''"
+                        [label]="ddmenu.label || ''"
+                        [items]="ddmenu.items || []"
+                        [customClasses]="ddmenu.classes || {}"
+                        [showBackground]="ddmenu.showBackground || false"
+                        [showLabel]="ddmenu.showLabel || true"
+                        [showToggle]="ddmenu.showToggle || true"
+                      ></app-dropdown-menu>
+                    }
+                  }
+                </div>
+              }
+
+            </div>
+
+            <!-- Header: Botón Menú Mobile -->
+            <div 
+              [class]=""
+              class="flex md:items-center lg:hidden"
+            >
               <button
-                (click)="layoutService.toggleDesktopMenu()"
-                [class]="classes().headerDesktopMenuButton || ''"
+                (click)="layoutService.isMobileMenuOpen.set(true)"
+                [class]="classes().headerMobileMenuButton || ''"
                 class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
               >
                 <ng-icon
@@ -194,178 +287,96 @@
             </div>
 
           </div>
-        
-
-          <!-- Header: Título -->
-          <div class="flex-1 items-center">
-            <h1 
-              [class]="classes().headerTitle"
-              class=" truncate"
-            >
-              {{ header().title || env.appTitle || "KSystem VM" }}
-            </h1>
-          </div>
 
         </div>
 
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-2">
-
-            <!-- Header: Links -->
-            @if (header().links) {
-              <div class="flex items-center gap-2">
-                @for (link of header().links; track link.route) {
-                  <app-navbar-item-link
-                    [id]="link.id || ''"
-                    [label]="link.label || ''"
-                    [icon]="link.icon || ''"
-                    [route]="link.route || ''"
-                    [customClasses]="link.customClasses || {}"
-                  ></app-navbar-item-link>
-                }
-              </div>
-            }
-
-            <!-- Header: Actions -->
-            @if (header().actions) {
-              <div class="flex items-center gap-2">
-                @for (action of header().actions; track action.label) {
-                  <app-navbar-item-action
-                    [id]="action.id || ''"
-                    [label]="action.label || ''"
-                    [icon]="action.icon || ''"
-                    [button]="action.button || {}"
-                    [customClasses]="action.customClasses || {}"
-                    (onClickHandler)="action.handler"
-                  ></app-navbar-item-action>
-                }
-              </div>
-            }
-
-            <!-- Header: Dropdown Menus -->
-            @if (header().dropdownMenus) {
-              <div class="flex items-center gap-2">
-                @for (ddmenu of header().dropdownMenus; track ddmenu.label) {
-                  @if ((bp.isMobile() && ddmenu.showInMobile) || bp.isMobile_h() || bp.max_w_lg()) {
-                    <app-dropdown-menu
-                      [align]="ddmenu.align || 'right'"
-                      [icon]="ddmenu.icon || ''"
-                      [id]="ddmenu.id || ''"
-                      [label]="ddmenu.label || ''"
-                      [items]="ddmenu.items || []"
-                      [customClasses]="ddmenu.classes || {}"
-                      [showBackground]="ddmenu.showBackground || false"
-                      [showLabel]="ddmenu.showLabel || true"
-                      [showToggle]="ddmenu.showToggle || true"
-                    ></app-dropdown-menu>
-                  }
-                }
-              </div>
-            }
-
-          </div>
-
-          <!-- Header: Botón Menú Mobile -->
-          <div 
-            [class]=""
-            class="flex md:items-center lg:hidden"
-          >
-            <button
-              (click)="layoutService.isMobileMenuOpen.set(true)"
-              [class]="classes().headerMobileMenuButton || ''"
-              class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
-            >
-              <ng-icon
-                [name]="'heroBars3'"
-              ></ng-icon>
-            </button>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- Sección de Subtitulo  -->
-      <div 
-        [class]="classes().headerSubtitleSection || ''"
-        class="px-6 py-2"
-      >
+        <!-- Sección de Subtitulo  -->
         <div 
-          [class]="classes().headerSubtitle || ''"
-          class="flex-1"
+          [class]="classes().headerSubtitleSection || ''"
+          class="px-6 py-2"
         >
-          @if (header().subtitle) {
-            <p class="text-xs font-medium block ">
-              {{ header().subtitle }}
-            </p>
-          }
-        </div>        
-      </div>
-    </header>
-
-    <!-- Navbar: Contenedor Principal -->
-    @if (navbar().actions || navbar().dropdownMenus || navbar().links || navbar().showFilters || navbar().showSearch) {
-    <div
-      [class]="classes().navbar"
-      class="px-6 py-2 shadow-md shadow-slate-400/40"
-    >
-      <div class="flex items-center justify-between">
-
-        @if (navbar().links) {
-          <div class="flex items-center gap-4 flex-1">
-            @for (link of navbar().links; track link.route) {
-              <app-navbar-item-link
-                [id]="link.id || ''"
-                [label]="link.label || ''"
-                [icon]="link.icon || ''"
-                [route]="link.route || ''"
-              ></app-navbar-item-link>
+          <div 
+            [class]="classes().headerSubtitle || ''"
+            class="flex-1"
+          >
+            @if (header().subtitle) {
+              <p class="text-xs font-medium block ">
+                {{ header().subtitle }}
+              </p>
             }
-          </div>
-        }
+          </div>        
+        </div>
+      </header>
 
-        <div class="flex items-center gap-2 flex-2">
-          <!-- Buscador Condicional -->
-          @if (navbar().showSearch) {
-            <div class="flex-1">
-              <app-dynamic-input
-                type="search"
-                placeholder="Search..."
-                
-              />
+      <!-- Navbar: Contenedor Principal -->
+      @if (navbar().actions || navbar().dropdownMenus || navbar().links || navbar().showFilters || navbar().showSearch) {
+      <div
+        [class]="classes().navbar"
+        class="px-6 py-2 shadow-md shadow-slate-400/40"
+      >
+        <div class="flex items-center justify-between">
+
+          @if (navbar().links) {
+            <div class="flex items-center gap-4 flex-1">
+              @for (link of navbar().links; track link.route) {
+                <app-navbar-item-link
+                  [id]="link.id || ''"
+                  [label]="link.label || ''"
+                  [icon]="link.icon || ''"
+                  [route]="link.route || ''"
+                ></app-navbar-item-link>
+              }
             </div>
           }
 
-          @if (navbar().showFilters) {
-            <div class="flex-2">
-              <app-filter-dropdown
-                [initialValues]="{}"
-                [filterGroups]="[]"
-              ></app-filter-dropdown>
+          <div class="flex items-center gap-2 flex-2">
+            <!-- Buscador Condicional -->
+            @if (navbar().showSearch) {
+              <div class="flex-1">
+                <app-dynamic-input
+                  type="search"
+                  placeholder="Search..."
+                  
+                />
+              </div>
+            }
+
+            @if (navbar().showFilters) {
+              <div class="flex-2">
+                <app-filter-dropdown
+                  [initialValues]="{}"
+                  [filterGroups]="[]"
+                ></app-filter-dropdown>
+              </div>
+            }
+
+          </div>
+
+          @if (navbar().actions) {
+            <div class="flex items-center gap-4">
+              @for (action of navbar().actions; track action.handler) {
+                <app-navbar-item-action
+                  [id]="action.id || ''"
+                  [label]="action.label || ''"
+                  [icon]="action.icon || ''"
+                  (onClickHandler)="action.handler?.()"
+                ></app-navbar-item-action>
+              }
             </div>
           }
 
         </div>
-
-        @if (navbar().actions) {
-          <div class="flex items-center gap-4">
-            @for (action of navbar().actions; track action.handler) {
-              <app-navbar-item-action
-                [id]="action.id || ''"
-                [label]="action.label || ''"
-                [icon]="action.icon || ''"
-                (onClickHandler)="action.handler?.()"
-              ></app-navbar-item-action>
-            }
-          </div>
-        }
-
       </div>
+
+      }
+
     </div>
 
-    }
-
-    <main class="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto">
+    <main 
+      class="flex-1 w-full mx-auto p-2 sm:p-4 md:p-6 lg:p-8 overflow-y-auto"
+      (scroll)="onContainerScroll($event)"
+    >
+      
       <router-outlet />
     </main>
 

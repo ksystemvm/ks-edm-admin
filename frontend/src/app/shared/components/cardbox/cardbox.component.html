@@ -1,0 +1,74 @@
+<article
+  [class]="cardClass()"
+  [attr.role]="clickable() ? 'button' : null"
+  [attr.tabindex]="clickable() ? 0 : null"
+  (click)="onCardClick()"
+  (keydown.enter)="onCardClick()"
+>
+  @if (loading()) {
+    <!-- Estado Skeleton -->
+    <div class="animate-pulse flex flex-col h-full">
+      @if (imageUrl() || imageAspect() !== 'auto') {
+        <div class="w-full aspect-video bg-slate-200"></div>
+      }
+      <div class="p-4 space-y-3 flex-1">
+        <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+        <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+        <div class="h-3 bg-slate-200 rounded w-full mt-4"></div>
+      </div>
+    </div>
+  } @else {
+    <!-- Slot de Media / Imagen -->
+    @if (imageUrl()) {
+      <div [class]="imageContainerClass()">
+        <img
+          [src]="imageUrl()"
+          [alt]="imageAlt() || title()"
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          loading="lazy"
+        />
+        <ng-content select="[card-media-overlay]" />
+      </div>
+    } @else {
+      <ng-content select="[card-media]" />
+    }
+
+    <!-- Contenido Principal -->
+    <div [class]="bodyClass()">
+      <!-- Cabecera: Inputs o Slot personalizado -->
+      @if (title() || subtitle() || badgeText()) {
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="min-w-0">
+            @if (title()) {
+              <h3 class="text-sm font-semibold text-slate-900 truncate">
+                {{ title() }}
+              </h3>
+            }
+            @if (subtitle()) {
+              <p class="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                {{ subtitle() }}
+              </p>
+            }
+          </div>
+
+          @if (badgeText()) {
+            <span [class]="badgeClass()">
+              {{ badgeText() }}
+            </span>
+          }
+        </div>
+      }
+      <ng-content select="[card-header]" />
+
+      <!-- Cuerpo libre -->
+      <div class="flex-1">
+        <ng-content />
+      </div>
+
+      <!-- Pie de tarjeta opcional -->
+      <div class="empty:hidden mt-4 pt-3 border-t border-slate-100">
+        <ng-content select="[card-footer]" />
+      </div>
+    </div>
+  }
+</article>

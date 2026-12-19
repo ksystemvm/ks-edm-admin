@@ -70,38 +70,68 @@
       <!-- Items del Menú -->
       <div class="menu-dropdown items space-y-0.5">
         @for (item of items(); track $index) {
-          @if (item.type === "link" && item.route) {
-            <a
-              [routerLink]="item.route"
-              (click)="close()"
-              role="menuitem"
-              class="item-link flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+          @if (item.type === "header" && item.label) {
+            <p
+              [aria-label]="item.label"
+              class="flex w-full items-center gap-2.5 mt-1.5 px-3 py-1 text-sm font-medium transition-colors select-none"
             >
-              <span class="relative ml-10 truncate">{{ item.label }}</span>
+              <span class="relative ml-10 truncate uppercase">{{ item.label }}</span>
               @if (item.icon) {
                 <ng-icon 
                   [name]="item.icon" 
                   class="shrink-0 absolute left-0" 
                 />
               }
-            </a>
+            </p>
+          } @else if (item.type === "link" && item.route) {
+            @if (itemForUserRole(item)) {
+              <a
+                [routerLink]="item.route"
+                (click)="close()"
+                role="menuitem"
+                class="item-link flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+              >
+                <span class="relative ml-10 truncate">{{ item.label }}</span>
+                @if (item.icon) {
+                  <ng-icon 
+                    [name]="item.icon" 
+                    class="shrink-0 absolute left-0" 
+                  />
+                }
+              </a>
+            } @else {
+              <p
+                disabled=""
+                class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors select-none"
+              >
+                <span class="relative ml-10 truncate">{{ item.label }}</span>
+                @if (item.icon) {
+                  <ng-icon 
+                    [name]="item.icon" 
+                    class="shrink-0 absolute left-0" 
+                  />
+                }
+              </p>
+            }
           } @else if (item.type === 'button' && item.action) {
-            <button
-              type="button"
-              (click)="handleItemClick(item)"
-              role="menuitem"
-              [class]="item.danger ? ' item-action danger ' : ' item-action '"
-              class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
-            >
-              <span class="relative ml-10 truncate">{{ item.label }}</span>
-              @if (item.icon) {
-                <ng-icon
-                  [name]="item.icon"
-                  class="shrink-0 absolute left-0"
-                  [class]="[item.danger ? 'text-red-500' : 'text-slate-400']"
-                />
-              }
-            </button>
+            @if (itemForUserRole(item)) {
+              <button
+                type="button"
+                (click)="handleItemClick(item)"
+                role="menuitem"
+                [class]="item.danger ? ' item-action danger ' : ' item-action '"
+                class="flex w-full items-center gap-2.5 rounded-xl px-3 py-1 text-sm font-medium transition-colors cursor-pointer"
+              >
+                <span class="relative ml-10 truncate">{{ item.label }}</span>
+                @if (item.icon) {
+                  <ng-icon
+                    [name]="item.icon"
+                    class="shrink-0 absolute left-0"
+                    [class]="[item.danger ? 'text-red-500' : 'text-slate-400']"
+                  />
+                }
+              </button>
+            }
           }
           @else if (item.type === 'divider') {
             <div class="my-1.5 border-t divider"></div>

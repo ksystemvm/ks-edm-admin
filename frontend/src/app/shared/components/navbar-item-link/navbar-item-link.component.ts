@@ -1,8 +1,10 @@
-import { Component, input, signal, OnInit } from '@angular/core';
+import { Component, input, signal, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterModule } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { twMerge } from 'tailwind-merge';
+
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface NavbarItemLinkClasses {
   itemLinkContainer?: string;
@@ -19,6 +21,7 @@ export interface NavbarItemLink {
   route?: string;
   label?: string;
   icon?: string;
+  roles?: string[];
   customClasses?: NavbarItemLinkClasses;
 }
 
@@ -29,16 +32,22 @@ export interface NavbarItemLink {
   templateUrl: './navbar-item-link.component.html'
 })
 export class NavbarItemLinkComponent implements OnInit {
+  private authService = inject(AuthService);
+
+  private userRole = signal<string>('');
+
   public id = input<string>('');
   public route = input<string>('');
   public label = input<string>('');
   public icon = input<string>('');
+  public roles = input<string[]>([]);
   public customClasses = input<NavbarItemLinkClasses>({});
 
   public classes = signal<NavbarItemLinkClasses>({});
 
   ngOnInit(): void {
     this.setClasses();
+    this.getUserRole();
   }
 
   public setClasses() {
@@ -70,6 +79,17 @@ export class NavbarItemLinkComponent implements OnInit {
       ),
     })
     
+  }
+
+  private getUserRole(): void {
+    this.userRole.set((this.authService.currentUser()?.role) as string)
+  }
+
+  public itemForUserRole(): boolean {
+    if (this.roles() && this.roles().length > 0) {
+      return this.userRole() in (this.roles());
+    }
+    return true;
   }
 
 }

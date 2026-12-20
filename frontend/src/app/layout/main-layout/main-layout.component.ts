@@ -12,7 +12,7 @@ import {
 import { filter, map } from 'rxjs/operators';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { NgIcon } from '@ng-icons/core';
 
 import { AuthService } from '../../core/services/auth.service';
 import { MaestrosService, MaestrosEndpoints } from '../../core/services/maestros.service';
@@ -28,8 +28,6 @@ import { NavbarItemActionComponent } from '../../shared/components/navbar-item-a
 
 import { Edificio } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
-
-import { heroChevronLeft, heroBars3 } from '@ng-icons/heroicons/outline'
 
 export interface LayoutMainViewClasses {
   mainContainer?: string;
@@ -58,11 +56,6 @@ export interface LayoutMainViewClasses {
     NavbarItemLinkComponent,
     NavbarItemActionComponent,
     NgIcon,
-  ],
-  viewProviders: [
-    provideIcons({
-      heroChevronLeft, heroBars3
-    }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './main-layout.component.html',

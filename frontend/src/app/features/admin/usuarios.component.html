@@ -1,8 +1,8 @@
 <div
-  class="flex flex-col xl:flex-row-reverse "
+  class="flex flex-col xl:flex-row-reverse gap-4"
 >
   <!-- Resumen de Permisos por Rol -->
-  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 text-xs">
+  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 text-xs xl:max-w-72">
     <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
       <div class="font-bold text-indigo-900">ADMIN (Administrador)</div>
       <p class="mt-1 text-indigo-800">
@@ -126,42 +126,57 @@
 
       <!-- Modal Crear / Editar Usuario -->
       @if (isModalOpen()) {
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
-              <h3 class="text-lg font-bold text-slate-900">
-                {{ editingId() ? 'Editar Usuario' : 'Nuevo Usuario del Sistema' }}
-              </h3>
-              <button (click)="isModalOpen.set(false)" class="text-slate-400 hover:text-slate-600 text-2xl">
-                &times;
-              </button>
-            </div>
+        <app-modal-form
+          [title]="'Usuario del Sistema'"
+          [description]="isEditMode() && editingId() 
+            ? 'Edición de Usuario'
+            : 'Nuevo Registro de Usuario'"
+          (onCloseClick)="closeModal()"
+        >
+          <div [class]="" class="p-6 space-y-4">
+            @if (serverError()) {
+              <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                {{ serverError() }}
+              </div>
+            }
 
-            <div class="p-6 space-y-4">
-              @if (serverError()) {
-                <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                  {{ serverError() }}
-                </div>
-              }
-
-              <div class="flex flex-col w-full">
-
-                <div class="grid grid-cols-1">
-                  <div class="flex items-center gap-4">
+            <div class="flex flex-col">
+              <form 
+                [formGroup]="userForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4"
+              >
+                <!-- Username / Rol / Activo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2">
+                  <app-dynamic-input
+                    class="w-[70%]"
+                    label="Usuario (Login)"
+                    type="text"
+                    placeholder="Usuario"
+                    formControlName="username"
+                    [required]="true"
+                  ></app-dynamic-input>
+                  
+                  <div class="flex flex-row items-center gap-4">
                     <app-dynamic-input
-                      class="flex-1"
-                      label="Usuario (Login)"
-                      type="text"
-                      placeholder="Usuario"
-                      formControlName="username"
+                      label="Rol del Usuario"
+                      type="autocomplete"
+                      formControlName="role"
+                      [options]="roleOptions"
                       [required]="true"
                     ></app-dynamic-input>
-                    <div>
-                      
+
+                    <div class="h-full flex items-center">
+                      <app-checkbox
+                        formControlName="is_active"
+                        label="Activo"
+                        variant="slate"
+                        [checked]="changeIsActive()"
+                        [size]="'lg'"
+                      />
                     </div>
                   </div>
                 </div>
 
+                <!-- Password / Confirmar Password -->
                 <div class="grid grid-cols-1 sm:grid-cols-2">
                   <app-dynamic-input
                     label="Contraseña"
@@ -170,6 +185,7 @@
                     formControlName="password"
                     [required]="true"
                   ></app-dynamic-input>
+
                   <app-dynamic-input
                     label="Confirmar Contraseña"
                     type="password"
@@ -179,113 +195,36 @@
                   ></app-dynamic-input>
                 </div>
 
-                <div>
-                  
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1"></label>
-                  <input
-                    type="text"
-                    [ngModel]="form().username"
-                    (ngModelChange)="patchForm('username', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Rol Asignado</label>
-                  <select
-                    [ngModel]="form().role"
-                    (ngModelChange)="patchForm('role', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  >
-                    <option value="ADMIN">Administrador (ADMIN)</option>
-                    <option value="OPERADOR">Operador (OPERADOR)</option>
-                    <option value="LECTURA">Solo Lectura (LECTURA)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Nombres</label>
-                  <input
-                    type="text"
-                    [ngModel]="form().first_name"
-                    (ngModelChange)="patchForm('first_name', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Apellidos</label>
-                  <input
-                    type="text"
-                    [ngModel]="form().last_name"
-                    (ngModelChange)="patchForm('last_name', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Correo Electrónico</label>
-                  <input
+                <!-- Correo Electrónico -->
+                <div class="grid grid-cols-1">
+                  <app-dynamic-input
+                    label="Correo Electrónico"
                     type="email"
-                    [ngModel]="form().email"
-                    (ngModelChange)="patchForm('email', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+                    placeholder="mi.cuenta@correo.com"
+                    formControlName="email"
+                    [required]="true"
+                  ></app-dynamic-input>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Teléfono</label>
-                  <input
-                    type="text"
-                    [ngModel]="form().phone"
-                    (ngModelChange)="patchForm('phone', $event)"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
+
+                <!-- Teléfono -->
+                <div class="grid grid-cols-1">
+                  <app-dynamic-input
+                    label="Teléfono"
+                    type="tel"
+                    placeholder="0412-12345678 / +58 424-5881234"
+                    formControlName="phone"
+                  ></app-dynamic-input>
                 </div>
-              </div>
 
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">
-                  {{ editandoId() ? 'Nueva Contraseña (dejar vacío para mantener la actual)' : 'Contraseña Inicial' }}
-                </label>
-                <input
-                  type="password"
-                  [ngModel]="form().password"
-                  (ngModelChange)="patchForm('password', $event)"
-                  placeholder="Mínimo 8 caracteres"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
 
-              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
-                <input
-                  type="checkbox"
-                  [ngModel]="form().is_active"
-                  (ngModelChange)="patchForm('is_active', $event)"
-                  class="rounded border-slate-300 text-indigo-600"
-                />
-                Cuenta activa (habilitada para iniciar sesión)
-              </label>
-            </div>
 
-            <div class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
-              <button
-                (click)="isModalOpen.set(false)"
-                class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700"
-              >
-                Cancelar
-              </button>
-              <button
-                [disabled]="!formularioValido() || guardando()"
-                (click)="guardar()"
-                class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {{ guardando() ? 'Guardando...' : 'Guardar Usuario' }}
-              </button>
+
+              </form>
             </div>
           </div>
-        </div>
+        </app-modal-form>
+
+
       }
 
 

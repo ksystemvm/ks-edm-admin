@@ -25,6 +25,10 @@ export class BreakPointService {
     { initialValue: false }
   );
 
+  public max_w_md = toSignal(
+    this.breakpointObserver.observe('(max-width: 768px)').pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
 
   public md = toSignal(
     this.breakpointObserver.observe('(min-width: 768px)').pipe(map(state => state.matches)),
@@ -63,12 +67,15 @@ export class BreakPointService {
     { initialValue: false }
   );  
 
+  /**
+   * md (max: 768) + h_sm (max: 640)
+   */
   public isMobile_h() {
-    return (this.md() && this.h_sm());
+    return ((this.max_w_md() || this.md()) && this.h_sm());
   }
 
   public isMobile(): boolean {
-    return (this.xs() && this.sm());
+    return (this.xs() || this.sm());
   }
 
   public isFull_lg() {

@@ -1,0 +1,61 @@
+<label [for]="id()" [class]="containerClass()">
+  <!-- Input nativo accesible oculto visualmente pero enfocable con teclado -->
+  <input
+    type="checkbox"
+    class="peer sr-only"
+    [id]="id()"
+    [name]="name() || id()"
+    [checked]="isChecked()"
+    [disabled]="isDisabled()"
+    [required]="required()"
+    [indeterminate]="indeterminate()"
+    (change)="onToggle($event)"
+    (blur)="onBlur()"
+  />
+
+  <!-- Caja visual personalizada -->
+  <span [class]="boxClass()" aria-hidden="true">
+    @if (indeterminate()) {
+      <!-- Icono Indeterminado (guión) -->
+      <svg
+        [class]="iconSizeClass() + ' text-white'"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12h14" />
+      </svg>
+    } @else if (isChecked()) {
+      <!-- Icono Check -->
+      <svg
+        [class]="iconSizeClass() + ' text-white'"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+      </svg>
+    }
+  </span>
+
+  <!-- Etiqueta y descripción opcional -->
+  @if (label() || description()) {
+    <div class="flex flex-col">
+      @if (label()) {
+        <span [class]="labelClass()">
+          {{ label() }}
+          @if (required()) {
+            <span class="text-rose-500 ml-0.5">*</span>
+          }
+        </span>
+      }
+      @if (description()) {
+        <span class="text-xs text-slate-500 mt-0.5 leading-snug">
+          {{ description() }}
+        </span>
+      }
+    </div>
+  } @else {
+    <ng-content />
+  }
+</label>

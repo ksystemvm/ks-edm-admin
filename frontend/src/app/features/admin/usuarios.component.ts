@@ -8,7 +8,6 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
-import { heroRadio, heroTableCells, heroSquares2x2 } from '@ng-icons/heroicons/outline';
 
 import { AuthService } from '../../core/services/auth.service';
 import { SearchService } from '../../core/services/search.service';
@@ -16,19 +15,22 @@ import { LayoutService } from '../../core/services/layout.service';
 import { BreakPointService } from '../../core/services/break-point.service';
 import { UsuariosService, Usuario, UsuarioPayload } from '../../core/services/usuarios.service';
 
+import { ModalFormComponent } from '../../shared/components/modal-form/modal-form.component';
 import { CardboxComponent } from '../../shared/components/cardbox/cardbox.component';
-import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
+import { DynamicInputComponent, AutocompleteOption } from '../../shared/components/dynamic-input/dynamic-input.component';
+import { CheckboxComponent } from '../../shared/components/checkbox/checkbox.component';
 
 import { 
   FilterGroup,
   QueryRequestType,
 } from '../../shared/components/components.interface';
+import { twMerge } from 'tailwind-merge';
 
 
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, CardboxComponent, DynamicInputComponent, ReactiveFormsModule],
+  imports: [CommonModule, ModalFormComponent, CardboxComponent, DynamicInputComponent, ReactiveFormsModule, CheckboxComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './usuarios.component.html',
 })
@@ -91,7 +93,7 @@ export class UsuariosComponent implements OnInit {
       phone: [''],
       role: ['OPERADOR', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      confirm_password: ['', [Validators.required]],
+      password_confirm: ['', [Validators.required]],
       is_active: [true],
     },
     { validators: this.passwordMatchValidator }
@@ -128,6 +130,12 @@ export class UsuariosComponent implements OnInit {
       ]
     }
   ])
+
+  public roleOptions: AutocompleteOption<string>[] = [
+    {label: "Administrador", value: "ADMIN"},
+    {label: "Operador", value: "OPERADOR"},
+    {label: "Consultor", value: "LECTURA"},
+  ]
 
   ngOnInit(): void {
     this.loadingUsers();
@@ -350,6 +358,20 @@ export class UsuariosComponent implements OnInit {
 
   public toggleView(): void {
     this.isCardboxView.update((current) => !current);
+  }
+
+  public closeModal(): void {
+    this.isModalOpen.set(false);
+  }
+
+  public changeIsActive(): boolean {
+    const value = this.userForm.getRawValue()
+    const is_active = value.is_active === true ? true : false
+    this.userForm.patchValue({
+      ...value,
+      is_active: is_active
+    })
+    return is_active;
   }
 
 }

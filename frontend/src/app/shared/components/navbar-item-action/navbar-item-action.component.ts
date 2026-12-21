@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgIcon } from '@ng-icons/core';
 import { twMerge } from 'tailwind-merge';
 
-import { ButtonComponent, Button } from '../button/button.component';
+import { ButtonComponent, ButtonClasses } from '../button/button.component';
 import { AuthService } from '../../../core/services/auth.service';
 
 export interface NavbarItemActionClasses {
@@ -11,11 +11,12 @@ export interface NavbarItemActionClasses {
   iconContainer?: string;
   icon?: string;
   label?: string;
+  button?: string;
 }
 
 export interface NavbarItemAction {
   id?: string;
-  button?: Button;
+  button?: ButtonClasses;
   label?: string;
   icon?: string;
   handler?: () => void;
@@ -38,7 +39,6 @@ export class NavbarItemActionComponent implements OnInit {
   public label = input<string>('');
   public icon = input<string>('');
   public customClasses = input<NavbarItemActionClasses>({});
-  public button = input<Button>({});
   public roles = input<string[]>([]);
   public onClickHandler = output<MouseEvent>();
   
@@ -66,6 +66,10 @@ export class NavbarItemActionComponent implements OnInit {
       label: twMerge(
         'text-base',
         this.customClasses().label || '',
+      ),
+      button: twMerge(
+        this.customClasses().button || '',
+        this.button().customClasses || '',
       ),
     })
     

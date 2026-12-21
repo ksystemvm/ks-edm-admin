@@ -1,6 +1,7 @@
 <div
+  data-lock-scroll
   [class]="classes().backdrop || ''"
-  class="fixed inset-0 z-100 flex items-center justify-center p-4"
+  class="fixed inset-0 z-100 flex items-center justify-center p-4 touch-none overscroll-contain"
 >
   <div
     [class]="classes().panel || ''"
@@ -8,7 +9,7 @@
   >
     <div 
       [class]="classes().panelContent || ''"
-      class="flex-1  overflow-y-auto"
+      class="flex-1 overflow-y-auto overscroll-contain"
     >
       <div
         [class]="classes().header || ''"

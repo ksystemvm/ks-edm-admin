@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+body:has([data-lock-scroll]) main {
+  overflow: hidden;
+}
+
 @layer base {
   body {
     @apply bg-slate-50 text-slate-800 antialiased;

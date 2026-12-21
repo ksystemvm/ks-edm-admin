@@ -6,6 +6,7 @@ import { twMerge } from 'tailwind-merge';
 import { AuthService } from '../../core/services/auth.service';
 import { SearchService } from '../../core/services/search.service';
 import { LayoutService } from '../../core/services/layout.service';
+import { ViewportService } from '../../core/services/viewport.service';
 import { BreakPointService } from '../../core/services/break-point.service';
 import { UsuariosService, Usuario, UsuarioPayload } from '../../core/services/usuarios.service';
 
@@ -34,6 +35,7 @@ export class UsuariosComponent implements OnInit {
   private usuariosService = inject(UsuariosService);
 
   public bp = inject(BreakPointService);
+  public vp = inject(ViewportService);
 
   readonly usuarios = signal<Usuario[]>([]);
   readonly isModalOpen = signal(false);
@@ -108,14 +110,18 @@ export class UsuariosComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadingUsers();
-    if (this.auth.getUserRole().role === "ADMIN") {
+    this.setCardboxView();
+    if (this.auth.getUserRole().role === "OPERADOR") {
       this.layoutService.patchLayoutNavbar({
         actions: [
           {
             id: 'addNewUserAction',
-            label: 'Nuevo Usuario',
+            label: this.vp.isMobile() ? '' : 'Nuevo Usuario',
             icon: 'heroPlus',
             roles: ['ADMIN'],
+            customClasses: {
+              button: 'px-0 py-2'
+            },
             handler: () => this.openUserModal()
           }
         ]
@@ -225,6 +231,18 @@ export class UsuariosComponent implements OnInit {
 
   public closeModal(): void {
     this.isModalOpen.set(false);
+  }
+
+  public setCardboxView(value?: boolean): void {
+    if (value !== undefined) {
+      this.isCardboxView.set(value);
+      return;
+    }
+    else if ((this.vp.isMobile() && this.vp.isPortrait())) {
+      this.isCardboxView.set(true);
+      return;
+    }
+    this.isCardboxView.set(false);
   }
 
 }

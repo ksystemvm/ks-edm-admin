@@ -1,14 +1,24 @@
-import { Component, input, output, computed } from '@angular/core';
+import { Component, OnInit, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { twMerge } from 'tailwind-merge';
+import { NgIcon } from '@ng-icons/core';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost';
+export type ButtonType = 'button' | 'submit' | 'reset';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'outline' | 'ghost' | 'custom';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'full';
 export type ButtonRounded = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
+export interface ButtonClasses {
+  button?: string;
+  icon?: string;
+  iconContainer?: string;
+  label?: string;
+  customButton?: string;
+}
+
 export interface Button {
   id?: string;
-  type?: 'button' | 'submit' | 'reset';
+  type?: ButtonType;
   variant?: ButtonVariant;
   size?: ButtonSize;
   rounded?: ButtonRounded;
@@ -21,53 +31,42 @@ export interface Button {
 @Component({
   selector: 'app-button',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <button
-      [id]="id()"
-      [type]="type()"
-      [disabled]="disabled() || loading()"
-      (click)="onClick($event)"
-      [class]="buttonClasses()"
-    >
-      @if (loading()) {
-        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-      }
-      <ng-content></ng-content>
-    </button>
-  `
+  imports: [CommonModule, NgIcon],
+  templateUrl: './button.component.html',
 })
-export class ButtonComponent {
-  id = input<string>('');
-  type = input<'button' | 'submit' | 'reset'>('button');
-  variant = input<ButtonVariant>('primary');
-  size = input<ButtonSize>('md');
-  rounded = input<ButtonRounded>('lg');
-  disabled = input<boolean>(false);
-  loading = input<boolean>(false);
-  classes = input<string>('');
-  onClickEvent = output<MouseEvent>();
+export class ButtonComponent implements OnInit {
+  public id = input<string>('');
+  public type = input<ButtonType>('button');
+  public variant = input<ButtonVariant>('primary');
+  public size = input<ButtonSize>('md');
+  public rounded = input<ButtonRounded>('lg');
+  public isDisabled = input<boolean>(false);
+  public isLoading = input<boolean>(false);
+  public icon = input<string>('');
+  public label = input<string>('');
+  public labelOnLoading = input<string>('');
+  public onClick = output<MouseEvent | void>();
+  public customClasses = input<ButtonClasses>({});
 
-  readonly buttonClasses = computed(() => {
-    const base = twMerge(
-      ' inline-flex items-center justify-center ',
-      ' font-medium transition-colors ',
-      ' focus:outline-none focus:ring-2 focus:ring-offset-1 ',
-      ' disabled:opacity-50 disabled:cursor-not-allowed ',
-      ' cursor-pointer outline-0 transition-all',
-    );
-    
-    const sizeClasses: Record<ButtonSize, string> = {
+  public classes = signal<ButtonClasses>({});
+
+  ngOnInit(): void {
+    this.setButtonClasses();
+  }
+
+  private sizeClasses(size?: ButtonSize): string { 
+    const buttonSize: Record<ButtonSize, string> = {
       sm: twMerge(' px-3 py-1.5 text-xs '),
       md: twMerge(' px-4 py-2 text-sm '),
       lg: twMerge(' px-5 py-2.5 text-base '),
       full: twMerge(' px-4 py-2.5 text-lg rounded-xl gap-2 w-full '),
-    };
+    };  
+    
+    return buttonSize[size ? size : 'sm']
+  }
 
-    const roundedClasses: Record<ButtonRounded, string> = {
+  private roundedClasses(rounded?: ButtonRounded): string { 
+    const buttonRounded: Record<ButtonRounded, string> = {
       sm: twMerge(' rounded-sm '),
       md: twMerge(' rounded-md '),
       lg: twMerge(' rounded-lg '),
@@ -76,7 +75,11 @@ export class ButtonComponent {
       'full': twMerge(' rounded-full '),
     };
 
-    const variantClasses: Record<ButtonVariant, string> = {
+    return buttonRounded[rounded ? rounded : 'lg']
+  }
+
+  private variantClasses(variant?: ButtonVariant): string {
+    const buttonVariant: Record<ButtonVariant, string> = {
       primary: twMerge(
         ' bg-blue-600 dark:bg-sky-700 ', 
         ' text-white dark:text-slate-100 ', 
@@ -111,21 +114,38 @@ export class ButtonComponent {
         ' hover:bg-slate-100 dark:hover:bg-slate-900 ',
         ' focus:ring-slate-400 dark:focus:ring-slate-600 ', 
       ),
-
+      custom: ''
     };
 
-    return twMerge(
-      base, 
-      sizeClasses[this.size()],
-      variantClasses[this.variant()],
-      roundedClasses[this.rounded()],
-      this.classes(),
-    )
+    return buttonVariant[variant ? variant : 'primary']
+  }
+
+  readonly setButtonClasses = computed(() => {
+    this.classes.set({
+      button: twMerge(
+        ' inline-flex items-center justify-center ',
+        ' font-medium transition-colors ',
+        ' focus:outline-none focus:ring-2 focus:ring-offset-1 ',
+        ' disabled:opacity-50 disabled:cursor-default ',
+        ' cursor-pointer outline-0 ',
+        this.sizeClasses(this.size()),
+        this.roundedClasses(this.rounded()),
+        this.variantClasses(this.variant()),
+        this.customClasses().button || '',
+        this.variant() === 'custom' ? this.customClasses().customButton : ''
+      ),
+      icon: twMerge(
+
+      ),
+      label: twMerge(
+
+      ),
+    })
   });
 
-  onClick(event: MouseEvent): void {
-    if (!this.disabled() && !this.loading()) {
-      this.onClickEvent.emit(event);
+  onClickEvent(event: MouseEvent): void {
+    if (!this.isDisabled() && !this.isLoading()) {
+      this.onClick.emit(event);
     }
   }
 }

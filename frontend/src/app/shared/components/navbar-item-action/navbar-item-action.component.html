@@ -6,8 +6,9 @@
   <app-button
     [id]="id()"
     type="button"
-    [disabled]="!itemForUserRole()"
+    [isDisabled]="!itemForUserRole()"
     (onClickEvent)="itemForUserRole() ? onClick($event) : ''"
+    [customClasses]="classes().button"
   >
     @if (icon()) {
       <span 

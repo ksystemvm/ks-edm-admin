@@ -221,7 +221,7 @@ export class MainLayoutComponent implements OnInit {
         ' text-olive-300'
       ),
       navbar: twMerge(
-        ' bg-slate-200/70 dark:bg-slate-800 '
+        ' bg-slate-200 dark:bg-slate-800 '
       )
     })
     

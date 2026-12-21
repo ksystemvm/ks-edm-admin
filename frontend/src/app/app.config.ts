@@ -8,7 +8,8 @@ import {
   heroTableCells, 
   heroSquares2x2,
   heroChevronLeft,
-  heroBars3
+  heroBars3,
+  heroPlus,
 } from '@ng-icons/heroicons/outline';
 
 export const appConfig: ApplicationConfig = {
@@ -21,6 +22,7 @@ export const appConfig: ApplicationConfig = {
       heroSquares2x2,
       heroChevronLeft, 
       heroBars3,
+      heroPlus,
       
     })
   ],

@@ -1,23 +1,25 @@
 <div 
   [class]="classes().mainContainer"
-  class=" h-dvh flex "
+  class="h-dvh w-dvw flex"
 >
   <!-- Overlay móvil -->
   @if (layoutService.isMobileMenuOpen()) {
     <div
+      data-lock-scroll
       (click)="layoutService.isMobileMenuOpen.set(false)"
-      class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+      class="fixed inset-0 z-50 bg-slate-900/50 lg:hidden touch-none overscroll-contain"
+      aria-hidden="true"
     ></div>
   }
 
   <!-- Sidebar -->
   <aside
-    class="fixed inset-y-0 left-0 z-40 bg-slate-900 text-slate-100 flex flex-col transition-transform lg:transition-all duration-300 lg:relative lg:h-dvh lg:overflow-hidden lg:ease-in-out"
+    class="fixed inset-y-0 left-0 z-100 bg-slate-900 text-slate-100 flex flex-col transition-transform lg:transition-all duration-300 lg:relative lg:h-dvh lg:overflow-hidden lg:ease-in-out overscroll-contain"
     [class.-translate-x-full]="!layoutService.isMobileMenuOpen() && bp.max_w_lg()"
     [class.w-64]="layoutService.isDesktopMenuOpen()"
     [class.lg:w-0]="!layoutService.isDesktopMenuOpen()"
   >
-    <div class="w-64 h-full overflow-y-auto custom-scrollbar">
+    <div class="w-64 h-full overflow-y-auto custom-scrollbar overscroll-contain">
       <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <span class="text-lg font-bold tracking-tight text-white">{{ bp.h_sm() && edificio() ? edificio()?.nombre : env.appTitle }}</span>
@@ -374,9 +376,7 @@
 
     <main 
       class="flex-1 w-full mx-auto p-2 sm:p-4 md:p-6 lg:p-8 overflow-y-auto"
-      (scroll)="onContainerScroll($event)"
     >
-      
       <router-outlet />
     </main>
 

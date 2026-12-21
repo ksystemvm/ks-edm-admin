@@ -352,6 +352,7 @@ export class DynamicInputComponent implements ControlValueAccessor {
   public onBlur(): void {
     this.isFocused.set(false);
     this.onTouched();
+    this.closeDropdown();
 
     if (this.isNumericType()) {
       this.updateFormattedDisplay();

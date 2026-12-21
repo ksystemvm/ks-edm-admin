@@ -191,7 +191,8 @@ export class MainLayoutComponent implements OnInit {
       header: twMerge(
         ' bg-amber-500 dark:bg-slate-900 ',
         ' border-b border-slate-200 dark:border-slate-700 ',
-        ' shadow-xs '
+        ' shadow-xs ',
+        // this.headerClass(),
       ),
       headerBackButton: twMerge(
         ' text-2xl text-slate-800 ',
@@ -238,5 +239,17 @@ export class MainLayoutComponent implements OnInit {
     }
     return '';
   })
+
+  public readonly isCompactHeader = computed<boolean>(() =>
+    this.viewport.isHeightBelow(500)
+  );  
+
+  public readonly headerClass = computed<string>(() =>
+    twMerge(
+      'sticky top-0 z-30 bg-white border-b border-slate-200 px-4 shadow-xs transition-all duration-300 ease-in-out',
+      this.isCompactHeader() ? 'py-1.5' : 'py-3',
+      this.isNavbarVisible() ? 'translate-y-0' : '-translate-y-full'
+    )
+  );
 
 }

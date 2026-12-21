@@ -21,10 +21,15 @@
 
   <!-- Menú Desplegable -->
   @if (isOpen()) {
-    <!-- Backdrop oscuro solo visible en móviles (al tocarlo cierra por el HostListener) -->
-    <div class="fixed inset-0 bg-slate-900/30 z-40 md:hidden" aria-hidden="true"></div>
-
-    <div [class]="dropdownPanelClass()" role="dialog" aria-label="Filter options">
+    @if (showBackdrop()) {
+      <div class="fixed inset-0 bg-slate-900/30 z-40" aria-hidden="true"></div>
+    }
+    <div 
+      [class]="dropdownPanelClass()" 
+      [style.max-height.px]="maxPanelHeight()"
+      role="dialog" 
+      aria-label="Filter options"
+    >
       <!-- Cabecera fija con botón de cierre -->
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 shrink-0">
         <div class="flex items-center gap-3">

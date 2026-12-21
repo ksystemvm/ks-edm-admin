@@ -2,6 +2,8 @@ import { Component, ElementRef, HostListener, computed, inject, input, output, s
 import { CommonModule } from '@angular/common';
 import { twMerge } from 'tailwind-merge';
 
+import { ViewportService } from '../../../core/services/viewport.service';
+
 import {
   FilterGroup,
   FilterState,
@@ -15,6 +17,7 @@ import {
 })
 export class FilterDropdownComponent {
   private elementRef = inject(ElementRef);
+  private viewport = inject(ViewportService);
 
   public label = input<string>('Filtros');
 
@@ -27,6 +30,14 @@ export class FilterDropdownComponent {
   // Estado del dropdown y de los valores
   public isOpen = signal<boolean>(false);
   public filterValues = signal<FilterState>({});
+
+  public readonly panelFormat = computed(() =>
+    this.viewport.resolveFormat({
+      mobileMaxWidth: 768,
+      compactMaxHeight: 500,
+      prioritizeHeight: true
+    })
+  );  
 
   constructor() {
     // Inicializar estado si se pasan valores por defecto
@@ -48,13 +59,15 @@ export class FilterDropdownComponent {
 
   // Clases dinámicas con twMerge: adaptable a móvil y expandible en desktop
   public dropdownPanelClass = computed(() => {
+    const format = this.panelFormat();
+    const wide = this.hasMultipleOptionsGroup();
+
     return twMerge(
-      // Posicionamiento y base móvil (se adapta al ancho de la pantalla con márgenes seguros)
-      'fixed inset-x-4 top-20 z-50 max-h-[80vh] flex flex-col bg-white border border-slate-200 rounded-xl shadow-xl',
-      // En pantallas medianas/grandes vuelve a posicionarse relativo al botón
-      'md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-2 md:max-h-[75vh]',
-      // Ancho dinámico según si existen grupos con múltiples opciones
-      this.hasMultipleOptionsGroup() ? 'md:w-[560px]' : 'md:w-80'
+      'flex flex-col bg-white border border-slate-200 rounded-xl shadow-xl z-50',
+      format === 'mobile' && 'fixed inset-x-4 top-20',
+      format === 'compact-landscape' && 'fixed inset-x-4 top-3',
+      (format === 'tablet' || format === 'desktop') &&
+        twMerge('absolute inset-x-auto right-0 top-full mt-2', wide ? 'w-[560px]' : 'w-80')
     );
   });
 
@@ -168,6 +181,27 @@ export class FilterDropdownComponent {
     return params;
   });
 
+  // Altura máxima segura según el margen superior que usa cada formato
+  public readonly maxPanelHeight = computed<number>(() => {
+    switch (this.panelFormat()) {
+      case 'compact-landscape':
+        // En horizontal corto: top-3 (12px) + bottom margin (12px) = 24px
+        return this.viewport.getAvailableHeight(24, 180);
+      case 'mobile':
+        // En vertical móvil: top-20 (80px) + bottom margin (16px) = 96px
+        return this.viewport.getAvailableHeight(96, 220);
+      default:
+        // En tablet/escritorio debajo del botón disparador
+        return this.viewport.getAvailableHeight(140, 260);
+    }
+  });
 
+  // Mostrar backdrop oscuro tanto en vertical móvil como en horizontal compacto
+  public readonly showBackdrop = computed<boolean>(() => {
+    const format = this.panelFormat();
+    return format === 'mobile' || format === 'compact-landscape';
+  });
+
+  
   
 }

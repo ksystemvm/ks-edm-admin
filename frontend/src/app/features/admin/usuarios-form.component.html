@@ -1,0 +1,81 @@
+<div class="flex flex-col">
+  <form 
+    [formGroup]="userForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4"
+  >
+    <!-- Username / Rol / Activo -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <app-dynamic-input
+        label="Usuario (Login)"
+        type="text"
+        placeholder="Usuario"
+        formControlName="username"
+        [required]="true"
+      ></app-dynamic-input>
+      
+      <div class="flex flex-row items-center gap-4">
+        <app-dynamic-input
+          label="Rol del Usuario"
+          type="autocomplete"
+          formControlName="role"
+          [options]="roleOptions"
+          [required]="true"
+        ></app-dynamic-input>
+
+        <div class="h-full flex items-start">
+          <app-checkbox
+            formControlName="is_active"
+            label="Activo"
+            description="Descripción del Checkbox"
+            variant="slate"
+            [checked]="changeIsActive()"
+            [size]="'lg'"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Password / Confirmar Password -->
+    <div class="grid grid-cols-1 sm:grid-cols-2">
+      <app-dynamic-input
+        label="Contraseña"
+        type="password"
+        placeholder="••••••••"
+        formControlName="password"
+        [required]="true"
+      ></app-dynamic-input>
+
+      <app-dynamic-input
+        label="Confirmar Contraseña"
+        type="password"
+        placeholder="••••••••"
+        formControlName="password_confirm"
+        [required]="true"
+      ></app-dynamic-input>
+    </div>
+
+    <!-- Correo Electrónico -->
+    <div class="grid grid-cols-1">
+      <app-dynamic-input
+        label="Correo Electrónico"
+        type="email"
+        placeholder="mi.cuenta@correo.com"
+        formControlName="email"
+        [required]="true"
+      ></app-dynamic-input>
+    </div>
+
+    <!-- Teléfono -->
+    <div class="grid grid-cols-1">
+      <app-dynamic-input
+        label="Teléfono"
+        type="tel"
+        placeholder="0412-12345678 / +58 424-5881234"
+        formControlName="phone"
+      ></app-dynamic-input>
+    </div>
+
+
+
+
+  </form>
+</div>

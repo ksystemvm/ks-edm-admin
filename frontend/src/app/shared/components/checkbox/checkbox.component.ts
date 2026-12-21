@@ -59,13 +59,11 @@ export class CheckboxComponent implements ControlValueAccessor {
   private onChange: (val: boolean) => void = () => {};
   private onTouched: () => void = () => {};
 
-  // ==========================================
-  // CLASES DINÁMICAS (TAILWIND V4 + twMerge)
-  // ==========================================
+  // =================
   public containerClass = computed(() =>
     twMerge(
       'inline-flex items-start gap-2.5 select-none ',
-      this.isDisabled() ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
+      this.isDisabled() ? twMerge('opacity-60 cursor-default') : 'cursor-pointer',
       this.customClass()
     )
   );
@@ -78,32 +76,37 @@ export class CheckboxComponent implements ControlValueAccessor {
     };
 
     const activeColors: Record<CheckboxVariant, string> = {
-      indigo: twMerge('bg-indigo-600 ring-2 ring-transparent border-indigo-600 peer-focus-visible:ring-indigo-500'),
-      emerald: 'bg-emerald-600 ring-2 ring-transparent border-emerald-600 peer-focus-visible:ring-emerald-500',
-      rose: 'bg-rose-600 ring-2 ring-transparent border-rose-600 peer-focus-visible:ring-rose-500',
-      slate: 'bg-slate-800 ring-2 ring-transparent border-slate-800 peer-focus-visible:ring-slate-500'
+      indigo: twMerge('bg-indigo-600 border-indigo-600 peer-focus-visible:ring-indigo-500'),
+      emerald: twMerge('bg-emerald-600 border-emerald-600 peer-focus-visible:ring-emerald-500'),
+      rose: twMerge('bg-rose-600 border-rose-600 peer-focus-visible:ring-rose-500'),
+      slate: twMerge('bg-slate-800 border-slate-800 peer-focus-visible:ring-slate-500'),
     };
 
     const isActive = this.isChecked() || this.indeterminate();
 
     return twMerge(
-      'relative flex  items-center justify-center shrink-0 mt-0.5 border transition-colors duration-150',
+      'relative flex items-center justify-center shrink-0 border transition-colors duration-150',
       'peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2',
       sizeStyles[this.size()],
       isActive
         ? activeColors[this.variant()]
-        : 'bg-white ring-2 ring-transparent ring-offset-transparent border-slate-300 hover:border-slate-400 peer-focus-visible:ring-indigo-500'
+        : twMerge('bg-white  ring-2 ring-offset-2 ring-transparent ring-offset-transparent border-slate-300 hover:border-slate-400 peer-focus-visible:ring-indigo-500')
     );
   });
 
   public labelClass = computed(() => {
+    const isActive = this.isChecked() || this.indeterminate();
     const textSizes: Record<CheckboxSize, string> = {
       sm: 'text-xs',
       md: 'text-sm',
       lg: 'text-base'
     };
 
-    return twMerge('font-medium text-slate-700 leading-tight', textSizes[this.size()]);
+    return twMerge(
+      ' font-medium text-slate-700 ', 
+      textSizes[this.size()],
+      // isActive ? '' : 'mt-1'
+    );
   });
 
   public iconSizeClass = computed(() => {

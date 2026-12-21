@@ -1,13 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, HostListener, signal } from '@angular/core';
+import { Component, OnInit, inject, HostListener, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators
-} from '@angular/forms';
+import { twMerge } from 'tailwind-merge';
 
 import { AuthService } from '../../core/services/auth.service';
 import { SearchService } from '../../core/services/search.service';
@@ -17,25 +11,21 @@ import { UsuariosService, Usuario, UsuarioPayload } from '../../core/services/us
 
 import { ModalFormComponent } from '../../shared/components/modal-form/modal-form.component';
 import { CardboxComponent } from '../../shared/components/cardbox/cardbox.component';
-import { DynamicInputComponent, AutocompleteOption } from '../../shared/components/dynamic-input/dynamic-input.component';
-import { CheckboxComponent } from '../../shared/components/checkbox/checkbox.component';
+import { FormUsuarioComponent } from './usuarios-form.component';
 
 import { 
   FilterGroup,
   QueryRequestType,
 } from '../../shared/components/components.interface';
-import { twMerge } from 'tailwind-merge';
 
 
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, ModalFormComponent, CardboxComponent, DynamicInputComponent, ReactiveFormsModule, CheckboxComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, ModalFormComponent, CardboxComponent, FormUsuarioComponent],
   templateUrl: './usuarios.component.html',
 })
 export class UsuariosComponent implements OnInit {
-  private fb = inject(FormBuilder);
   private router = inject(Router);
   private search = inject(SearchService);
   private layoutService = inject(LayoutService);
@@ -47,9 +37,9 @@ export class UsuariosComponent implements OnInit {
 
   readonly usuarios = signal<Usuario[]>([]);
   readonly isModalOpen = signal(false);
-  readonly editingId = signal<number | null>(null);
+  public userId = signal<number | null>(null);
   
-  public userToEdit = signal<Usuario | null>(null);
+  public user = signal<Usuario | null>(null);
   public isEditMode = signal<boolean>(false);
   public isLoading = signal<boolean>(false);
   public serverError = signal<string>('');
@@ -84,21 +74,6 @@ export class UsuariosComponent implements OnInit {
     this.lastScrollY = currentScrollY;
   }
 
-  public userForm = this.fb.group(
-    {
-      username: ['', [Validators.required, Validators.minLength(4)]],
-      first_name: [''],
-      last_name: [''],
-      email: ['', [Validators.required, Validators.email]],
-      phone: [''],
-      role: ['OPERADOR', [Validators.required]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      password_confirm: ['', [Validators.required]],
-      is_active: [true],
-    },
-    { validators: this.passwordMatchValidator }
-  );
-
   public queryRequest = signal<QueryRequestType>({});
 
   public filters = signal<FilterGroup[]>([
@@ -131,12 +106,6 @@ export class UsuariosComponent implements OnInit {
     }
   ])
 
-  public roleOptions: AutocompleteOption<string>[] = [
-    {label: "Administrador", value: "ADMIN"},
-    {label: "Operador", value: "OPERADOR"},
-    {label: "Consultor", value: "LECTURA"},
-  ]
-
   ngOnInit(): void {
     this.loadingUsers();
     if (this.auth.getUserRole().role === "ADMIN") {
@@ -164,83 +133,6 @@ export class UsuariosComponent implements OnInit {
         }
       ]
     })
-    const user = this.userToEdit();
-    if (user) {
-      this.loadUser(user)
-    }
-  }
-
-  private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
-    const password = group.get('password')?.value;
-    const confirmPassword = group.get('confirmPassword')?.value;
-
-    if (!password || !confirmPassword) return null;
-    return password === confirmPassword ? null : { passwordMismatch: true };
-  }
-
-  public getErrorMessage(controlName: string): string {
-    const control = this.userForm.get(controlName);
-    if (!control || (!control.touched && !control.dirty)) return '';
-
-    if (control.hasError('required')) return 'This field is required.';
-    if (control.hasError('email')) return 'Please enter a valid email address.';
-    if (control.hasError('minlength')) {
-      const requiredLength = control.getError('minlength').requiredLength;
-      return `Must be at least ${requiredLength} characters.`;
-    }
-    if (controlName === 'confirmPassword' && this.userForm.hasError('passwordMismatch')) {
-      return 'Passwords do not match.';
-    }
-
-    return '';
-  }
-
-  public onSubmit(): void {
-    if (this.userForm.invalid) {
-      this.userForm.markAllAsTouched();
-      return;
-    }
-
-    this.isLoading.set(true);
-    this.serverError.set('');
-    this.successMessage.set('');
-
-    const { 
-      username, 
-      email, 
-      phone, 
-      password,
-      first_name,
-      last_name,
-      role,
-      is_active
-    } = this.userForm.getRawValue();
-
-    // Payload listo para enviar a tu endpoint de registro en Django
-    const payload: Partial<UsuarioPayload> = {
-      username: username!,
-      password: password!,
-      email: email!,
-      phone: phone || '',
-      first_name: first_name || '',
-      last_name: last_name || '',
-      role: role || 'LECTURA',
-      is_active: is_active!
-    };
-
-    console.log('Register payload:', payload);
-
-    this.usuariosService.createUser(payload).subscribe({
-      next: () => {
-        this.isLoading.set(false);
-        this.successMessage.set('Usuario creado exitosamente!');
-        this.userForm.reset();
-      },
-      error: (err) => {
-        this.isLoading.set(false);
-        this.serverError.set(err.error?.detail || 'No se pudo completar el registro del Usuario.');
-      }
-    });
   }
 
   loadingUsers(): void {
@@ -253,31 +145,15 @@ export class UsuariosComponent implements OnInit {
       .subscribe((res) => this.usuarios.set(res.results));
   }
 
-  public loadUser(record: Usuario): void {
-    this.isEditMode.set(true);
-
-    this.userForm.patchValue({
-      username: record.username,
-      first_name: record.first_name,
-      last_name: record.last_name,
-      email: record.email,
-      phone: record.phone,
-      role: record.role,
-      is_active: record.is_active,
-    });
-
-    this.userForm.markAsPristine();
-  }
-
   openUserModal(u?: Usuario): void {
     this.successMessage.set('');
     this.serverError.set('');
     if (u) {
-      this.editingId.set(u.id);
-      this.loadUser(u);
+      this.userId.set(u.id);
+      this.user.set(u);
     } else {
-      this.editingId.set(null);
-      this.userForm.reset();
+      this.userId.set(null);
+      this.user.set(null);
     }
     this.isModalOpen.set(true);
   }
@@ -343,35 +219,12 @@ export class UsuariosComponent implements OnInit {
     return user.username;
   }
 
-  public fetchUserById(id: number): void {
-    this.isLoading.set(true);
-    this.usuariosService.getUserById(id).subscribe({
-      next: (record) => {
-        this.loadUser(record);
-        this.isLoading.set(false);
-      },
-      error: (error) => {
-        this.isLoading.set(false)
-      },
-    });
-  }
-
   public toggleView(): void {
     this.isCardboxView.update((current) => !current);
   }
 
   public closeModal(): void {
     this.isModalOpen.set(false);
-  }
-
-  public changeIsActive(): boolean {
-    const value = this.userForm.getRawValue()
-    const is_active = value.is_active === true ? true : false
-    this.userForm.patchValue({
-      ...value,
-      is_active: is_active
-    })
-    return is_active;
   }
 
 }

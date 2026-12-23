@@ -118,11 +118,9 @@ export class UsuariosComponent implements OnInit {
             id: 'addNewUserAction',
             label: this.vp.isMobile() ? '' : 'Nuevo Usuario',
             icon: 'heroPlus',
-            roles: ['ADMIN'],
-            customClasses: {
-              button: 'px-0 py-2'
-            },
-            handler: () => this.openUserModal()
+            roles: ['ADMIN','OPERADOR'],
+            customClasses: {},
+            onClick: () => this.openUserModal()
           }
         ]
       });
@@ -132,9 +130,10 @@ export class UsuariosComponent implements OnInit {
         {
           id: 'toogleViewCardbox',
           icon: this.isCardboxView() ? 'heroSquares2x2' : 'heroTableCells',
-          handler: this.toggleView,
-          button: {
-            variant: 'secondary'
+          onClick: this.toggleView,
+          variant: 'secondary',
+          customClasses: {
+            button: twMerge(' px-2 py-2 '),
           }
         }
       ]

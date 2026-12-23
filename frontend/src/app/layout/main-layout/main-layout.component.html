@@ -239,11 +239,14 @@
                   @for (action of header().actions; track action.label) {
                     <app-navbar-item-action
                       [id]="action.id || ''"
+                      [type]="action.type || 'button'"
                       [label]="action.label || ''"
                       [icon]="action.icon || ''"
-                      [button]="action.button || {}"
+                      [isDisabled]="action.isDisabled || false"
+                      [isLoading]="action.isLoading || false"
+                      [labelOnLoading]="action.labelOnLoading || ''"
                       [customClasses]="action.customClasses || {}"
-                      (onClickHandler)="action.handler"
+                      (onClick)="action.onClick"
                     ></app-navbar-item-action>
                   }
                 </div>
@@ -356,12 +359,17 @@
 
           @if (navbar().actions) {
             <div class="flex items-center gap-4">
-              @for (action of navbar().actions; track action.handler) {
+              @for (action of navbar().actions; track action.onClick) {
                 <app-navbar-item-action
                   [id]="action.id || ''"
+                  [type]="action.type || 'button'"
                   [label]="action.label || ''"
                   [icon]="action.icon || ''"
-                  (onClickHandler)="action.handler?.()"
+                  [isDisabled]="action.isDisabled || false"
+                  [isLoading]="action.isLoading || false"
+                  [labelOnLoading]="action.labelOnLoading || ''"
+                  [customClasses]="action.customClasses || {}"
+                  (onClick)="action.onClick"
                 ></app-navbar-item-action>
               }
             </div>

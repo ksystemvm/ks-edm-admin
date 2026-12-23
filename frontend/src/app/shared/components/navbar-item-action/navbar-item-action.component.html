@@ -1,34 +1,12 @@
-<div 
-  [class.hidden]="!itemForUserRole()"
-  [class]="classes().itemActionContainer || ''"
-  class=""
+<app-button
+  [id]="id()"
+  [type]="type() || 'button'"
+  [isDisabled]="!itemForUserRole()"
+  [isLoading]="isLoading()"
+  [icon]="icon()"
+  [label]="label()"
+  [labelOnLoading]="labelOnLoading()"
+  (onClick)="itemForUserRole() ? onClickEvent() : ''"
+  [customClasses]="classes()"
 >
-  <app-button
-    [id]="id()"
-    type="button"
-    [isDisabled]="!itemForUserRole()"
-    (onClickEvent)="itemForUserRole() ? onClick($event) : ''"
-    [customClasses]="classes().button"
-  >
-    @if (icon()) {
-      <span 
-        [class]="classes().iconContainer || ''"
-        class="flex items-center"
-      >
-        <ng-icon 
-          [name]="icon()!" 
-          [class]="classes().icon || ''"
-        />
-      </span>
-    }
-    @if (label()) {
-      <span 
-        [class]="classes().label || ''"
-        class="flex items-center"
-      >
-        {{ label() }}
-      </span>
-    }
-  </app-button>
-</div>
-
+</app-button>

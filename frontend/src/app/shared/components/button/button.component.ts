@@ -22,10 +22,13 @@ export interface Button {
   variant?: ButtonVariant;
   size?: ButtonSize;
   rounded?: ButtonRounded;
-  disabled?: boolean;
-  loading?: boolean;
-  customClasses?: string;
-  onClickEvent?: (event: MouseEvent) => void;
+  icon?: string;
+  label?: string;
+  labelOnLoading?: string;
+  isDisabled?: boolean;
+  isLoading?: boolean;
+  customClasses?: ButtonClasses;
+  onClick?: () => void;
 }
 
 @Component({
@@ -45,8 +48,9 @@ export class ButtonComponent implements OnInit {
   public icon = input<string>('');
   public label = input<string>('');
   public labelOnLoading = input<string>('');
-  public onClick = output<MouseEvent | void>();
   public customClasses = input<ButtonClasses>({});
+
+  public onClick = output<void>();
 
   public classes = signal<ButtonClasses>({});
 
@@ -143,9 +147,16 @@ export class ButtonComponent implements OnInit {
     })
   });
 
-  onClickEvent(event: MouseEvent): void {
+  onClickEvent(): void {
     if (!this.isDisabled() && !this.isLoading()) {
-      this.onClick.emit(event);
+      this.onClick.emit()
     }
   }
+
+  // onClickMouseEvent(event: MouseEvent): void {
+  //   if (!this.isDisabled() && !this.isLoading()) {
+  //     this.onMouseEvent.emit(event);
+  //   }
+  // }
+
 }

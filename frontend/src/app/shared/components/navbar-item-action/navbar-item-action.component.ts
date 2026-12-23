@@ -3,80 +3,29 @@ import { CommonModule } from '@angular/common';
 import { NgIcon } from '@ng-icons/core';
 import { twMerge } from 'tailwind-merge';
 
-import { ButtonComponent, ButtonClasses } from '../button/button.component';
+import { ButtonComponent, ButtonClasses, Button } from '../button/button.component';
 import { AuthService } from '../../../core/services/auth.service';
 
-export interface NavbarItemActionClasses {
-  itemActionContainer?: string;
-  iconContainer?: string;
-  icon?: string;
-  label?: string;
-  button?: string;
-}
-
-export interface NavbarItemAction {
-  id?: string;
-  button?: ButtonClasses;
-  label?: string;
-  icon?: string;
-  handler?: () => void;
+export interface NavbarItemAction extends Button  {
   roles?: string[];
-  customClasses?: NavbarItemActionClasses;
 }
 
 @Component({
   selector: 'app-navbar-item-action',
-  imports: [CommonModule, NgIcon, ButtonComponent],
+  imports: [CommonModule, ButtonComponent],
   standalone: true,
   templateUrl: './navbar-item-action.component.html'
 })
-export class NavbarItemActionComponent implements OnInit {
+export class NavbarItemActionComponent extends ButtonComponent {
   private authService = inject(AuthService);
 
   private userRole = signal<string>('');
 
-  public id = input<string>('');
-  public label = input<string>('');
-  public icon = input<string>('');
-  public customClasses = input<NavbarItemActionClasses>({});
   public roles = input<string[]>([]);
-  public onClickHandler = output<MouseEvent>();
-  
-  public classes = signal<NavbarItemActionClasses>({});
 
-  ngOnInit(): void {
-    this.setClasses();
+  override ngOnInit(): void {
+    super.ngOnInit();
     this.getUserRole();
-  }
-
-  public setClasses() {
-    this.classes.set({
-      itemActionContainer: twMerge(
-        'relative inline-block text-left',
-        this.customClasses().itemActionContainer || '',
-      ),
-      icon: twMerge(
-        'text-lg',
-        this.customClasses().icon || '',
-      ),
-      iconContainer: twMerge(
-        '',
-        this.customClasses().iconContainer || '',
-      ),
-      label: twMerge(
-        'text-base',
-        this.customClasses().label || '',
-      ),
-      button: twMerge(
-        this.customClasses().button || '',
-        this.button().customClasses || '',
-      ),
-    })
-    
-  }
-
-  public onClick(event: MouseEvent) {
-    this.onClickHandler.emit(event);
   }
 
   private getUserRole(): void {
@@ -89,8 +38,6 @@ export class NavbarItemActionComponent implements OnInit {
     }
     return true;
   }
-
-
 
 
 }

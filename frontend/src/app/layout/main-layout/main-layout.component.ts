@@ -32,6 +32,7 @@ import { environment } from '../../../environments/environment';
 export interface LayoutMainViewClasses {
   mainContainer?: string;
   header?: string;
+  headerContainer?: string;
   headerBackButton?: string;
   headerTitle?: string;
   headerSubtitleSection?: string;
@@ -186,7 +187,14 @@ export class MainLayoutComponent implements OnInit {
   public setClasses() {
     this.classes.set({
       mainContainer: twMerge(
+        ' h-dvh w-dvw flex ',
         ' bg-slate-100 dark:bg-slate-800 font-roboto',
+      ),
+      headerContainer: twMerge(
+        ' sticky top-0 z-30 transition-all duration-300 ease-in-out ',
+        this.isCompactHeader() ? 'py-1.5' : 'py-3',
+        this.isNavbarVisible() ? 'translate-y-0' : '-translate-y-full'
+
       ),
       header: twMerge(
         ' bg-amber-500 dark:bg-slate-900 ',
@@ -244,12 +252,8 @@ export class MainLayoutComponent implements OnInit {
     this.viewport.isHeightBelow(500)
   );  
 
-  public readonly headerClass = computed<string>(() =>
-    twMerge(
-      'sticky top-0 z-30 bg-white border-b border-slate-200 px-4 shadow-xs transition-all duration-300 ease-in-out',
-      this.isCompactHeader() ? 'py-1.5' : 'py-3',
-      this.isNavbarVisible() ? 'translate-y-0' : '-translate-y-full'
-    )
-  );
+  private setHeaderVisible() {
+    if (this.header())
+  }
 
 }

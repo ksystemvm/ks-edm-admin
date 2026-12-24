@@ -30,8 +30,8 @@ export interface LayoutNavbar {
 }
 
 export interface LayoutConfig {
-  header?: LayoutHeader;
-  navbar?: LayoutNavbar;
+  header?: LayoutHeader | null;
+  navbar?: LayoutNavbar | null;
 }
 
 export interface FeatureListViewSearchClasses {
@@ -46,19 +46,10 @@ export interface FeatureListViewSearchClasses {
 export class LayoutService {
   private bp = inject(BreakPointService);
 
-  public layoutHeader = signal<LayoutHeader>({});
-  public layoutNavbar = signal<LayoutNavbar>({});
+  public layoutHeader = signal<LayoutHeader | null>(null);
+  public layoutNavbar = signal<LayoutNavbar | null>(null);
   public isMobileMenuOpen = signal<boolean>(false);
   public isDesktopMenuOpen = signal<boolean>(true);
-
-  private DEFAULT_HEADER: LayoutHeader = {
-    title: 'Header',
-    subtitle: 'Application Detail',
-    showSearch: true,
-    showBackButton: true,
-    links: [],
-    actions: [],
-  }
 
   public lyFeatureListViewClasses = signal<FeatureListViewClasses>({})
  
@@ -82,12 +73,12 @@ export class LayoutService {
   // PROPIEDADES DEL LAYOUT HEADER
   public setLayoutHeader(config: Partial<LayoutHeader>): void {
     this.layoutHeader.set({
-      ...this.DEFAULT_HEADER,
       ...config
     });
   }
 
   public patchLayoutHeader(partial: Partial<LayoutHeader>): void {
+    if (!this.layoutHeader()) this.resetLayoutHeader();
     this.layoutHeader.update((current) => ({
       ...current,
       ...partial
@@ -95,9 +86,7 @@ export class LayoutService {
   }
 
   public resetLayoutHeader(): void {
-    this.layoutHeader.set({
-      ...this.DEFAULT_HEADER
-    });
+    this.layoutHeader.set({});
   }
 
   // PROPIEDADES DEL LAYOUT NAVBAR
@@ -108,6 +97,7 @@ export class LayoutService {
   }
 
   public patchLayoutNavbar(partial: Partial<LayoutNavbar>): void {
+    if (!this.layoutNavbar()) this.resetLayoutNavbar();
     this.layoutNavbar.update((current) => ({
       ...current,
       ...partial
@@ -120,61 +110,61 @@ export class LayoutService {
 
   // CLASSES
 
-  public reloadClasses() {
-    this.lyFeatureListViewClasses.update((current) => ({
-      ...current,
-      header: this.lyFeatureListViewHeader(),
-      headerTitle: this.lyFeatureListViewTitle(),
-      headerSubtitle: this.lyFeatureListViewSubtitle(),
-    }))
-  }
+  // public reloadClasses() {
+  //   this.lyFeatureListViewClasses.update((current) => ({
+  //     ...current,
+  //     header: this.lyFeatureListViewHeader(),
+  //     headerTitle: this.lyFeatureListViewTitle(),
+  //     headerSubtitle: this.lyFeatureListViewSubtitle(),
+  //   }))
+  // }
 
-  // -----
-  private lyFeatureListViewHeader = computed(() => {
-    if (this.bp.isFull_md() || this.bp.isFull_lg() || this.bp.isMobile_h()) {
-      return twMerge(
-        'flex flex-col gap-4 truncate',
-      )
-    }
-    else {
-      return twMerge(
-        'flex flex-col w-full gap-4 truncate items-start',
-      )
-    }
-  })
+  // // -----
+  // private lyFeatureListViewHeader = computed(() => {
+  //   if (this.bp.isFull_md() || this.bp.isFull_lg() || this.bp.isMobile_h()) {
+  //     return twMerge(
+  //       'flex flex-col gap-4 truncate',
+  //     )
+  //   }
+  //   else {
+  //     return twMerge(
+  //       'flex flex-col w-full gap-4 truncate items-start',
+  //     )
+  //   }
+  // })
 
-  // -----
-  private lyFeatureListViewTitle = computed(() => {
-    if (this.bp.isFull_lg() || this.bp.isFull_md()) {
-      return 'text-3xl font-light tracking-wide mb-1';
-    }
-    return twMerge(' text-xl font-light tracking-wide mb-1 ');
-  })
+  // // -----
+  // private lyFeatureListViewTitle = computed(() => {
+  //   if (this.bp.isFull_lg() || this.bp.isFull_md()) {
+  //     return 'text-3xl font-light tracking-wide mb-1';
+  //   }
+  //   return twMerge(' text-xl font-light tracking-wide mb-1 ');
+  // })
 
-  // -----
-  private lyFeatureListViewSubtitle = computed(() => {
-    if (this.bp.isFull_lg() || this.bp.isFull_md()) {
-      return twMerge('px-1 text-sm font-normal tracking-wider ');
-    }
-    return twMerge(' text-xs font-light  ');
-  })
+  // // -----
+  // private lyFeatureListViewSubtitle = computed(() => {
+  //   if (this.bp.isFull_lg() || this.bp.isFull_md()) {
+  //     return twMerge('px-1 text-sm font-normal tracking-wider ');
+  //   }
+  //   return twMerge(' text-xs font-light  ');
+  // })
 
 
-  // -----
-  public lyFeatureListViewSearch = computed(() => {
-    const classes: FeatureListViewSearchClasses = {
-      container: twMerge(
-        'w-full flex flex-row',
-        this.layoutFeatureListViewSearchClasses().container,
-      ),
-      formSearch: twMerge(
-        'flex-1',
-        this.layoutFeatureListViewSearchClasses().formSearch,
-      ),
+  // // -----
+  // public lyFeatureListViewSearch = computed(() => {
+  //   const classes: FeatureListViewSearchClasses = {
+  //     container: twMerge(
+  //       'w-full flex flex-row',
+  //       this.layoutFeatureListViewSearchClasses().container,
+  //     ),
+  //     formSearch: twMerge(
+  //       'flex-1',
+  //       this.layoutFeatureListViewSearchClasses().formSearch,
+  //     ),
       
-    }
-    return classes;
-  })
+  //   }
+  //   return classes;
+  // })
 
 
 

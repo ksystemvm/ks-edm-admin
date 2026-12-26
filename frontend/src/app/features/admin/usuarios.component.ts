@@ -14,6 +14,7 @@ import { ModalFormService } from '../../core/services/modal-form.service';
 import { ModalFormComponent } from '../../shared/components/modal-form/modal-form.component';
 import { CardboxComponent } from '../../shared/components/cardbox/cardbox.component';
 import { FormUsuarioComponent } from './usuarios-form.component';
+import { TooltipInfoComponent } from '../../shared/components/tooltip-info/tooltip-info.component';
 
 import { 
   FilterGroup,
@@ -24,7 +25,7 @@ import {
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, ModalFormComponent, CardboxComponent, FormUsuarioComponent],
+  imports: [CommonModule, ModalFormComponent, CardboxComponent, FormUsuarioComponent, TooltipInfoComponent],
   templateUrl: './usuarios.component.html',
 })
 export class UsuariosComponent implements OnInit {

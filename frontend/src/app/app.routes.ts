@@ -62,6 +62,7 @@ export const routes: Routes = [
               subtitle: 'Administración de Cuentas y Permisos de Usuarios',
               showSearch: true,
               showBackButton: true,
+              showTitleTooltipInfo: true,
             } satisfies Partial<LayoutHeader>,
             navbar: {
               showSearch: true,

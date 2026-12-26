@@ -1,12 +1,12 @@
 <div 
   [class]="classes().mainContainer"
-  class=""
+  class="h-dvh w-dvw"
 >
   <!-- Overlay Backdrop Móvil -->
-  @if (layoutService.isMobileMenuOpen()) {
+  @if (sLayout.isMobileMenuOpen()) {
     <div
       data-lock-scroll
-      (click)="layoutService.isMobileMenuOpen.set(false)"
+      (click)="sLayout.isMobileMenuOpen.set(false)"
       class="fixed inset-0 z-50 bg-slate-900/50 lg:hidden touch-none overscroll-contain"
       aria-hidden="true"
     ></div>
@@ -15,18 +15,18 @@
   <!-- Sidebar -->
   <aside
     class="fixed inset-y-0 left-0 z-100 bg-slate-900 text-slate-100 flex flex-col transition-transform lg:transition-all duration-300 lg:relative lg:h-dvh lg:overflow-hidden lg:ease-in-out overscroll-contain"
-    [class.-translate-x-full]="!layoutService.isMobileMenuOpen() && bp.max_w_lg()"
-    [class.w-64]="layoutService.isDesktopMenuOpen()"
-    [class.lg:w-0]="!layoutService.isDesktopMenuOpen()"
+    [class.-translate-x-full]="!sLayout.isMobileMenuOpen() && bp.max_w_lg()"
+    [class.w-64]="sLayout.isDesktopMenuOpen()"
+    [class.lg:w-0]="!sLayout.isDesktopMenuOpen()"
   >
-    <div class="w-64 h-full overflow-y-auto custom-scrollbar overscroll-contain">
+    <div class="w-64 h-full overflow-y-auto no-scrollbar lg:custom-scrollbar overscroll-contain">
       <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <span class="text-lg font-bold tracking-tight text-white">{{ bp.h_sm() && edificio() ? edificio()?.nombre : env.appTitle }}</span>
           <p class="text-[11px] text-slate-400">Gestión de Alquileres</p>
         </div>
         <button
-          (click)="layoutService.isMobileMenuOpen.set(false)"
+          (click)="sLayout.isMobileMenuOpen.set(false)"
           class="lg:hidden text-slate-400 hover:text-white text-xl"
         >
           &times;
@@ -43,7 +43,7 @@
             <a
               routerLink="/dashboard"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Dashboard Ejecutivo
@@ -51,7 +51,7 @@
             <a
               routerLink="/estado-cuenta"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Períodos y Mora
@@ -59,7 +59,7 @@
             <a
               routerLink="/movimientos"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Caja y Movimientos
@@ -76,7 +76,7 @@
             <a
               routerLink="/contratos"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Contratos y Conceptos
@@ -84,7 +84,7 @@
             <a
               routerLink="/inmuebles"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Edificio y Propiedades
@@ -92,7 +92,7 @@
             <a
               routerLink="/terceros"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Clientes y Beneficiarios
@@ -100,7 +100,7 @@
             <a
               routerLink="/tasas-cambio"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Tasas BCV / Binance
@@ -117,7 +117,7 @@
             <a
               routerLink="/usuarios"
               routerLinkActive="bg-indigo-600 text-white"
-              (click)="layoutService.isMobileMenuOpen.set(false)"
+              (click)="sLayout.isMobileMenuOpen.set(false)"
               class="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
             >
               Usuarios y Roles
@@ -151,26 +151,22 @@
   <div 
     class="flex-1 flex flex-col transition-all duration-300"
   >
-
     <div 
-      [class.translate-y-0]="isHeaderVisible()"
-      [class.translate-y-full]="!isHeaderVisible()"
       [class]="classes().headerContainer"
     >
       <!-- Header: Contenedor Principal -->
       <header 
         [class]="classes().header"
-        class="flex flex-col w-full gap-2"
+        class="flex flex-col"
       >
         <!-- Header: Sección de Título y Botones de Menú -->
         <div
-          [class]=""
-          class="flex items-center justify-between gap-2 px-4 pt-2"
+          class="flex items-center justify-between gap-2 px-4 py-2"
         >
           <!-- Botones de Menú + Título -->
           <div class="flex items-center gap-2">
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1">
 
               <!-- Header: Botón Volver -->
               @if (header()?.showBackButton) {
@@ -190,7 +186,7 @@
               <!-- Header: Botón Menú Desktop  -->
               <div class="md:items-center hidden lg:flex">
                 <button
-                  (click)="layoutService.toggleDesktopMenu()"
+                  (click)="sLayout.toggleDesktopMenu()"
                   [class]="classes().headerDesktopMenuButton || ''"
                   class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
                 >
@@ -204,13 +200,24 @@
           
 
             <!-- Header: Título -->
-            <div class="flex-1 items-center">
+            <div class="flex items-center gap-2">
               <h1 
                 [class]="classes().headerTitle"
-                class=" truncate"
+                class="truncate"
               >
                 {{ header()?.title || env.appTitle || "KSystem VM" }}
               </h1>
+              @if (header()?.showTitleTooltipInfo) {
+                <span
+                  class="text-2xl cursor-pointer hover:text-slate-700"
+                  (click)="sLayout.setShowTooltipInfo(true)"
+                >
+                  <ng-icon
+                    [name]="'heroCog'"
+                    /* class="bg-white rounded-full" */
+                  ></ng-icon>                
+                </span>
+              }
             </div>
 
           </div>
@@ -281,7 +288,7 @@
               class="flex md:items-center lg:hidden"
             >
               <button
-                (click)="layoutService.isMobileMenuOpen.set(true)"
+                (click)="sLayout.isMobileMenuOpen.set(true)"
                 [class]="classes().headerMobileMenuButton || ''"
                 class="flex items-center p-1.5 rounded-lg transition cursor-pointer"
               >
@@ -298,7 +305,7 @@
         <!-- Sección de Subtitulo  -->
         <div 
           [class]="classes().headerSubtitleSection || ''"
-          class="px-6 py-2"
+          class="px-6 py-2 hidden lg:block"
         >
           <div 
             [class]="classes().headerSubtitle || ''"
@@ -383,7 +390,7 @@
     </div>
 
     <main 
-      class="flex-1 w-full mx-auto p-2 sm:p-4 md:p-6 lg:p-8 overflow-y-auto"
+      class="flex-1 p-2 sm:p-4 md:p-6 lg:p-8"
     >
       <router-outlet />
     </main>
@@ -404,4 +411,5 @@
       }
     </footer>
   </div>
+
 </div>

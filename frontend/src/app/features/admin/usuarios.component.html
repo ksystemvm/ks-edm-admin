@@ -1,31 +1,9 @@
 <div
-  class="flex flex-col xl:flex-row-reverse gap-4"
+  class="inset-y-0"
 >
-  <!-- Resumen de Permisos por Rol -->
-  <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4 text-xs xl:max-w-72">
-    <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
-      <div class="font-bold text-indigo-900">ADMIN (Administrador)</div>
-      <p class="mt-1 text-indigo-800">
-        Control total: gestión de usuarios, gastos a beneficiarios, exoneración/prórroga de moras y anulación de movimientos.
-      </p>
-    </div>
-    <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-      <div class="font-bold text-emerald-900">OPERADOR (Gestión Diaria)</div>
-      <p class="mt-1 text-emerald-800">
-        Registro de pagos de inquilinos, emisión de cargos, importación CSV y edición de contratos, locales y clientes.
-      </p>
-    </div>
-    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <div class="font-bold text-slate-800">LECTURA (Consulta)</div>
-      <p class="mt-1 text-slate-600">
-        Visualización de indicadores, estados de cuenta, contratos y catálogos sin permisos de creación ni modificación.
-      </p>
-    </div>
-  </div>
-
-  <div class="overflow-hidden w-full">
+  <div class="">
     @if (isCardboxView()) {
-      <div class="overflow-y-auto lg:mx-auto">
+      <div class="">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           @for (usuario of usuarios(); track usuario.id) {
             <app-cardbox
@@ -42,8 +20,8 @@
         </div>
       </div>
     } @else {
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+      <div class="flex-1 w-full overflow-x-auto">
+        <table class="min-w-0 text-left text-sm">
           <thead class="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
               <th class="px-4 py-3">Usuario</th>
@@ -149,6 +127,37 @@
 
 
   }
+
+  @if (sLayout.isShowTooltipInfo()) {
+    <app-tooltip-info
+      [icon]="'heroInformationCircle'"
+      [title]="sLayout.layoutHeader()?.title || ''"
+      [description]="sLayout.layoutHeader()?.subtitle || ''"
+      (onCloseClick)="sLayout.setShowTooltipInfo(false)"
+    >
+      <div class="grid grid-cols-1 gap-4 text-sm text-left">
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+          <div class="font-bold text-indigo-900">ADMIN (Administrador)</div>
+          <p class="mt-1 text-indigo-800">
+            Control total: gestión de usuarios, gastos a beneficiarios, exoneración/prórroga de moras y anulación de movimientos.
+          </p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+          <div class="font-bold text-emerald-900">OPERADOR (Gestión Diaria)</div>
+          <p class="mt-1 text-emerald-800">
+            Registro de pagos de inquilinos, emisión de cargos, importación CSV y edición de contratos, locales y clientes.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div class="font-bold text-slate-800">LECTURA (Consulta)</div>
+          <p class="mt-1 text-slate-600">
+            Visualización de indicadores, estados de cuenta, contratos y catálogos sin permisos de creación ni modificación.
+          </p>
+        </div>
+      </div>    
+    </app-tooltip-info>
+  }
+
 
 
 </div>

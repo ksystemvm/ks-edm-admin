@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit, HostListener, DestroyRef, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit, DestroyRef, computed } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { 
   Router, 
@@ -10,7 +10,7 @@ import {
   RouterModule
 } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
 import { NgIcon } from '@ng-icons/core';
 
@@ -25,6 +25,7 @@ import { FilterDropdownComponent } from '../../shared/components/filter-dropdown
 import { DropdownMenuComponent } from '../../shared/components/dropdown-menu/dropdown-menu.component';
 import { NavbarItemLinkComponent } from '../../shared/components/navbar-item-link/navbar-item-link.component';
 import { NavbarItemActionComponent } from '../../shared/components/navbar-item-action/navbar-item-action.component';
+import { TooltipInfoComponent, TooltipInfoClasses } from '../../shared/components/tooltip-info/tooltip-info.component';
 
 import { Edificio } from '../../core/models/api.models';
 import { environment } from '../../../environments/environment';
@@ -35,6 +36,7 @@ export interface LayoutMainViewClasses {
   headerContainer?: string;
   headerBackButton?: string;
   headerTitle?: string;
+  headerSubtitleInfoButton?: string;
   headerSubtitleSection?: string;
   headerSubtitle?: string;
   headerDesktopMenuButton?: string;
@@ -68,7 +70,7 @@ export class MainLayoutComponent implements OnInit {
   private location = inject(Location);
   private viewport = inject(ViewportService);
   
-  public layoutService = inject(LayoutService);
+  public sLayout = inject(LayoutService);
   public readonly auth = inject(AuthService);
   public readonly bp = inject(BreakPointService);
   public readonly maestrosService = inject(MaestrosService);
@@ -79,16 +81,14 @@ export class MainLayoutComponent implements OnInit {
 
   public classes = signal<LayoutMainViewClasses>({});
 
-  public header = this.layoutService.layoutHeader;
-  public navbar = this.layoutService.layoutNavbar;
+  public header = this.sLayout.layoutHeader;
+  public navbar = this.sLayout.layoutNavbar;
   public isHeaderVisible = signal<boolean>(true);
   public isNavbarVisible = signal<boolean>(true);
-  private lastScrollY = 0;
-  private readonly scrollThreshold = 10;
 
   ngOnInit(): void {
     this.setClasses();
-    this.layoutService.setDesktopMenuOpen();
+    this.sLayout.setDesktopMenuOpen();
     this.syncLayoutWithRoute();
     this.router.events
       .pipe(
@@ -97,65 +97,10 @@ export class MainLayoutComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((layoutData) => {
-        this.layoutService.setLayoutHeader(layoutData?.header || {});
-        this.layoutService.setLayoutNavbar(layoutData?.navbar || {});
+        this.sLayout.setLayoutHeader(layoutData?.header || {});
+        this.sLayout.setLayoutNavbar(layoutData?.navbar || {});
       });    
     this.cargarDatos();
-  }
-
-  @HostListener('window:scroll')
-  public onWindowScroll(): void {
-    const currentScrollY = window.scrollY;
-
-    if (currentScrollY <= 60) {
-      this.isHeaderVisible.set(true);
-      this.isNavbarVisible.set(true);
-      this.lastScrollY = currentScrollY;
-      return;
-    }
-
-    const diff = currentScrollY + this.lastScrollY;
-
-    if (Math.abs(diff) < this.scrollThreshold) {
-      return;
-    }
-
-    if (diff > 0) {
-      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
-      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
-    } else {
-      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
-      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
-    }
-
-    this.lastScrollY = currentScrollY;
-  }
-
-  public onContainerScroll(event: Event): void {
-    const target = event.target as HTMLElement;
-    const currentScrollY = target.scrollTop;
-    if (currentScrollY <= 60) {
-      this.isHeaderVisible.set(true);
-      this.isNavbarVisible.set(true);
-      this.lastScrollY = currentScrollY;
-      return;
-    }
-
-    const diff = currentScrollY + this.lastScrollY;
-
-    if (Math.abs(diff) < this.scrollThreshold) {
-      return;
-    }
-
-    if (diff > 0) {
-      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
-      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
-    } else {
-      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
-      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
-    }
-
-    this.lastScrollY = currentScrollY;
   }
 
   cargarDatos(): void {
@@ -169,8 +114,8 @@ export class MainLayoutComponent implements OnInit {
   private syncLayoutWithRoute(): void {
     const layoutData = this.getDeepestRouteData();
     if (layoutData) {
-      this.layoutService.setLayoutHeader(layoutData?.header ?? {});
-      this.layoutService.setLayoutNavbar(layoutData?.navbar ?? {});
+      this.sLayout.setLayoutHeader(layoutData?.header ?? {});
+      this.sLayout.setLayoutNavbar(layoutData?.navbar ?? {});
     }
   }
 
@@ -189,14 +134,11 @@ export class MainLayoutComponent implements OnInit {
   public setClasses() {
     this.classes.set({
       mainContainer: twMerge(
-        ' h-dvh w-dvw flex ',
+        '  ',
         ' bg-slate-100 dark:bg-slate-800 font-roboto',
       ),
       headerContainer: twMerge(
-        ' sticky top-0 z-30 transition-all duration-300 ease-in-out ',
-        this.isCompactHeader() ? 'py-1.5' : 'py-0',
-        this.isNavbarVisible() ? 'translate-y-0' : '-translate-y-full'
-
+        ' sticky top-0 z-30 ',
       ),
       header: twMerge(
         ' bg-amber-500 dark:bg-slate-900 ',
@@ -232,7 +174,7 @@ export class MainLayoutComponent implements OnInit {
       ),
       navbar: twMerge(
         ' bg-slate-200 dark:bg-slate-800 '
-      )
+      ),
     })
     
   }
@@ -253,6 +195,7 @@ export class MainLayoutComponent implements OnInit {
   public readonly isCompactHeader = computed<boolean>(() => {
     return this.viewport.isHeightBelow(500);
   });  
+
 
 
 }

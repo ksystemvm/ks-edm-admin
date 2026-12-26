@@ -13,6 +13,7 @@ export interface LayoutHeader {
   subtitle?: string;
   showSearch?: boolean;
   showFilters?: boolean;
+  showTitleTooltipInfo?: boolean;
   showBackButton?: boolean;
   hiddenBarOnScroll?: boolean;
   links?: NavbarItemLink[];
@@ -50,6 +51,7 @@ export class LayoutService {
   public layoutNavbar = signal<LayoutNavbar | null>(null);
   public isMobileMenuOpen = signal<boolean>(false);
   public isDesktopMenuOpen = signal<boolean>(true);
+  public isShowTooltipInfo = signal<boolean>(false);
 
   public lyFeatureListViewClasses = signal<FeatureListViewClasses>({})
  
@@ -106,6 +108,10 @@ export class LayoutService {
 
   public resetLayoutNavbar(): void {
     this.layoutHeader.set({});
+  }
+
+  public setShowTooltipInfo(show: boolean = true): void {
+    this.isShowTooltipInfo.set(show);
   }
 
   // CLASSES

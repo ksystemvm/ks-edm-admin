@@ -10,7 +10,14 @@ import {
   heroChevronLeft,
   heroBars3,
   heroPlus,
+  heroInformationCircle,
+  heroCog,
+  heroCog6Tooth,
 } from '@ng-icons/heroicons/outline';
+import {
+  heroInformationCircleSolid,
+  heroCogSolid,
+} from '@ng-icons/heroicons/solid'
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,7 +30,11 @@ export const appConfig: ApplicationConfig = {
       heroChevronLeft, 
       heroBars3,
       heroPlus,
-      
+      heroInformationCircle,
+      heroInformationCircleSolid,
+      heroCogSolid,
+      heroCog,
+      heroCog6Tooth,
     })
   ],
 };

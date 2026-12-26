@@ -8,7 +8,8 @@ import { SearchService } from '../../core/services/search.service';
 import { LayoutService } from '../../core/services/layout.service';
 import { ViewportService } from '../../core/services/viewport.service';
 import { BreakPointService } from '../../core/services/break-point.service';
-import { UsuariosService, Usuario, UsuarioPayload } from '../../core/services/usuarios.service';
+import { UsuariosService, Usuario } from '../../core/services/usuarios.service';
+import { ModalFormService } from '../../core/services/modal-form.service';
 
 import { ModalFormComponent } from '../../shared/components/modal-form/modal-form.component';
 import { CardboxComponent } from '../../shared/components/cardbox/cardbox.component';
@@ -28,26 +29,26 @@ import {
 })
 export class UsuariosComponent implements OnInit {
   private router = inject(Router);
-  private search = inject(SearchService);
-  private layoutService = inject(LayoutService);
 
-  private auth = inject(AuthService);
-  private usuariosService = inject(UsuariosService);
+  private sSearch = inject(SearchService);
+  private sLayout = inject(LayoutService);
+  private sAuth = inject(AuthService);
+  private sUsuarios = inject(UsuariosService);
+  private sModalForm = inject(ModalFormService);
 
   public bp = inject(BreakPointService);
   public vp = inject(ViewportService);
 
-  readonly usuarios = signal<Usuario[]>([]);
-  readonly isModalOpen = signal(false);
-  public userId = signal<number | null>(null);
+  public readonly usuarios = signal<Usuario[]>([]);
   
   public user = signal<Usuario | null>(null);
-  public isEditMode = signal<boolean>(false);
-  public isLoading = signal<boolean>(false);
-  public serverError = signal<string>('');
-  public successMessage = signal<string>('');
+  public userId = signal<number | null>(null);
+  public isModalOpen = signal<boolean>(false);
   public isCardboxView = signal<boolean>(false);
   public isPanelVisible = signal<boolean>(true);
+
+  public modalDescription = this.sModalForm.modalDescription;
+
   private lastScrollY = 0;
   private readonly scrollThreshold = 10; 
 
@@ -96,7 +97,7 @@ export class UsuariosComponent implements OnInit {
         },
         {
           id: 'operator',
-          label: 'Operadores',
+          label: 'Operadores Administrativos',
           value: 'OPERADOR',
         },
         {
@@ -109,10 +110,10 @@ export class UsuariosComponent implements OnInit {
   ])
 
   ngOnInit(): void {
-    this.loadingUsers();
+    this.loadUsers();
     this.setCardboxView();
-    if (this.auth.getUserRole().role === "OPERADOR") {
-      this.layoutService.patchLayoutNavbar({
+    if (this.sAuth.getUserRole().role === "OPERADOR") {
+      this.sLayout.patchLayoutNavbar({
         actions: [
           {
             id: 'addNewUserAction',
@@ -120,17 +121,17 @@ export class UsuariosComponent implements OnInit {
             icon: 'heroPlus',
             roles: ['ADMIN','OPERADOR'],
             customClasses: {},
-            onClick: () => this.openUserModal()
+            onClick: () => this.openModal()
           }
         ]
       });
     }
-    this.layoutService.patchLayoutHeader({
+    this.sLayout.patchLayoutHeader({
       actions: [
         {
           id: 'toogleViewCardbox',
           icon: this.isCardboxView() ? 'heroSquares2x2' : 'heroTableCells',
-          onClick: this.toggleView,
+          onClick: () => this.toggleView(),
           variant: 'secondary',
           customClasses: {
             button: twMerge(' px-2 py-2 '),
@@ -140,28 +141,76 @@ export class UsuariosComponent implements OnInit {
     })
   }
 
-  loadingUsers(): void {
-    this.usuariosService
+  // ===== PRIVATE METHODS =====
+
+  private loadUsers(): void {
+    this.sModalForm.isLoading.set(true);
+    this.sUsuarios
       .getUsers({
         search: this.queryRequest().search || '',
         resolveForwardRef: this.getFilter(),
         page_size: 200,
       })
       .subscribe((res) => this.usuarios.set(res.results));
+
+    this.sModalForm.isLoading.set(false);
+    this.sModalForm.msgSuccess.set('');
+    this.sModalForm.msgError.set('');
+    this.sModalForm.isEditMode.set(false);
   }
 
-  openUserModal(u?: Usuario): void {
-    this.successMessage.set('');
-    this.serverError.set('');
-    if (u) {
-      this.userId.set(u.id);
-      this.user.set(u);
+  private setCardboxView(value?: boolean): void {
+    if (value !== undefined) {
+      this.isCardboxView.set(value);
+      return;
+    }
+    else if ((this.vp.isMobile() && this.vp.isPortrait())) {
+      this.isCardboxView.set(true);
+      return;
+    }
+    this.isCardboxView.set(false);
+  }
+
+  private setFormSettings(): void {
+    this.sModalForm.modalTitle.set('Usuario del Sistema');
+    if (this.sModalForm.isEditMode()) {
+      this.sModalForm.modalDescription.set('Edición de Usuario');
+      return;
+    }
+    this.sModalForm.modalDescription.set('Nuevo Registro de Usuario');
+  }
+
+
+  // ===== PUBLIC METHODS =====
+
+  public openModal(user?: Usuario): void {
+    this.sModalForm.msgSuccess.set('');
+    this.sModalForm.msgError.set('');
+    if (user) {
+      this.userId.set(user.id);
+      this.user.set(user);
     } else {
       this.userId.set(null);
       this.user.set(null);
     }
+    this.setFormSettings();
     this.isModalOpen.set(true);
   }
+
+  public closeModal(): void {
+    this.isModalOpen.set(false);
+  }
+
+  public toggleView(): void {
+    this.isCardboxView.update((current) => !current);
+  }
+
+  public onFormLoad(): void {
+    console.log('Usuarios -> onFormLoad');
+    this.setFormSettings();
+  }
+
+
 
   // guardar(): void {
   //   if (!this.formularioValido()) return;
@@ -224,25 +273,8 @@ export class UsuariosComponent implements OnInit {
     return user.username;
   }
 
-  public toggleView(): void {
-    this.isCardboxView.update((current) => !current);
-  }
 
-  public closeModal(): void {
-    this.isModalOpen.set(false);
-  }
 
-  public setCardboxView(value?: boolean): void {
-    if (value !== undefined) {
-      this.isCardboxView.set(value);
-      return;
-    }
-    else if ((this.vp.isMobile() && this.vp.isPortrait())) {
-      this.isCardboxView.set(true);
-      return;
-    }
-    this.isCardboxView.set(false);
-  }
 
 }
 

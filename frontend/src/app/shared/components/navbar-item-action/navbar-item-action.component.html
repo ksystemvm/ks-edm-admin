@@ -6,7 +6,7 @@
   [icon]="icon()"
   [label]="label()"
   [labelOnLoading]="labelOnLoading()"
-  (onClick)="itemForUserRole() ? onClickEvent() : ''"
+  (onClick)="itemForUserRole() ? onClickEvent(() => $event) : ''"
   [customClasses]="classes()"
 >
 </app-button>

@@ -2,7 +2,7 @@
   [id]="id()"
   [type]="type()"
   [disabled]="isDisabled() || isLoading()"
-  (click)="onClickEvent()"
+  (click)="onClickEvent(() => $event)"
   [class]="classes().button || ''"
 >
   @if (isLoading()) {

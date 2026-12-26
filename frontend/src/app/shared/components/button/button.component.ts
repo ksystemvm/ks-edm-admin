@@ -50,12 +50,12 @@ export class ButtonComponent implements OnInit {
   public labelOnLoading = input<string>('');
   public customClasses = input<ButtonClasses>({});
 
-  public onClick = output<void>();
+  public onClick = output<() => void>();
 
   public classes = signal<ButtonClasses>({});
 
   ngOnInit(): void {
-    this.setButtonClasses();
+    this.setClasses();
   }
 
   private sizeClasses(size?: ButtonSize): string { 
@@ -124,7 +124,7 @@ export class ButtonComponent implements OnInit {
     return buttonVariant[variant ? variant : 'primary']
   }
 
-  readonly setButtonClasses = computed(() => {
+  public setClasses() {
     this.classes.set({
       button: twMerge(
         ' inline-flex items-center justify-center ',
@@ -145,11 +145,11 @@ export class ButtonComponent implements OnInit {
 
       ),
     })
-  });
+  }
 
-  onClickEvent(): void {
+  onClickEvent(event: () => void): void {
     if (!this.isDisabled() && !this.isLoading()) {
-      this.onClick.emit()
+      this.onClick.emit(event);
     }
   }
 

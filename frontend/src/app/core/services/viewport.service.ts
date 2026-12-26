@@ -144,6 +144,8 @@ export class ViewportService {
    * Checks whether current usable height is below a component-specific threshold.
    */
   public isHeightBelow(maxHeightPx: number): boolean {
+    console.log('H:', this.height());
+    console.log('W:', this.width());
     return this.height() < maxHeightPx;
   }
 

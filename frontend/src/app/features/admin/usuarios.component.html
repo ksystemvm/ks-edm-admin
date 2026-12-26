@@ -35,7 +35,7 @@
               [badgeVariant]="usuario.role === 'ADMIN' ? 'emerald' : usuario.role === 'OPERADOR' ? 'indigo' : 'amber' "
               [hoverable]="true"
               [clickable]="true"
-              (cardClick)="openUserModal(usuario)"
+              (cardClick)="openModal(usuario)"
             >
             </app-cardbox>
           }
@@ -59,7 +59,7 @@
               <tr class="hover:bg-slate-50" [class.opacity-60]="!u.is_active">
                 <td class="px-4 py-3 font-bold text-slate-900">
                   {{ u.username }}
-                  @if (u.id === auth.currentUser()?.id) {
+                  @if (u.id === sAuth.currentUser()?.id) {
                     <span class="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
                       Tú
                     </span>
@@ -92,12 +92,12 @@
                 </td>
                 <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
                   <button
-                    (click)="openUserModal(u)"
+                    (click)="openModal(u)"
                     class="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     Editar
                   </button>
-                  @if (u.id !== auth.currentUser()?.id) {
+                  @if (u.id !== sAuth.currentUser()?.id) {
                     <button
                       
                       class="rounded border px-2.5 py-1 text-xs font-semibold"
@@ -128,25 +128,20 @@
   <!-- Modal Crear / Editar Usuario -->
   @if (isModalOpen()) {
     <app-modal-form
-      [title]="'Usuario del Sistema'"
-      [description]="isEditMode() && userId()
-        ? 'Edición de Usuario'
-        : 'Nuevo Registro de Usuario'"
+      [title]="sModalForm.modalTitle()"
+      [description]="modalDescription()"
       (onCloseClick)="closeModal()"
     >
       <div [class]="" class="p-6 space-y-4">
-        @if (serverError()) {
+        @if (sModalForm.msgError()) {
           <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-            {{ serverError() }}
+            {{ sModalForm.msgError() }}
           </div>
         }
 
         <app-form-usuario
           [user]="user()"
-          (isEditMode)="isEditMode.set($event)"
-          (isLoading)="isLoading.set($event)"
-          (serverError)="serverError.set($event)"
-          (successMessage)="successMessage.set($event)"
+          (onFormLoad)="onFormLoad()"
         ></app-form-usuario>
 
       </div>

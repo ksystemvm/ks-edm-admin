@@ -84,7 +84,7 @@ export class MainLayoutComponent implements OnInit {
   public isHeaderVisible = signal<boolean>(true);
   public isNavbarVisible = signal<boolean>(true);
   private lastScrollY = 0;
-  private readonly scrollThreshold = 10; // Píxeles mínimos para disparar el cambio
+  private readonly scrollThreshold = 10;
 
   ngOnInit(): void {
     this.setClasses();
@@ -121,11 +121,11 @@ export class MainLayoutComponent implements OnInit {
     }
 
     if (diff > 0) {
-      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
-      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
+      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
+      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
     } else {
-      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
-      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
+      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
+      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
     }
 
     this.lastScrollY = currentScrollY;
@@ -148,11 +148,11 @@ export class MainLayoutComponent implements OnInit {
     }
 
     if (diff > 0) {
-      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
-      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
+      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(false);}
+      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(false);}
     } else {
-      if (this.header().hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
-      if (this.navbar().hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
+      if (this.header() !== null && this.header()!.hiddenBarOnScroll === true) {this.isHeaderVisible.set(true);}
+      if (this.navbar() !== null && this.navbar()!.hiddenBarOnScroll === true) {this.isNavbarVisible.set(true);}
     }
 
     this.lastScrollY = currentScrollY;
@@ -168,8 +168,10 @@ export class MainLayoutComponent implements OnInit {
 
   private syncLayoutWithRoute(): void {
     const layoutData = this.getDeepestRouteData();
-    this.layoutService.setLayoutHeader(layoutData?.header ?? {});
-    this.layoutService.setLayoutNavbar(layoutData?.navbar ?? {});
+    if (layoutData) {
+      this.layoutService.setLayoutHeader(layoutData?.header ?? {});
+      this.layoutService.setLayoutNavbar(layoutData?.navbar ?? {});
+    }
   }
 
   private getDeepestRouteData(): Partial<LayoutConfig> | undefined {
@@ -192,7 +194,7 @@ export class MainLayoutComponent implements OnInit {
       ),
       headerContainer: twMerge(
         ' sticky top-0 z-30 transition-all duration-300 ease-in-out ',
-        this.isCompactHeader() ? 'py-1.5' : 'py-3',
+        this.isCompactHeader() ? 'py-1.5' : 'py-0',
         this.isNavbarVisible() ? 'translate-y-0' : '-translate-y-full'
 
       ),
@@ -248,12 +250,9 @@ export class MainLayoutComponent implements OnInit {
     return '';
   })
 
-  public readonly isCompactHeader = computed<boolean>(() =>
-    this.viewport.isHeightBelow(500)
-  );  
+  public readonly isCompactHeader = computed<boolean>(() => {
+    return this.viewport.isHeightBelow(500);
+  });  
 
-  private setHeaderVisible() {
-    if (this.header())
-  }
 
 }

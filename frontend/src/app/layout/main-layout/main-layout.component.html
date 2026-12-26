@@ -173,7 +173,7 @@
             <div class="flex items-center gap-1 shrink-0">
 
               <!-- Header: Botón Volver -->
-              @if (header().showBackButton) {
+              @if (header()?.showBackButton) {
                 <button
                   type="button"
                   (click)="goBack()"
@@ -209,7 +209,7 @@
                 [class]="classes().headerTitle"
                 class=" truncate"
               >
-                {{ header().title || env.appTitle || "KSystem VM" }}
+                {{ header()?.title || env.appTitle || "KSystem VM" }}
               </h1>
             </div>
 
@@ -219,9 +219,9 @@
             <div class="flex items-center gap-2">
 
               <!-- Header: Links -->
-              @if (header().links) {
+              @if (header()?.links) {
                 <div class="flex items-center gap-2">
-                  @for (link of header().links; track link.route) {
+                  @for (link of header()?.links; track link.route) {
                     <app-navbar-item-link
                       [id]="link.id || ''"
                       [label]="link.label || ''"
@@ -234,9 +234,9 @@
               }
 
               <!-- Header: Actions -->
-              @if (header().actions) {
+              @if (header()?.actions) {
                 <div class="flex items-center gap-2">
-                  @for (action of header().actions; track action.label) {
+                  @for (action of header()?.actions; track action.label) {
                     <app-navbar-item-action
                       [id]="action.id || ''"
                       [type]="action.type || 'button'"
@@ -246,16 +246,16 @@
                       [isLoading]="action.isLoading || false"
                       [labelOnLoading]="action.labelOnLoading || ''"
                       [customClasses]="action.customClasses || {}"
-                      (onClick)="action.onClick"
+                      (onClick)="action.onClick?.()"
                     ></app-navbar-item-action>
                   }
                 </div>
               }
 
               <!-- Header: Dropdown Menus -->
-              @if (header().dropdownMenus) {
+              @if (header()?.dropdownMenus) {
                 <div class="flex items-center gap-2">
-                  @for (ddmenu of header().dropdownMenus; track ddmenu.label) {
+                  @for (ddmenu of header()?.dropdownMenus; track ddmenu.label) {
                     @if ((bp.isMobile() && ddmenu.showInMobile) || bp.isMobile_h() || bp.max_w_lg()) {
                       <app-dropdown-menu
                         [align]="ddmenu.align || 'right'"
@@ -304,9 +304,9 @@
             [class]="classes().headerSubtitle || ''"
             class="flex-1"
           >
-            @if (header().subtitle) {
+            @if (header()?.subtitle) {
               <p class="text-xs font-medium block ">
-                {{ header().subtitle }}
+                {{ header()?.subtitle }}
               </p>
             }
           </div>        
@@ -314,16 +314,16 @@
       </header>
 
       <!-- Navbar: Contenedor Principal -->
-      @if (navbar().actions || navbar().dropdownMenus || navbar().links || navbar().showFilters || navbar().showSearch) {
+      @if (navbar()?.actions || navbar()?.dropdownMenus || navbar()?.links || navbar()?.showFilters || navbar()?.showSearch) {
       <div
         [class]="classes().navbar"
         class="px-6 py-2 shadow-md shadow-slate-400/40"
       >
         <div class="flex items-center justify-between">
 
-          @if (navbar().links) {
+          @if (navbar()?.links) {
             <div class="flex items-center gap-4 flex-1">
-              @for (link of navbar().links; track link.route) {
+              @for (link of navbar()?.links; track link.route) {
                 <app-navbar-item-link
                   [id]="link.id || ''"
                   [label]="link.label || ''"
@@ -336,7 +336,7 @@
 
           <div class="flex items-center gap-2 flex-2">
             <!-- Buscador Condicional -->
-            @if (navbar().showSearch) {
+            @if (navbar()?.showSearch) {
               <div class="flex-1">
                 <app-dynamic-input
                   type="search"
@@ -346,7 +346,7 @@
               </div>
             }
 
-            @if (navbar().showFilters) {
+            @if (navbar()?.showFilters) {
               <div class="flex-2">
                 <app-filter-dropdown
                   [initialValues]="{}"
@@ -357,9 +357,9 @@
 
           </div>
 
-          @if (navbar().actions) {
+          @if (navbar()?.actions) {
             <div class="flex items-center gap-4">
-              @for (action of navbar().actions; track action.onClick) {
+              @for (action of navbar()?.actions; track action.onClick) {
                 <app-navbar-item-action
                   [id]="action.id || ''"
                   [type]="action.type || 'button'"
@@ -369,7 +369,7 @@
                   [isLoading]="action.isLoading || false"
                   [labelOnLoading]="action.labelOnLoading || ''"
                   [customClasses]="action.customClasses || {}"
-                  (onClick)="action.onClick"
+                  (onClick)="action.onClick?.()"
                 ></app-navbar-item-action>
               }
             </div>

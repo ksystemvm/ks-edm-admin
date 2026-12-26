@@ -17,6 +17,7 @@ import { UsuariosService, Usuario, UsuarioPayload } from '../../core/services/us
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { DynamicInputComponent, AutocompleteOption } from '../../shared/components/dynamic-input/dynamic-input.component';
 import { CheckboxComponent } from '../../shared/components/checkbox/checkbox.component';
+import { ModalFormService } from '../../core/services/modal-form.service';
 
 
 @Component({
@@ -27,19 +28,14 @@ import { CheckboxComponent } from '../../shared/components/checkbox/checkbox.com
 })
 export class FormUsuarioComponent implements OnInit {
   private fb = inject(FormBuilder);
-
-  private auth = inject(AuthService);
-  private usuariosService = inject(UsuariosService);
+  private sAuth = inject(AuthService);
+  private sUsuarios = inject(UsuariosService);
+  private sModalForm = inject(ModalFormService);
 
   public bp = inject(BreakPointService);
 
   public user = input<Usuario | null>(null);
-
-  public isEditMode = output<boolean>();
-  public isLoading = output<boolean>();
-  public serverError = output<string>();
-  public successMessage = output<string>();
-
+  public onFormLoad = output();
   public id = signal<number | null>(null);
 
   public userForm = this.fb.group(
@@ -66,9 +62,24 @@ export class FormUsuarioComponent implements OnInit {
   ngOnInit(): void {
     const user = this.user();
     if (user) {
+      console.log('UserForm -> Usuario:', this.user());
       this.id.set(user.id);
       this.fetchUserById();
     }
+    this.setEditMode();
+    this.onFormLoad.emit();
+  }
+
+  // ===== PRIVATE METHODS =====
+
+  private setEditMode(): void {
+    if (this.user() && this.id()) {
+      this.sModalForm.setIsEditMode(true);
+      console.log(this.sModalForm.isEditMode() ? 'EditMode: true' : 'EditMode: false')
+      return;
+    }
+    this.sModalForm.setIsEditMode(false);
+    console.log(this.sModalForm.isEditMode() ? 'EditMode: true' : 'EditMode: false')
   }
 
   private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -78,6 +89,9 @@ export class FormUsuarioComponent implements OnInit {
     if (!password || !confirmPassword) return null;
     return password === confirmPassword ? null : { passwordMismatch: true };
   }
+
+
+  // ===== PUBLIC METHODS =====
 
   public getErrorMessage(controlName: string): string {
     const control = this.userForm.get(controlName);
@@ -92,7 +106,7 @@ export class FormUsuarioComponent implements OnInit {
     else if (controlName === 'password_confirm' && this.userForm.hasError('passwordMismatch')) {
       msg = 'Passwords do not match.';
     }
-    this.setServerError(msg);   
+    this.sModalForm.setMessageError(msg);
     return msg;
   }
 
@@ -102,9 +116,9 @@ export class FormUsuarioComponent implements OnInit {
       return;
     }
 
-    this.setIsLoading(true);
-    this.setServerError('');
-    this.setSuccessMessage('');
+    this.sModalForm.setIsLoading(true);
+    this.sModalForm.setMessageError('');
+    this.sModalForm.setMessageSuccess('');
 
     const { 
       username, 
@@ -130,21 +144,21 @@ export class FormUsuarioComponent implements OnInit {
 
     console.log('Register payload:', payload);
 
-    this.usuariosService.createUser(payload).subscribe({
+    this.sUsuarios.createUser(payload).subscribe({
       next: () => {
-        this.setIsLoading(false);
-        this.setSuccessMessage('Usuario creado exitosamente!');
+        this.sModalForm.setIsLoading(false);
+        this.sModalForm.setMessageSuccess('Usuario creado exitosamente!');
         this.userForm.reset();
       },
       error: (err) => {
-        this.setIsLoading(false);
-        this.setServerError(err.error?.detail || 'No se pudo completar el registro del Usuario.');
+        this.sModalForm.setIsLoading(false);
+        this.sModalForm.setMessageError(err.error?.detail || 'No se pudo completar el registro del Usuario.');
       }
     });
   }
 
   public loadUser(record: Usuario): void {
-    this.setIsEditMode();
+    this.sModalForm.setIsEditMode(true);
 
     this.userForm.patchValue({
       username: record.username,
@@ -169,16 +183,16 @@ export class FormUsuarioComponent implements OnInit {
   public fetchUserById(id?: number): void {
     const userId = id || this.id();
     if (userId) {
-      this.setIsLoading(true);
-      this.usuariosService.getUserById(userId).subscribe({
+      this.sModalForm.setIsLoading(true);
+      this.sUsuarios.getUserById(userId).subscribe({
         next: (record) => {
-          this.loadUser(record); 
-          this.setIsLoading(false);
+          this.loadUser(record);
+          this.sModalForm.setIsLoading(false);
         },
         error: (err) => {
-          this.setIsLoading(false);
+          this.sModalForm.setIsLoading(false);
           console.log(err);
-          this.setServerError(err.error?.detail);
+          this.sModalForm.setMessageError(err.error?.detail);
         },
       });
     }
@@ -194,24 +208,13 @@ export class FormUsuarioComponent implements OnInit {
     return is_active;
   }
 
-  public setIsEditMode() {
-    if (this.user() && this.id()) {
-      this.isEditMode.emit(true);
-    }
-    this.isEditMode.emit(false);
-  }
+  
 
-  public setIsLoading(value: boolean = true) {
-    this.isLoading.emit(value);
-  }
+  
 
-  public setServerError(msg: string = '') {
-    this.serverError.emit(msg);
-  }
 
-  public setSuccessMessage(msg: string = '') {
-    this.successMessage.emit(msg);
-  }
 
 }
+
+
 

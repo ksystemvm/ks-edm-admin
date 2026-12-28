@@ -73,6 +73,26 @@ export const routes: Routes = [
                   roles: ['ADMIN'],
                   route:'/usuarios/permisos' 
                 },
+                { 
+                  label: 'Permisos y Roles de Usuario', 
+                  roles: ['ADMIN'],
+                  route:'/usuarios/permisos1' 
+                },
+                { 
+                  label: 'Permisos y Roles de Usuario', 
+                  roles: ['ADMIN'],
+                  route:'/usuarios/permisos2' 
+                },
+                { 
+                  label: 'Permisos y Roles de Usuario', 
+                  roles: ['ADMIN'],
+                  route:'/usuarios/permisos3' 
+                },
+                { 
+                  label: 'Permisos y Roles de Usuario', 
+                  roles: ['ADMIN'],
+                  route:'/usuarios/permisos4' 
+                },
               ],
               actions: [
               ]

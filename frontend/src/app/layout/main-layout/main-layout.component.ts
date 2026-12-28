@@ -19,11 +19,12 @@ import { MaestrosService, MaestrosEndpoints } from '../../core/services/maestros
 import { BreakPointService } from '../../core/services/break-point.service';
 import { ViewportService } from '../../core/services/viewport.service';
 import { LayoutService, LayoutConfig, LayoutHeader, LayoutNavbar } from '../../core/services/layout.service';
+import { SearchService } from '../../core/services/search.service';
 
 import { DynamicInputComponent } from '../../shared/components/dynamic-input/dynamic-input.component';
 import { FilterDropdownComponent } from '../../shared/components/filter-dropdown/filter-dropdown.component';
 import { DropdownMenuComponent } from '../../shared/components/dropdown-menu/dropdown-menu.component';
-import { NavbarItemLinkComponent } from '../../shared/components/navbar-item-link/navbar-item-link.component';
+import { NavbarItemLinkComponent, NavbarItemLinkClasses } from '../../shared/components/navbar-item-link/navbar-item-link.component';
 import { NavbarItemActionComponent } from '../../shared/components/navbar-item-action/navbar-item-action.component';
 import { TooltipInfoComponent, TooltipInfoClasses } from '../../shared/components/tooltip-info/tooltip-info.component';
 
@@ -68,9 +69,11 @@ export class MainLayoutComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private location = inject(Location);
-  private viewport = inject(ViewportService);
+  private sViewport = inject(ViewportService);
   
   public sLayout = inject(LayoutService);
+  public sSearch = inject(SearchService);
+
   public readonly auth = inject(AuthService);
   public readonly bp = inject(BreakPointService);
   public readonly maestrosService = inject(MaestrosService);
@@ -134,16 +137,17 @@ export class MainLayoutComponent implements OnInit {
   public setClasses() {
     this.classes.set({
       mainContainer: twMerge(
-        '  ',
-        ' bg-slate-100 dark:bg-slate-800 font-roboto',
+        // ' bg-slate-100 dark:bg-slate-800 ',
+        ' font-roboto '
       ),
       headerContainer: twMerge(
         ' sticky top-0 z-30 ',
+        ' bg-amber-500 ',
       ),
       header: twMerge(
         ' bg-amber-500 dark:bg-slate-900 ',
-        ' border-b border-slate-200 dark:border-slate-700 ',
-        ' shadow-xs ',
+        // ' border-b border-slate-200 dark:border-slate-700 ',
+        // ' shadow-xs ',
         // this.headerClass(),
       ),
       headerBackButton: twMerge(
@@ -173,29 +177,49 @@ export class MainLayoutComponent implements OnInit {
         ' text-olive-300'
       ),
       navbar: twMerge(
-        ' bg-slate-200 dark:bg-slate-800 '
+        '  '
       ),
     })
     
   }
 
-  private headerTitleClasses = computed(() => {
-    if (this.viewport.isDesktop()) {
+  public headerTitleClasses = computed(() => {
+    if (this.sViewport.isDesktop()) {
       return twMerge(' font-light text-3xl ')
     }
-    else if (this.viewport.isTablet()) {
+    else if (this.sViewport.isTablet()) {
       return twMerge(' font-light text-3xl ')
     }
-    else if (this.viewport.isMobile()) {
+    else if (this.sViewport.isMobile()) {
       return twMerge(' font-semibold text-xl ')
     }
     return '';
-  })
+  });
+
+  public navbarLinksClasses = computed(() => {
+    const linkClasses: NavbarItemLinkClasses = {
+      itemLinkContainer: twMerge(
+        '  '
+      ),
+      itemLinkActive: twMerge(
+        ' bg-amber-600 '
+      ),
+      itemLinkBase: twMerge(
+        ' px-2 py-3  hover:bg-amber-600/60 rounded-md '
+      ),
+      label: twMerge(
+        ' text-slate-800 text-xs font-semibold text-nowrap'
+      )
+    }
+    return linkClasses;
+  });
 
   public readonly isCompactHeader = computed<boolean>(() => {
-    return this.viewport.isHeightBelow(500);
+    return this.sViewport.isHeightBelow(500);
   });  
 
-
+  public onSearchChanged(value: string): void {
+    this.sSearch.searchTerm.set(value);
+  }
 
 }

@@ -13,6 +13,8 @@ export interface FilterGroup {
 
 export type FilterState = Record<string, string | string[] | boolean>;
 
+export type QueryParams = Record<string, string>;
+
 export interface QueryRequestType {
   search?: string;
   filters?: FilterState;

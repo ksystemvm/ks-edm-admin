@@ -1,11 +1,10 @@
 <div 
   [class]="classes().mainContainer"
-  class="h-dvh w-dvw"
+  class="h-dvh w-dvw flex"
 >
   <!-- Overlay Backdrop Móvil -->
   @if (sLayout.isMobileMenuOpen()) {
-    <div
-      data-lock-scroll
+    <div data-lock-scroll
       (click)="sLayout.isMobileMenuOpen.set(false)"
       class="fixed inset-0 z-50 bg-slate-900/50 lg:hidden touch-none overscroll-contain"
       aria-hidden="true"
@@ -68,7 +67,7 @@
         </div>
 
         <!-- Maestros y Catálogos -->
-        <div>
+        <div aria-label="Enlaces del Menú Sidebar">
           <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Maestros e Inmuebles
           </p>
@@ -148,21 +147,15 @@
   </aside>
 
   <!-- Área Principal -->
-  <div 
-    class="flex-1 flex flex-col transition-all duration-300"
-  >
-    <div 
-      [class]="classes().headerContainer"
-    >
+  <div class="flex-1 flex flex-col transition-all duration-300">
+    <div [class]="classes().headerContainer">
       <!-- Header: Contenedor Principal -->
-      <header 
-        [class]="classes().header"
+      <header [class]="classes().header"
         class="flex flex-col"
       >
         <!-- Header: Sección de Título y Botones de Menú -->
-        <div
-          class="flex items-center justify-between gap-2 px-4 py-2"
-        >
+        <div class="flex items-center justify-between gap-2 px-4 py-2">
+
           <!-- Botones de Menú + Título -->
           <div class="flex items-center gap-2">
 
@@ -305,14 +298,14 @@
         <!-- Sección de Subtitulo  -->
         <div 
           [class]="classes().headerSubtitleSection || ''"
-          class="px-6 py-2 hidden lg:block"
+          class="px-6 py-2"
         >
           <div 
             [class]="classes().headerSubtitle || ''"
             class="flex-1"
           >
             @if (header()?.subtitle) {
-              <p class="text-xs font-medium block ">
+              <p class="text-xs font-medium hidden lg:block ">
                 {{ header()?.subtitle }}
               </p>
             }
@@ -322,75 +315,100 @@
 
       <!-- Navbar: Contenedor Principal -->
       @if (navbar()?.actions || navbar()?.dropdownMenus || navbar()?.links || navbar()?.showFilters || navbar()?.showSearch) {
-      <div
-        [class]="classes().navbar"
-        class="px-6 py-2 shadow-md shadow-slate-400/40"
-      >
-        <div class="flex items-center justify-between">
+        @if (sViewport.isMobile()) {
+          <div
+            [class]="classes().navbar"
+            class="inset-x-0 shadow-md shadow-slate-400/40 w-dvw "
+          >
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between w-full">
 
-          @if (navbar()?.links) {
-            <div class="flex items-center gap-4 flex-1">
-              @for (link of navbar()?.links; track link.route) {
-                <app-navbar-item-link
-                  [id]="link.id || ''"
-                  [label]="link.label || ''"
-                  [icon]="link.icon || ''"
-                  [route]="link.route || ''"
-                ></app-navbar-item-link>
+              @if (navbar()?.links) {
+                <div class="inset-x-0 flex items-center py-1 w-full bg-slate-100 border-b border-slate-600/40">
+                  <div class="flex items-center px-2 overflow-hidden">
+
+                    <div aria-label="Navbar Links"
+                      [class.md:hidden]="navbar()?.showSearch"
+                      class="flex items-center gap-1 overflow-x-auto no-scrollbar"
+                    >
+                      @for (link of navbar()?.links; track $index) {
+                        @if (link.route) {
+                          <app-navbar-item-link
+                            [id]="link.id || ''"
+                            [label]="link.label || ''"
+                            [icon]="link.icon || ''"
+                            [route]="link.route || ''"
+                            [customClasses]="navbarLinksClasses()"
+                          ></app-navbar-item-link>
+                        }
+                        @if ($index < navbar()?.links!.length-1) {
+                          <div class="flex items-center">
+                            <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                              <circle cx="8" cy="8" r="2" fill="currentColor" />
+                            </svg>
+                          </div>
+                        }
+                      }
+                    </div>
+
+                  </div>
+                </div>
               }
+
+              <div class="flex items-center gap-2 w-full p-1 bg-slate-200">
+                <!-- Buscador Condicional -->
+                @if (navbar()?.showSearch) {
+                  <div class="flex-1">
+                    <app-dynamic-input
+                      type="search"
+                      placeholder="Search..."
+                      (searchQueryChanged)="onSearchChanged($event)"
+                    />
+                  </div>
+                }
+
+                @if (navbar()?.showFilters) {
+                  <div class="">
+                    <app-filter-dropdown
+                      [initialValues]="sSearch.filterValues()"
+                      [filterGroups]="sSearch.filterGroups()"
+                    ></app-filter-dropdown>
+                  </div>
+                }
+
+              </div>
+
+              @if (navbar()?.actions) {
+                <div class="flex items-center gap-4">
+                  @for (action of navbar()?.actions; track action.onClick) {
+                    <app-navbar-item-action
+                      [id]="action.id || ''"
+                      [type]="action.type || 'button'"
+                      [label]="action.label || ''"
+                      [icon]="action.icon || ''"
+                      [isDisabled]="action.isDisabled || false"
+                      [isLoading]="action.isLoading || false"
+                      [labelOnLoading]="action.labelOnLoading || ''"
+                      [customClasses]="action.customClasses || {}"
+                      (onClick)="action.onClick?.()"
+                    ></app-navbar-item-action>
+                  }
+                </div>
+              }
+
             </div>
-          }
-
-          <div class="flex items-center gap-2 flex-2">
-            <!-- Buscador Condicional -->
-            @if (navbar()?.showSearch) {
-              <div class="flex-1">
-                <app-dynamic-input
-                  type="search"
-                  placeholder="Search..."
-                  
-                />
-              </div>
-            }
-
-            @if (navbar()?.showFilters) {
-              <div class="flex-2">
-                <app-filter-dropdown
-                  [initialValues]="{}"
-                  [filterGroups]="[]"
-                ></app-filter-dropdown>
-              </div>
-            }
-
           </div>
 
-          @if (navbar()?.actions) {
-            <div class="flex items-center gap-4">
-              @for (action of navbar()?.actions; track action.onClick) {
-                <app-navbar-item-action
-                  [id]="action.id || ''"
-                  [type]="action.type || 'button'"
-                  [label]="action.label || ''"
-                  [icon]="action.icon || ''"
-                  [isDisabled]="action.isDisabled || false"
-                  [isLoading]="action.isLoading || false"
-                  [labelOnLoading]="action.labelOnLoading || ''"
-                  [customClasses]="action.customClasses || {}"
-                  (onClick)="action.onClick?.()"
-                ></app-navbar-item-action>
-              }
-            </div>
-          }
 
-        </div>
-      </div>
+
+
+        }
 
       }
 
     </div>
 
     <main 
-      class="flex-1 p-2 sm:p-4 md:p-6 lg:p-8"
+      class="flex-1"
     >
       <router-outlet />
     </main>

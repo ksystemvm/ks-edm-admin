@@ -3,11 +3,9 @@ import { CommonModule } from '@angular/common';
 import { twMerge } from 'tailwind-merge';
 
 import { ViewportService } from '../../../core/services/viewport.service';
+import { SearchService } from '../../../core/services/search.service';
 
-import {
-  FilterGroup,
-  FilterState,
-} from '../components.interface'
+import { FilterGroup, FilterState, QueryParams } from '../components.interface'
 
 @Component({
   selector: 'app-filter-dropdown',
@@ -17,22 +15,20 @@ import {
 })
 export class FilterDropdownComponent {
   private elementRef = inject(ElementRef);
-  private viewport = inject(ViewportService);
+  private sViewport = inject(ViewportService);
+  private sSearch = inject(SearchService);
 
   public label = input<string>('Filtros');
-
-  // Inputs y Outputs
-  public filterGroups = input.required<FilterGroup[]>();
+  public filterGroups = input<FilterGroup[]>([]);
   public initialValues = input<FilterState>({});
-  public filtersChanged = output<FilterState>();
-  public queryParams = output<Record<string, string>>();
 
-  // Estado del dropdown y de los valores
+  public filtersChanged = output<FilterState>();
+  public queryParams = output<QueryParams>();
+
   public isOpen = signal<boolean>(false);
-  public filterValues = signal<FilterState>({});
 
   public readonly panelFormat = computed(() =>
-    this.viewport.resolveFormat({
+    this.sViewport.resolveFormat({
       mobileMaxWidth: 768,
       compactMaxHeight: 500,
       prioritizeHeight: true
@@ -40,13 +36,8 @@ export class FilterDropdownComponent {
   );  
 
   constructor() {
-    // Inicializar estado si se pasan valores por defecto
     effect(() => {
-      const init = this.initialValues();
-      if (Object.keys(init).length > 0 && Object.keys(this.filterValues()).length === 0) {
-        this.filterValues.set({ ...init });
-      }
-      this.setQueryParams();
+      this.sSearch.setFilterInitialValues(this.initialValues());
     });
   }
 
@@ -67,13 +58,13 @@ export class FilterDropdownComponent {
       format === 'mobile' && 'fixed inset-x-4 top-20',
       format === 'compact-landscape' && 'fixed inset-x-4 top-3',
       (format === 'tablet' || format === 'desktop') &&
-        twMerge('absolute inset-x-auto right-0 top-full mt-2', wide ? 'w-[560px]' : 'w-80')
+        twMerge('absolute inset-x-auto right-0 top-full mt-2', wide ? 'w-140' : 'w-80')
     );
   });
 
   // Contador de filtros activos para el badge del botón
   public activeFiltersCount = computed<number>(() => {
-    const state = this.filterValues();
+    const state = this.sSearch.filterValues();
     let count = 0;
     for (const val of Object.values(state)) {
       if (Array.isArray(val)) count += val.length;
@@ -110,17 +101,15 @@ export class FilterDropdownComponent {
   // ==========================================
 
   public onRadioChange(groupId: string, value: string): void {
-    this.filterValues.update((current) => ({
-      ...current,
-      [groupId]: value
-    }));
-    this.filtersChanged.emit(this.filterValues());
+    this.sSearch.updateFilterValues(groupId, value);
+    this.onFiltersChanged();
   }
 
   public onMultiCheckboxChange(groupId: string, value: string, event: Event): void {
     const isChecked = (event.target as HTMLInputElement).checked;
+    const currentValues = this.sSearch.filterValues;
 
-    this.filterValues.update((current) => {
+    currentValues.update((current) => {
       const list = Array.isArray(current[groupId]) ? [...(current[groupId] as string[])] : [];
       const updatedList = isChecked
         ? [...list, value]
@@ -131,68 +120,43 @@ export class FilterDropdownComponent {
         [groupId]: updatedList
       };
     });
-    this.filtersChanged.emit(this.filterValues());
+    this.sSearch.filterValues.set(currentValues());
+    this.filtersChanged.emit(this.sSearch.filterValues());
   }
 
   public onBooleanCheckboxChange(groupId: string, event: Event): void {
     const isChecked = (event.target as HTMLInputElement).checked;
-
-    this.filterValues.update((current) => ({
-      ...current,
-      [groupId]: isChecked
-    }));
-    this.filtersChanged.emit(this.filterValues());
+    
+    this.sSearch.updateFilterValues(groupId, isChecked);
+    this.filtersChanged.emit(this.sSearch.filterValues());
   }
 
   // Helpers de lectura
   public isRadioSelected(groupId: string, value: string): boolean {
-    return this.filterValues()[groupId] === value;
+    return this.sSearch.filterValues()[groupId] === value;
   }
 
   public isCheckboxSelected(groupId: string, value: string): boolean {
-    const list = this.filterValues()[groupId];
+    const list = this.sSearch.filterValues()[groupId];
     return Array.isArray(list) && list.includes(value);
   }
 
   public isBooleanChecked(groupId: string): boolean {
-    return Boolean(this.filterValues()[groupId]);
+    return Boolean(this.sSearch.filterValues()[groupId]);
   }
-
-  public resetFilters(): void {
-    this.filterValues.set({ ...this.initialValues() });
-    this.filtersChanged.emit(this.filterValues());
-    this.setQueryParams();
-  }
-
-  public setQueryParams = computed(() => {
-    const state = this.filterValues();
-    const params: Record<string, string> = {};
-
-    for (const [key, value] of Object.entries(state)) {
-      if (Array.isArray(value) && value.length > 0) {
-        params[key] = value.join(','); // Ej: categories=electronics,home
-      } else if (typeof value === 'boolean' && value) {
-        params[key] = 'true';
-      } else if (typeof value === 'string' && value.trim() !== '') {
-        params[key] = value;
-      }
-    }
-    this.queryParams.emit(params);
-    return params;
-  });
 
   // Altura máxima segura según el margen superior que usa cada formato
   public readonly maxPanelHeight = computed<number>(() => {
     switch (this.panelFormat()) {
       case 'compact-landscape':
         // En horizontal corto: top-3 (12px) + bottom margin (12px) = 24px
-        return this.viewport.getAvailableHeight(24, 180);
+        return this.sViewport.getAvailableHeight(24, 180);
       case 'mobile':
         // En vertical móvil: top-20 (80px) + bottom margin (16px) = 96px
-        return this.viewport.getAvailableHeight(96, 220);
+        return this.sViewport.getAvailableHeight(96, 220);
       default:
         // En tablet/escritorio debajo del botón disparador
-        return this.viewport.getAvailableHeight(140, 260);
+        return this.sViewport.getAvailableHeight(140, 260);
     }
   });
 
@@ -201,6 +165,17 @@ export class FilterDropdownComponent {
     const format = this.panelFormat();
     return format === 'mobile' || format === 'compact-landscape';
   });
+
+  public resetFilters(): void {
+    this.sSearch.resetFilters();
+    this.filtersChanged.emit(this.sSearch.filterValues());
+    this.queryParams.emit(this.sSearch.queryParams());
+  }
+
+  public onFiltersChanged(): void {
+    this.filtersChanged.emit(this.sSearch.filterValues());
+  }
+
 
   
   

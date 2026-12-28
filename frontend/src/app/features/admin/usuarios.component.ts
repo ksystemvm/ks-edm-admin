@@ -1,6 +1,9 @@
 import { Component, OnInit, inject, HostListener, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { twMerge } from 'tailwind-merge';
 
 import { AuthService } from '../../core/services/auth.service';
@@ -18,6 +21,7 @@ import { TooltipInfoComponent } from '../../shared/components/tooltip-info/toolt
 
 import { 
   FilterGroup,
+  FilterState,
   QueryRequestType,
 } from '../../shared/components/components.interface';
 
@@ -25,7 +29,7 @@ import {
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, ModalFormComponent, CardboxComponent, FormUsuarioComponent, TooltipInfoComponent],
+  imports: [CommonModule, ReactiveFormsModule, ModalFormComponent, CardboxComponent, FormUsuarioComponent, TooltipInfoComponent],
   templateUrl: './usuarios.component.html',
 })
 export class UsuariosComponent implements OnInit {
@@ -40,7 +44,7 @@ export class UsuariosComponent implements OnInit {
   public bp = inject(BreakPointService);
   public vp = inject(ViewportService);
 
-  public readonly usuarios = signal<Usuario[]>([]);
+  public usuarios = signal<Usuario[]>([]);
   
   public user = signal<Usuario | null>(null);
   public userId = signal<number | null>(null);
@@ -50,8 +54,20 @@ export class UsuariosComponent implements OnInit {
 
   public modalDescription = this.sModalForm.modalDescription;
 
+  private searchControl = new FormControl('');
   private lastScrollY = 0;
   private readonly scrollThreshold = 10; 
+
+  constructor() {
+    this.searchControl.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged(),
+      takeUntilDestroyed()
+    ).subscribe(searchTerm => {
+      this.sSearch.searchTerm.set(searchTerm || '');
+
+    })
+  }
 
   @HostListener('window:scroll')
   public onWindowScroll(): void {
@@ -80,7 +96,7 @@ export class UsuariosComponent implements OnInit {
 
   public queryRequest = signal<QueryRequestType>({});
 
-  public filters = signal<FilterGroup[]>([
+  private filters = signal<FilterGroup[]>([
     {
       id: 'role',
       title: 'Permisos de Usuarios',
@@ -97,7 +113,7 @@ export class UsuariosComponent implements OnInit {
           value: 'ADMIN',
         },
         {
-          id: 'operator',
+          id: 'operador',
           label: 'Operadores Administrativos',
           value: 'OPERADOR',
         },
@@ -107,8 +123,30 @@ export class UsuariosComponent implements OnInit {
           value: 'LECTURA',
         }
       ]
+    },
+    {
+      id: 'is_active',
+      title: 'Estado Activo',
+      type: 'checkbox-multi',
+      options: [
+        {
+          id: 'activos',
+          label: 'Activos',
+          value: 'true'
+        },
+        {
+          id: 'inactivos',
+          label: 'Inactivos',
+          value: 'false'
+        },
+      ]
     }
   ])
+
+  private filtersInitialValues: FilterState = {
+    'role': '',
+    'is_active': ['true', 'false'],
+  }
 
   ngOnInit(): void {
     this.loadUsers();
@@ -140,6 +178,8 @@ export class UsuariosComponent implements OnInit {
         }
       ]
     })
+    this.sSearch.filterGroups.set(this.filters());
+    this.sSearch.setFilterInitialValues(this.filtersInitialValues);
   }
 
   // ===== PRIVATE METHODS =====
@@ -148,9 +188,9 @@ export class UsuariosComponent implements OnInit {
     this.sModalForm.isLoading.set(true);
     this.sUsuarios
       .getUsers({
-        search: this.queryRequest().search || '',
-        resolveForwardRef: this.getFilter(),
-        page_size: 200,
+        search: this.sSearch.searchTerm(),
+        role: '',
+        page_size: 10,
       })
       .subscribe((res) => this.usuarios.set(res.results));
 
